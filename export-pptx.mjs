@@ -1,22 +1,22 @@
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
-import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261125.27';
-import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261125.27';
-import {placeSummary} from './environment.mjs?v=20261125.27';
-import {analysisRows,analysisBasis} from './analysis.mjs?v=20261125.27';
-import {contributionSummary,contributionInsights,compactContributionItems} from './contribution.mjs?v=20261125.27';
-import {sceneFor,locationInfo} from './scenes.mjs?v=20261125.27';
+import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.01';
+import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.01';
+import {placeSummary,roadwayFilterLabel} from './environment.mjs?v=20261203.01';
+import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.01';
+import {contributionSummary,contributionInsights,compactContributionItems} from './contribution.mjs?v=20261203.01';
+import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.01';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
-import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261125.27';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261125.27';
+import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.01';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261203.01';
 
-import {insightSummary} from './extended.mjs?v=20261125.27';
+import {insightSummary} from './extended.mjs?v=20261203.01';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
 const names={overview:'ADS 사고유형 및 충돌특성',cases:'ADS 중상·사망 사고 사례',status:'ADS 운행상태별 사고 특성',vru:'보행자·자전거·이륜차 등 사고',domestic:'국내 자율주행차 사고현황 및 운행 특성',contribution:'자율차 과실 가능 사례 검토'};
 const tabs=Object.keys(names),font='Malgun Gothic';
 const fmt=n=>Number(n).toLocaleString('ko-KR');
-const period=f=>`${analysisBasis(f).label} · ${f.from||f.to?`${f.from||'자료 시작'} ~ ${f.to||'자료 종료'}`:'전체 기간'} · ${f.company||'전체 보고 회사'}`;
+const period=f=>`${analysisBasis(f).label} · ${f.from||f.to?`${f.from||'자료 시작'} ~ ${f.to||'자료 종료'}`:'전체 기간'} · ${f.company||'전체 보고 회사'} · ${roadwayFilterLabel(f)}`;
 
 export function buildPptx(PptxGenJS,model,filter={},options={}) {
  const pptx=new PptxGenJS();pptx.defineLayout({name:'REPORT_16_9',width:16,height:9});pptx.layout='REPORT_16_9';

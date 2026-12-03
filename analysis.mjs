@@ -110,7 +110,14 @@ function normalize(raw,g,evidence,sourceNames,sourceMeta){
     roadway:value(raw,'Roadway Type'),driver:value(raw,'Driver / Operator Type')};
   r.scenarioReviewApplicable=CAR.has(r.counterpart);r.scenario=r.scenarioReviewApplicable?scenarioClassification(r):'';return r;
 }
-export function filtered(rows,{from='',to='',company=''}={}){return rows.filter(r=>(!from||r.month&&r.month>=from)&&(!to||r.month&&r.month<=to)&&(!company||r.company===company));}
+// Share the exact Roadway Type key with the environment charts and every filter consumer.
+// Preserve an absent source column separately from a present but blank/Unknown value.
+export function roadwayKey(r){
+  const present=r.sourceFields?.length?r.sourceFields.includes('Roadway Type'):
+    ['current','archive'].includes(r.schema)||Object.hasOwn(r.raw||{},'Roadway Type');
+  return present?(value(r.raw||{},'Roadway Type')||'__blank'):'__absent';
+}
+export function filtered(rows,{from='',to='',company='',roadway=''}={}){return rows.filter(r=>(!from||r.month&&r.month>=from)&&(!to||r.month&&r.month<=to)&&(!company||r.company===company)&&(!roadway||roadwayKey(r)===roadway));}
 export const ANALYSIS_BASES={reported:{label:'보고된 검수 대상',short:'검수 대상',description:'ADS 시스템으로 보고된 운행상태 비교 대상. 수동·원격·상태 확인 부족·자료 불일치 포함.',source:'ads'},confirmed:{label:'사고 당시 ADS 운행 확인',short:'ADS 운행 확인',description:'검수 대상 중 사고 당시 ADS 운행이 확인된 보고만 포함.',source:'impact'}};
 export function analysisBasis(filter={}){const key=filter.basis??'reported';if(!Object.hasOwn(ANALYSIS_BASES,key))throw new Error('유효하지 않은 분석 기준입니다.');return {key,...ANALYSIS_BASES[key]};}
 export function analysisRows(model,filter={}){return filtered(model[analysisBasis(filter).source],filter);}
