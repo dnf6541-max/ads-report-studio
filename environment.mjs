@@ -1,5 +1,5 @@
 /* Preserve schema differences: a field absent from the form is not Unknown. */
-import {value,countBy,roadwayKey} from './analysis.mjs?v=20261203.01';
+import {value,countBy,roadwayKey,roadwayKeys} from './analysis.mjs?v=20261203.02';
 export const ENV_SOURCES={current:'https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/SGO-2021-01_Data_Element_Definitions.pdf',archive:'https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/Archive-2021-2025/SGO-2021-01_Data_Element_Definitions.pdf'};
 export const ROAD={normal:'특이조건 없음',wet:'젖은 노면 신고',degraded:'노면 손상',marking:'차선 표시 손상·누락',work:'공사구간',traffic:'선행 교통사고·장애',other:'기타 도로조건',unknown:'미상 신고'};
 const ROAD_FIELDS={normal:'Roadway-No Unusual Conditions',wet:'Roadway-Wet Surface Condition',degraded:'Roadway-Degraded Surface',marking:'Roadway-Missing/Degraded Marking',work:'Roadway-Work Zone',traffic:'Roadway-Traffic Incident',other:'Roadway-Other-See Narrative',unknown:'Roadway-Unknown'};
@@ -11,10 +11,11 @@ export const ROADWAY={Street:'일반도로',Intersection:'교차로','Parking Lo
 export const placeKey=roadwayKey;
 const PLACE_LABELS={...ROADWAY,Unknown:'미상으로 신고',__blank:'미기재',__absent:'양식에 항목 없음'};
 export const placeLabel=key=>Object.hasOwn(PLACE_LABELS,key)?PLACE_LABELS[key]:key;
-export const roadwayFilterLabel=(filter={})=>filter.roadway?`발생 장소: ${placeLabel(filter.roadway)}`:'전체 사고 발생 장소';
-export function roadwayOptions(rows,selected=''){
+export const roadwaySelectionLabel=(filter={})=>roadwayKeys(filter).map(placeLabel).join(', ')||'전체 사고 발생 장소';
+export const roadwayFilterLabel=(filter={})=>(roadwayKeys(filter).length?'발생 장소: ':'')+roadwaySelectionLabel(filter);
+export function roadwayOptions(rows,selected=[]){
  const counts=countBy(rows,placeKey),order=Object.keys(PLACE_LABELS);
- if(selected&&!counts.some(x=>x.key===selected))counts.push({key:selected,count:0});
+ for(const key of roadwayKeys({roadway:selected}))if(!counts.some(x=>x.key===key))counts.push({key,count:0});
  const rank=k=>order.includes(k)?order.indexOf(k):order.indexOf('Unknown')-.5;
  return counts.sort((a,b)=>rank(a.key)-rank(b.key)||a.key.localeCompare(b.key)).map(x=>({...x,label:placeLabel(x.key)}));
 }
