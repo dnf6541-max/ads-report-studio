@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-03",
+  "checks": 21,
+  "passed": 21,
+  "failed": [],
+  "details": [
+    {
+      "name": "검토 범위 재현",
+      "ok": true,
+      "detail": {
+        "cars": 814,
+        "targets": 501
+      }
+    },
+    {
+      "name": "원본 기타·미검토 수 재현",
+      "ok": true
+    },
+    {
+      "name": "대상·판정 501건 일대일 대응",
+      "ok": true
+    },
+    {
+      "name": "스냅샷 SHA-256",
+      "ok": true
+    },
+    {
+      "name": "현재 앱 원자료·해시 일치 501/501",
+      "ok": true,
+      "detail": 501
+    },
+    {
+      "name": "전체 경위·경위 버전 해시 일치 501/501",
+      "ok": true,
+      "detail": 501
+    },
+    {
+      "name": "운행상태·대표보고·연결보고 보존 501/501",
+      "ok": true,
+      "detail": 501
+    },
+    {
+      "name": "양측 접촉부위·이동 원값 일치 501/501",
+      "ok": true,
+      "detail": 501
+    },
+    {
+      "name": "공식 CSV 재다운로드 해시 일치",
+      "ok": true,
+      "detail": "326809a7d3753dfd573c3a1ae4084eb3b18587970d083d589fa6fb0b5e9181f7"
+    },
+    {
+      "name": "확정·상충·정보부족 합계",
+      "ok": true,
+      "detail": {
+        "confirmed": 274,
+        "conflict": 218,
+        "insufficient": 9
+      }
+    },
+    {
+      "name": "기타455 전이 검산",
+      "ok": true
+    },
+    {
+      "name": "미검토46 전이 검산",
+      "ok": true
+    },
+    {
+      "name": "보류227건은 확정형태 null",
+      "ok": true
+    },
+    {
+      "name": "확정형태 합계274·유효11종",
+      "ok": true
+    },
+    {
+      "name": "직접접촉 없음 분리",
+      "ok": true
+    },
+    {
+      "name": "모든 기록에 검토 근거·순서",
+      "ok": true
+    },
+    {
+      "name": "한국어 근거·일본어 잔존 없음",
+      "ok": true
+    },
+    {
+      "name": "표본14건·원문 일치",
+      "ok": true
+    },
+    {
+      "name": "접촉 순서 정정 기록",
+      "ok": true
+    },
+    {
+      "name": "중요 보류30270-14422 유지",
+      "ok": true
+    },
+    {
+      "name": "별도 유료 API·앱 집계 변경 없음",
+      "ok": true
+    }
+  ],
+  "limitation": "계산·원본 일치 검사는 해석의 정확성이나 법적 과실을 증명하지 않음. 사례 해석은 별도 AI 검토 기록과 원문을 확인."
+}

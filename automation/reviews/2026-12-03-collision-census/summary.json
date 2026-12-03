@@ -1,0 +1,69 @@
+{
+  "scope": "2026-01..2026-08; reported; automobile counterpart; original other_insufficient or unreviewed",
+  "sourceCommit": "fa9a7fb9a0c2f4bc9f90ad6dfaf0c55dcce7a609",
+  "reviewDate": "2026-12-03",
+  "denominator": 814,
+  "targetRecords": 501,
+  "oldOther": 455,
+  "oldUnreviewed": 46,
+  "sourceSha256": "f9257944732834d6bdcac170c9ab5451026d868ce1c51bf34b5a55ec3ac73941",
+  "paidApiCalls": 0,
+  "reviewed": 501,
+  "unreadWithinTarget": 0,
+  "outOfScopePreviouslyClassified": 313,
+  "statusCounts": {
+    "confirmed": 274,
+    "conflict": 218,
+    "insufficient": 9
+  },
+  "transitions": {
+    "other_insufficient": {
+      "confirmed": 246,
+      "conflict": 203,
+      "insufficient": 6
+    },
+    "unreviewed": {
+      "confirmed": 28,
+      "conflict": 15,
+      "insufficient": 3
+    }
+  },
+  "confirmedForms": {
+    "FR": 93,
+    "RE": 24,
+    "FS": 63,
+    "RR": 11,
+    "MI": 2,
+    "FF": 20,
+    "SS": 13,
+    "RS": 31,
+    "DO": 13,
+    "SW": 3,
+    "ND": 1
+  },
+  "sequenceCounts": {
+    "push": 28,
+    "single": 428,
+    "prior_other": 10,
+    "sv_multiple": 12,
+    "after_other": 4,
+    "multiple_order_unknown": 1,
+    "sv_repeated": 4,
+    "prior_environment": 2,
+    "unclear": 2,
+    "other_only": 3,
+    "push_sv_multiple": 3,
+    "after_person": 1,
+    "person_and_vehicle": 1,
+    "prior_person": 1,
+    "prior_and_after_other": 1
+  },
+  "controlCounts": {
+    "include": 457,
+    "non_ads": 42,
+    "insufficient": 2
+  },
+  "unit": "검토된 사고·차량 기준 대표 Report ID. 동일 실제 사고의 다른 차량 보고가 포함될 수 있음.",
+  "publishedAppCountsChanged": false,
+  "scopeNote": "2026년 1~8월 / 보고된 검토 대상 / 자동차 상대 814건 중 기존 기타 455건과 미검토 46건. 이 범위 밖의 기존 분류 313건은 이번 재검토 대상이 아님."
+}

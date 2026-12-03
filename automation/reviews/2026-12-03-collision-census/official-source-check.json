@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-03",
+  "url": "https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/SGO-2021-01_Incident_Reports_ADS.csv",
+  "sha256": "326809a7d3753dfd573c3a1ae4084eb3b18587970d083d589fa6fb0b5e9181f7",
+  "rows": 1792,
+  "comparedReports": 501,
+  "matchingReports": 501,
+  "mismatches": [],
+  "comparison": "Report ID + Report Version; full Narrative, both Pre-Crash Movement and all Contact Area fields; whitespace trim only",
+  "updatesApplied": false
+}

@@ -1,0 +1,13 @@
+{
+  "scope": "2026-01..2026-08; reported; automobile counterpart; original other_insufficient or unreviewed",
+  "sourceCommit": "fa9a7fb9a0c2f4bc9f90ad6dfaf0c55dcce7a609",
+  "reviewDate": "2026-12-03",
+  "denominator": 814,
+  "targetRecords": 501,
+  "oldOther": 455,
+  "oldUnreviewed": 46,
+  "sourceSha256": "f9257944732834d6bdcac170c9ab5451026d868ce1c51bf34b5a55ec3ac73941",
+  "paidApiCalls": 0,
+  "sourceFileSha256": "07f0f5e43c80e582462e2a02b17799e219003b83674388dac1589cc0ce3b8dc4",
+  "compressedFileSha256": "bfd98f1835a4f5a396357812a85fb56fada4c5e4257540304eda5fa31a5e6a39"
+}

@@ -1,0 +1,502 @@
+index	status	form	maneuver	sequence	noteKo
+1	confirmed	FR	cp_lane_change	push	상대차가 타 차량과 충돌해 밀린 후 전면으로 SV 후면에 접촉; CP 좌전면은 선행 접촉, 전면은 SV 접촉에 대응.
+2	confirmed	RE	sv_forward	single	수동 전진한 SV 전면이 앞 정지차 후면에 접촉; SV가 뒤쪽 차량인 후미추돌.
+3	confirmed	FR	cp_entry_turn	single	주차건물 출차·좌회전 CP 전면이 SV 좌후부에 접촉; 같은 경로의 직접 후미추돌로 치환하지 않음.
+4	conflict	FR	cp_passing	single	서술 SV 좌후부와 raw SV Rear Right가 반대; CP 양 전면 표시도 서술로 특정되지 않음.
+5	conflict	FR	cp_backing	single	서술 SV 우전부·CP 좌후부와 raw SV Front Left·CP Rear Right가 각각 반대.
+6	confirmed	RE	following	single	출발·감속 SV를 뒤 픽업이 직접 추돌; CP 후진은 충돌 뒤 행동이고 raw Stopped는 최초 상태.
+7	confirmed	FS	both_turning	single	같은 방향 두 차량 우회전 중 트럭 우측면과 SV 좌전부 접촉; 충격각은 미확정.
+8	conflict	FS	cp_entry_turn	single	경위 CP 우전면과 raw CP Front Left가 반대; SV 좌측 접촉은 일치.
+9	confirmed	FR	cp_backing	prior_other	CP가 앞 SUV 추돌 후 독립적으로 후진하여 SV 전면에 후면 접촉; 앞선 충돌과 SV 접촉 분리.
+10	confirmed	RR	cp_backing	single	SV는 후진 중 CP에 양보해 정지했고 계속 후진한 CP와 양측 좌후부 접촉; 후면 플래그 양립.
+11	confirmed	MI	cp_lane_change	single	CP 반복 차로침범 중 우측 거울이 SV 트레일러 좌측에 접촉; 거울과 차체의 접촉.
+12	conflict	FR	cp_lane_change	push	CP 좌전면은 타 차량 선행 접촉; SV를 친 CP 우전면은 raw에 없어 충돌단계별 대응 미해결.
+13	conflict	FS	sv_lane_change	single	CP 우전면→SV 좌측 서술과 CP Front Left·SV Front 표시가 대응하지 않음.
+14	confirmed	FR	cp_backing	single	SV 앞에서 후진한 CP 좌후부가 SV 전면에 접촉; 후진 충돌을 직접 후미추돌과 분리.
+15	conflict	FR	cp_passing	single	좌측 통과 CP 우전면→SV 좌후부 서술과 CP Front Left가 반대.
+16	conflict	FR	cp_turning	single	CP 우회전 중 SV 우후부 접촉 서술이나 raw SV Rear Left로 반대.
+17	confirmed	FS	cp_turning	single	우회전 CP 우측면→SV 좌전부 접촉; 수동전환 후 충돌이며 측면의 뒷부분 표기는 서술과 양립.
+18	confirmed	FR	following	push	밴→두 승용차→정지 SV 순서로 밀린 연쇄충돌; SV 접촉은 CP 전면→SV 후면.
+19	confirmed	FS	cp_lane_change	single	우측 차로에서 좌측으로 변경한 CP 좌전부가 SV 우측면에 접촉; 직각 여부는 주장하지 않음.
+20	confirmed	FF	sv_forward	single	접촉 자체는 경위에서 확인하며 양 차량 전방 접촉면은 raw Front/Front로 보완. SUV 자세·충돌 각도는 미기재이므로 정면충돌이나 대향 주행으로 해석하지 않음.
+21	conflict	FS	cp_crossing	single	SV 좌측 접촉 서술과 Rear 플래그 불일치.
+22	conflict	RE	following	single	CP 우전부 손상 명시와 Front Left 반대; SV Bottom 추가표시도 설명 부족.
+23	confirmed	FR	cp_backing	single	T교차로 픽업 후진 시 좌후부→정지 SV 전면 접촉; 양측 플래그 양립.
+24	insufficient	SS	both_turning_passing	sv_multiple	트레일러 좌측 스커트·탠덤휠→CP 우측문 순서; SV Rear가 트레일러 측면을 포함하는지 불명.
+25	confirmed	FR	cp_backing	single	CP 트레일러 후진 후면→SV 전면; 수동전환 직후 접촉. SV 정지 완료 여부는 별도 미확인.
+26	confirmed	FR	cp_passing	single	통과하는 CP 트레일러 우전부→SV 트레일러 좌후부; 수동전환 후 접촉. CP Right는 우전 모서리와 양립.
+27	conflict	DO	cp_passing	single	SV 열린 좌측 뒷문과 CP 우측 접촉이나 SV Rear만 기록되어 문 위치와 상충.
+28	confirmed	RR	cp_opposing_pass	single	대향 픽업이 정지 SV 왼쪽 통과 중 양측 좌후부 접촉; Rear/Rear 일치.
+29	confirmed	FR	cp_turning	single	트럭 통과·우회전 중 좌후부→SV 좌전부 접촉; 회전 궤적의 접촉이며 직접 추돌 아님.
+30	conflict	FR	cp_backing	single	CP 우후부 서술과 Rear Left 반대.
+31	confirmed	FR	following	push	뒤 승용차→정지 밴→정지 SV; 밀린 밴 전면과 SV 후면 접촉.
+32	conflict	FF	cp_turning	single	CP 우전부 서술과 Front Left 반대.
+33	conflict	FR	cp_lane_change	single	SV 우후부 서술과 Rear Left 반대.
+34	confirmed	SS	cp_turning	single	트럭 우회전 중 트레일러 우측면→정지 SV 좌측면; 스침의 지속 여부는 미기재.
+35	confirmed	RE	following	single	수동전환·제동 후 뒤 SUV가 SV 후면을 추돌; 전후면 일치, 접촉시 완전정지 여부는 미확인.
+36	conflict	FR	cp_lane_change	single	차로변경 후 급정지 CP에 SV 우전부 접촉 서술이나 SV Front Left 반대.
+37	confirmed	RS	cp_opposing_intrusion	single	맞은편 CP가 착지 후 SV 쪽 침입하며 CP 좌측면→SV 좌후부 접촉; SV는 출발 직후.
+38	confirmed	FR	cp_crossing	push	다른 SUV와 선행 충돌 후 궤적이 바뀐 CP 좌전부→정지 SV 좌후부.
+39	confirmed	FS	cp_crossing	single	CP 우측과 SV 전면은 양측 일치. raw Entering Traffic을 유지하며 경위의 교차도로 직진 진입을 노외 출차로 단정하지 않음.
+40	confirmed	RE	following	single	수동전환 약 2초 후 감속하던 SV 트레일러 후면 추돌; 전후부 플래그 일치.
+41	conflict	RR	cp_backing	single	CP 후진 중 SV 우후면 서술과 SV Rear Left 반대.
+42	confirmed	FS	sv_entry_cp_passing	after_other	SV 도로합류와 CP 통과가 동시에 발생; CP 우전면→SV 좌측 첫 접촉 후 CP가 다른 두 차와 충돌. 단일 주행동작 선택은 불필요.
+43	confirmed	RR	cp_opposing_pass	single	대향 소방차가 정지 SV 통과 중 양측 좌후부 접촉.
+44	conflict	FR	following	sv_multiple	최초 SV 우후부 서술과 Rear Left 반대; SV 전면은 밀린 후 앞차와의 후속 접촉.
+45	insufficient	DO	cp_backing	multiple_order_unknown	후진 CP 열린 문이 옆차와 SV 전면에 접촉; 문 위치 불명으로 CP Rear Right를 대조할 수 없음. 옆차와 SV 접촉의 선후 순서는 원문에서 확정할 수 없음.
+46	conflict	FS	sv_lane_change	single	CP 우전부 서술과 Front Left 반대; SV 좌측 서술도 Front와 대응 부족.
+47	conflict	RS	cp_passing	single	SV 우후부 서술과 Rear Left 반대.
+48	conflict	FS	sv_drift	single	해제 약 9초 후 SV 우전부→주차차 좌측; SV Front Left 추가표시는 설명되지 않음.
+49	conflict	FR	cp_turning	single	수동전환 후 접촉; SV 우후부 서술과 Rear Left 반대.
+50	confirmed	FR	cp_backing	single	앞 트럭 후진으로 후면→정지 SV 전면 접촉.
+51	conflict	FF	cp_entry	single	연석 CP 진입·SV 통과 중 SV 우전부 서술과 Front Left 반대.
+52	confirmed	RS	cp_backing	single	진입로에서 후진 출차 CP 후면→정지 SV 좌측면; 후진과 진출입 상황을 함께 기록.
+53	confirmed	FS	sv_passing	single	좁은 틈 통과 중 SV 우측면→주차차 전면; 앞 SUV의 선행 움직임은 별개이며 충돌 없음.
+54	confirmed	SS	sv_forward	single	주차장 직진 SV 우측면→주차차 좌측면; 실제 접촉은 명시되나 지속 스침은 별도 미확인.
+55	confirmed	FS	cp_turning_sv_lane_change	single	SV 회피 차로변경 중 CP가 우회전을 계속 넓게 진입; CP 좌전부→SV 우측면.
+56	conflict	FS	cp_turning	single	CP 좌측면→SV 우전부 서술과 SV Front Left 반대.
+57	conflict	FS	cp_lane_change	single	CP 차로변경 서술과 Making Left Turn 불일치; SV 우전부 서술과 Front Left 반대.
+58	conflict	FF	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+59	confirmed	FS	cp_backing	single	후진 주차 중 트럭 우측 트레일러→정지 SV 좌전부; 후진이어도 후면끼리 충돌하는 것은 아님.
+60	confirmed	RR	cp_backing	single	진입로 후진 CP 후면→통과 SV 좌후부.
+61	confirmed	RE	sv_forward	single	수동 전진 SV 전면과 앞 SUV 후면 접촉은 양측 일치. CP의 직진 raw와 정지 경위 차이는 이동상태 재확인 사항으로 분리하며 정지/주행 추돌 하위 유형은 확정하지 않음.
+62	confirmed	FF	cp_opposing_approach	single	맞은편 CP 전진·좌조향 중 양측 좌전부 접촉; 차로침범·통과 중 어느 동작인지는 별도 미확정.
+63	confirmed	FR	cp_backing	single	교차로 앞 SUV가 후진해 멈춘 SV 전면에 후면 접촉.
+64	conflict	FF	cp_entry	single	SV 우전부 서술과 Front Left 반대.
+65	conflict	RS	cp_passing	single	정지 SV 우후부 서술과 Rear Left 반대; 앞선 SV 후진은 접촉 전 종료.
+66	confirmed	FR	both_backing	single	쓰레기차 후진에 SV도 후진했으나 CP 후면→SV 전면 접촉; 양차 후진 플래그 일치.
+67	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+68	conflict	FR	cp_entry	single	주차장 출구 CP 진입 중 SV 우후부 서술과 Rear Left 반대.
+69	conflict	FR	cp_lane_change	push	CP 좌전부는 선행 SUV 충돌; SV 접촉 CP 우전부 표시는 없어 단계별 대조 미해결.
+70	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+71	conflict	FR	cp_lane_change	push	SV 우후부 서술과 Rear Left 반대; 접촉시 전진 서술과 Stopped도 차이.
+72	confirmed	RE	following	sv_repeated	CP 전진으로 정지 SV 후면을 세 차례 직접 추돌; 중간 이동·후진은 별도 접촉 단계와 구분.
+73	confirmed	DO	cp_passing	single	통과 CP 우측과 승객이 연 SV 좌측 뒷문 접촉; 양측 좌우 플래그 일치.
+74	confirmed	RE	following	single	수동전환 후 감속 SV가 뒤에서 추돌됨; Rear Right/Front Right 양립.
+75	conflict	FR	cp_lane_change	single	CP 우후부 서술과 Rear Left 반대.
+76	confirmed	FS	cp_turning	single	트럭 넓은 우회전 중 우측 트레일러→정지 SV 좌전부 접촉.
+77	confirmed	DO	cp_passing	single	다른 Waymo가 지날 때 SV 승객이 연 좌측 뒷문과 CP 우측 접촉; 차량별 보고 단위 유지.
+78	confirmed	DO	sv_passing	single	SV 통과 중 다른 정차 Waymo 승객이 연 좌측 뒷문과 SV 우측 접촉; 16174와 16207을 고유 사고 두 건으로 단정하지 않음.
+79	insufficient	MI	cp_opposing_pass	single	우측 거울·센서 접촉은 명시; 양측 Top 플래그에 해당하는 접촉은 불명확.
+80	confirmed	RE	sv_forward	single	수동전환 28초 뒤 SV가 앞 대기 밴 후면에 전진 접촉; 무손상과 무접촉은 구분.
+81	confirmed	RR	cp_turning_passing	single	회전·통과 중 트럭 후부와 정지 SV 후부 접촉은 확정; 회전 종료 시점은 불명.
+82	conflict	FR	cp_crossing	single	교차도로 CP 전면→SV 우후부만 명시; raw SV Rear Left 추가 접촉을 설명할 근거 없음.
+83	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+84	conflict	FR	cp_opposing_turn	single	양측 우측 모서리 서술과 양측 좌측 모서리 플래그 반대.
+85	confirmed	RS	cp_turning	single	트럭 좌회전 중 좌측면→정지 SV 좌후부; 직각 충격 여부는 미상.
+86	confirmed	FR	cp_opposing_intrusion	single	대향 정지 CP가 좌측으로 움직여 통과 SV 좌후부에 좌전부 접촉.
+87	conflict	FR	cp_entry	single	SV 우후부 서술과 Rear Left 반대.
+88	conflict	FF	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+89	confirmed	RS	cp_lane_change	push	CP가 트럭과 선행 충돌해 밀린 뒤 CP 우측면→SV 좌후부; 전면 플래그는 선행 접촉.
+90	confirmed	FF	both_turning	single	SV 우회전·CP 좌회전 중 CP 좌전부→SV 전면 접촉; 정면끼리 접촉이나 정확한 각도 미상.
+91	conflict	FS	sv_lane_change	single	CP 우전부→SV 좌측 서술과 CP Front Left·SV Front 불일치.
+92	conflict	FR	cp_backing	single	CP 우후부 서술과 Rear Left 반대.
+93	conflict	FR	cp_turning	single	버스 우후부 서술과 CP Rear Left 반대.
+94	confirmed	FR	cp_backing	single	앞 SUV 후진에 CP도 스스로 후진해 SV 전면 접촉; 밀려서 접촉한 연쇄추돌이라는 근거 없음.
+95	conflict	FF	cp_opposing_intrusion	prior_other	CP의 보행자 선행 충돌 후 SV 좌전부 접촉; SV Front Right 추가표시 미해결. 중상자는 보행자.
+96	confirmed	RE	following	single	수동전환 후 같은 차로 고속 접근 SUV가 SV 후면 직접 추돌.
+97	conflict	FS	sv_deflection	prior_environment	포트홀 이후 우편향 SV 우전부→주차 CP 좌측 서술이나 SV Front Left 반대.
+98	confirmed	FR	cp_backing	sv_repeated	첫 접촉 SV 정지·두 번째 SV 후진 중에도 CP 후면→SV 전면으로 두 차례 접촉.
+99	conflict	FR	cp_uturn	single	CP 트레일러 우후부 서술과 Rear Left 반대.
+100	conflict	FR	cp_rear_approach	sv_multiple	최초 SV 우후부·후속 SV 우측 접촉이나 SV Rear Left는 설명되지 않음; CP 전주 충돌과 중상자는 따로 기록.
+101	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+102	insufficient	UN	sv_passing	unclear	주차 트럭 우회 후 손상 발견만 명시; 실제 접촉 순간·상대·부위·제어상태 확인 불가.
+103	confirmed	FR	cp_backing	single	앞 SUV 후진→정지 SV 전면; 전후부 플래그 양립.
+104	conflict	FS	cp_crossing	single	교차로 CP 우전부 서술과 Front Left 반대.
+105	confirmed	FR	cp_entry_turn	push	출차 픽업이 다른 SUV와 충돌해 밀리고 회전한 뒤 SV 좌후부에 우전부 접촉; CP 좌전부는 선행 충돌.
+106	confirmed	DO	cp_passing	single	좌측 통과 SUV 우측→SV 승객이 연 좌측 뒷문.
+107	conflict	FR	cp_lane_change	single	SV 우후부 서술과 Rear Left 반대.
+108	conflict	FS	sv_lane_change	single	수동 SV 차로변경 중 CP 트레일러 우측 접촉 서술과 CP Rear Left 반대.
+109	conflict	FF	cp_turning	single	CP 급우회전 후 SV 좌전부 접촉만 명시되나 SV Front Right 추가 플래그 설명 없음; 최초 방향만으로 정면충돌 단정 금지.
+110	conflict	FF	cp_entry_turn	single	수동전환 후 CP 우전부 서술과 Front Left 반대.
+111	confirmed	SS	cp_lane_change	single	우측 SUV 차로변경 중 좌측면→SV 우측면; 양측 좌우 플래그 일치.
+112	confirmed	DO	sv_forward	single	주차차 운전석 문 개방→주행 SV 좌측 미러; 문 접촉을 우선 분류하고 미러를 세부 부위로 기록.
+113	confirmed	FF	cp_wrong_way	single	CP 우회전 후 일방통행 역주행하며 전면→SV 좌전부; 접촉부위와 역주행 명시.
+114	confirmed	FS	cp_entry	single	주차장 출차 SUV가 SV 우측을 접촉했다는 경위와 양립하는 CP raw Front Right로 상대 전방 부위를 보완. 사고 당시 제어상태 미확인은 별도로 유지.
+115	conflict	FS	cp_turning	single	CP 우측면 서술과 Front Left 반대.
+116	conflict	FF	sv_turning	single	SV 좌회전 중 CP 우전부 서술과 Front Left 반대.
+117	confirmed	FR	sv_curb_approach	single	수동전환하며 연석 접근한 SV 전면→주차 SUV 좌후부; 직접 후속차 추돌 상황과 구분.
+118	confirmed	FR	cp_backing	single	주차장 게이트 앞 SUV 후진→정지 SV 전면.
+119	conflict	FR	cp_backing	prior_other	밴이 옆 차에 먼저 접촉 후 SV 좌전부에 닿았으나 SV Front Right 반대.
+120	confirmed	FF	cp_turning_passing	single	SV 후진·정지 반복 뒤 트럭이 우회전 완료·통과하며 좌전부끼리 접촉; 후진은 접촉 전 종료.
+121	confirmed	FS	cp_entry_turn	single	골목 출차·좌회전 CP 전면→SV 우측면.
+122	confirmed	FR	cp_backing	single	앞 픽업 후진으로 트레일러 후면→주차 SV 전면.
+123	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+124	conflict	FR	cp_passing	single	SV 우후부 서술과 Rear Left 반대.
+125	conflict	FR	cp_lane_change	push	타 차량 선행 충돌 후 SV 우후부 접촉이나 SV Rear Left 반대.
+126	conflict	FR	cp_lane_change	single	우측 추월·차로변경 CP 제동 중 SV 우전부 접촉이나 SV Front Left 반대.
+127	confirmed	FS	both_lane_change	single	SV 우측 변경과 CP 두 차로 좌측 변경 중 CP 좌전부→SV 우측면.
+128	conflict	FS	sv_lane_change	single	SV 합류 중 출발 CP 우전부 서술과 Front Left 반대.
+129	conflict	FR	sv_lane_change	single	SV 차로변경 중 CP 우전부 서술과 Front Left 반대.
+130	confirmed	RS	cp_backing	single	주차면에서 후진 CP 후면→주차 SV 좌측면.
+131	confirmed	RR	cp_passing	single	주차장 정지 SV 좌후부와 왼쪽 통과 픽업 좌후부 접촉.
+132	confirmed	FS	sv_entry_cp_lane_change	single	SV 연석 출발·합류와 CP 우측 차로변경 중 CP 우측면→SV 좌전부.
+133	conflict	FR	cp_entry_turn	single	CP 우전부 서술과 Front Left 반대.
+134	confirmed	SS	cp_backing	single	건설차량 후진·우조향 중 CP 우측면→SV 좌측면; 양측 면 일치.
+135	confirmed	FR	following	push	뒤 차가 정지 CP를 추돌해 SV 후면으로 밀림; 선행·SV 접촉 구분.
+136	confirmed	FR	cp_backing	single	하역구역 쓰레기차 후진→정지 SV 전면.
+137	confirmed	FR	cp_backing	single	열린 운전석 문이 아니라 SUV 후면이 SV 전면에 접촉; 개문 사고로 분류하지 않음.
+138	conflict	FF	cp_crossing	single	SV 우전부 서술과 Front Left 반대; CP 도로진입 코드도 교차도로 직진과 차이.
+139	confirmed	FR	cp_backing_parking	single	CP 평행주차 후진 중 후면→주차 SV 전면.
+140	conflict	UN	cp_lane_change	prior_other	상대 SUV가 옆차 선행 충돌 뒤 SV 우측 접촉; SV Rear Left와 반대, CP 접촉면 서술 부족.
+141	confirmed	RS	cp_backing	single	CP 후진과 SV 우측 접촉은 경위에서 확인하고 CP 후방은 raw Rear Right로 보완. 후진을 시작한 정확 위치는 추가 추정하지 않음.
+142	conflict	MI	sv_passing	single	CP 우측거울→SV 좌측거울 서술과 CP Front Left 불일치; 단순 전면 충돌로 치환 불가.
+143	confirmed	FF	cp_crossing	single	수동운행 중 교차로 충돌 자체는 경위에서 확인. 양측 전방 부위는 raw Front/Front Left로 보완하며 정면충돌·정확 각도는 단정하지 않음.
+144	confirmed	FR	cp_backing	single	CP 추월·차로변경 후 정지·후진하여 SV 전면 접촉; 앞선 차로변경과 접촉 시 후진 구분.
+145	conflict	FF	cp_wrong_way	single	SV 우전부 서술과 Front Left 반대.
+146	conflict	FR	cp_passing	prior_other	CP가 앞 SUV와 먼저 접촉 후 SV 좌후부에 우전부 접촉; CP Front Left 반대.
+147	conflict	FR	cp_entry_turn	single	CP 우전부 서술과 Front Left 반대.
+148	conflict	FF	cp_lane_change	single	SV 우전부 서술과 Front Left 반대.
+149	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대; 경위 SUV와 부상문 passenger car 지칭도 확인 필요.
+150	conflict	RS	cp_turning	single	CP 트레일러 우후부 서술과 Rear Left 반대.
+151	confirmed	FR	sv_lane_change_cp_passing	single	수동 좌측 차로변경 중 통과 CP와 SV 좌전부 접촉은 경위에서 확인. CP 후방은 raw Rear Left로 보완하되 접촉 각도·상대 자세는 미확정.
+152	conflict	FF	sv_entry	single	CP 우전부 서술과 Front Left 반대.
+153	conflict	FR	cp_rear_approach	single	수동전환 후 CP 우전부 서술과 Front Left 반대; 좌조향 접근이므로 직접 추돌과 구분 필요.
+154	confirmed	FS	cp_turning	single	우측 트럭 좌회전 중 좌전부→SV 우측면.
+155	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+156	confirmed	FR	cp_backing	single	앞 승용차 후진 후면→승차 대기 SV 전면.
+157	confirmed	DO	cp_passing	single	호텔 하차구역 열린 SV 좌측 뒷문→통과 CP 우전부; CP Right 범위와 양립.
+158	confirmed	FR	cp_opposing_pass	single	대향 픽업 좌전부→정지 SV 좌후부; 대향 통과 접촉이며 직접 후미추돌 아님.
+159	confirmed	FS	cp_lane_intrusion	single	우측 차로 CP 좌조향 진입 중 좌전부→정지 SV 우측면.
+160	conflict	RS	cp_turning	single	CP 트레일러 우후부 서술과 Rear Left 반대.
+161	confirmed	FR	both_backing	single	SV가 후진 중 앞 CP도 후진하여 CP 후면→SV 전면.
+162	conflict	FF	cp_entry	single	SV 우전부 서술과 Front Left 반대.
+163	confirmed	FS	cp_lane_change	single	정지했던 오른쪽 SUV 좌측 변경→SV 우측면에 좌전부 접촉.
+164	confirmed	SW	cp_lane_change	single	CP 우측면이 SV 좌측 문·차체·펜더를 swiped; 측면 스침이 명시되고 앞뒤 펜더 범위는 플래그와 양립.
+165	conflict	FF	both_turning	single	양측 좌회전 종료 중 CP 우전부 서술과 Front Left 반대.
+166	confirmed	FF	cp_wrong_way	push	버스가 CP 좌전부를 친 뒤 CP가 밀리고 회전하여 우전부→정지 SV 전면; 선행 좌전부와 후속 전면 표기 양립.
+167	confirmed	FF	cp_turning	sv_repeated	CP 좌회전 완료 중 전면끼리 접촉 후 CP 후진·재전진으로 같은 부위 재접촉.
+168	conflict	FR	cp_lane_change	single	SV 우후부 서술과 Rear Left 반대.
+169	confirmed	FR	cp_backing	single	트럭 후진 시 트레일러 후면→정지 SV 전면.
+170	confirmed	FS	cp_opposing_intrusion	single	곡선구간 중앙선 침범 밴 좌측면→정지 SV 좌전부; 양쪽 부위 일치.
+171	conflict	FR	sv_forward	single	수동 SV 조수석 전방 손상과 Front Left 반대; 주차차 좌후부·범퍼 접촉은 CP Rear와 양립.
+172	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+173	confirmed	FR	cp_backing	single	앞 SUV 후진에 SV 정지 후 후면→전면 접촉.
+174	confirmed	RS	cp_backing	single	주차면 출차 CP 후면→승차 대기 SV 우측면; 자전거차로·일반차로 일부 점유 명시.
+175	confirmed	SS	sv_lane_change_cp_passing	single	SV 변경 후 정지 때 트럭 우측면→SV 좌측면; 지속 스침은 미기재.
+176	conflict	FR	cp_roll_back	single	운전자 하차 후 CP 굴러 후진; SV 우전부 서술과 Front Left 반대.
+177	confirmed	FR	cp_backing	single	신호대기 앞 CP 후진→정지 SV 전면.
+178	conflict	RR	cp_backing	single	후진 밴 우후부 서술과 CP Rear Left 반대.
+179	conflict	ND	both_lane_change	other_only	서술은 SV 회피 후 뒤 승용차·박스트럭 간 충돌만 설명; SV Rear 접촉 플래그에 대응하는 SV 접촉 없음.
+180	insufficient	ND	sv_merge	other_only	서술은 두 번째 Avride 후면 충돌만 명시; 보고 SV와 피해 차량의 대응 및 CP 부위 Unknown으로 확정 불가.
+181	conflict	FF	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+182	conflict	FF	cp_entry_turn	single	CP 우전부 서술과 Front Left 반대.
+183	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+184	conflict	FS	cp_backing	single	SV 우전부 서술과 Front Left 반대.
+185	conflict	FR	cp_roll_back	prior_other	이전 사고 후 CP 후진 시 CP 우후부 서술과 Rear Left 반대.
+186	confirmed	FS	cp_lane_change	single	정체 대기 CP 좌측 진입 중 좌전부→SV 우측면.
+187	confirmed	FR	cp_backing	single	하차 후 정지 SV 앞 SUV 후진→전면 접촉.
+188	confirmed	FR	cp_backing	single	연석 주차 SV 앞 SUV 후진→전면 접촉.
+189	confirmed	FR	following	push	앞에서 감속 CP를 뒤 차가 추돌해 정지 SV 후면으로 밀림.
+190	conflict	FF	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+191	confirmed	FR	cp_backing	single	고속도로 앞 트럭 후진 중 수동전환 후 정지 SV 전면 접촉; 제어상태 구분 유지.
+192	confirmed	RS	cp_turning	single	우회전 트럭 트레일러 좌후부→SV 우측면.
+193	confirmed	FR	cp_backing	single	앞 SUV 주차해제 후진→SV 전면.
+194	confirmed	FR	cp_backing	single	녹색 전환 뒤 앞 밴 후진→정지 SV 전면.
+195	confirmed	FS	sv_turning	single	SV 우회전 중 우측 회전차로에서 직진 CP 좌전부→SV 우측면; CP 회전으로 임의분류하지 않음.
+196	conflict	DO	cp_passing	single	열린 SV 좌측문에 CP 우전부 접촉 서술과 Front Left 반대.
+197	conflict	FR	sv_turning	after_other	수동 좌회전 SV 우후부 접촉 서술과 Rear Left 반대; CP는 이후 다른 SUV 접촉.
+198	confirmed	FR	cp_opposing_intrusion	single	대향 SUV 중앙선 침범 중 좌전부→SV 좌후부; 직접 후미추돌이 아님.
+199	confirmed	SS	cp_lane_intrusion	single	흰선 넘어 주차차로 진입 밴 우측면→주차 SV 좌측면.
+200	confirmed	DO	cp_passing	single	하차 승객이 연 SV 좌측 뒷문과 통과 CP 우측 접촉.
+201	confirmed	FS	cp_lane_change	single	SV가 좌회전을 마친 뒤 북진 중 같은 방향으로 진입한 CP 전면이 SV 우측 접촉. 이전 진행 방위만으로 직각충돌로 추정하지 않음.
+202	conflict	FR	cp_roll_back	sv_multiple	CP 우후부가 SV 좌전부·좌측에 반복 접촉한 뒤 별도 SV에도 접촉. CP raw Rear Left 추가 표시는 경위로 설명되지 않음.
+203	conflict	DO	sv_passing	single	열린 CP 좌측 앞문과 SV 우전부 접촉 서술. SV raw Front Left 상충.
+204	conflict	FR	cp_backing	single	후진 트럭이 SV 우전부에 접촉했다는 서술과 SV raw Front Left 상충.
+205	conflict	FS	cp_turning	single	트럭 좌측면과 SV 우전부 접촉 서술. SV raw Front Left 상충.
+206	conflict	UN	sv_lane_change	single	수동전환 SV 조수석 앞부분 접촉 서술과 Front Left 상충. CP 접촉 부위는 경위에 없음.
+207	conflict	FR	sv_entry_turn	single	SV 우전부와 버스 우후부 접촉 서술. 양 차량 raw 좌측 기록과 상충.
+208	confirmed	FR	cp_backing	single	CP 후진 후면과 SV 전면 접촉은 경위·raw가 양립. raw SV Backing과 정지 경위의 차이는 이동상태 재확인 사항으로 분리하고 SV 정지 여부는 확정하지 않음.
+209	confirmed	FS	cp_entry_turn	push	차고에서 출차한 CP가 뒤차 충돌로 밀려 우전부가 정지 SV 우측 접촉. CP의 선행 좌측 접촉과 SV 접촉 단계를 분리.
+210	confirmed	FF	cp_turning	push	좌회전 CP가 다른 SUV에 측면 충돌을 당한 뒤 이동해 전면이 SV 좌전부에 접촉.
+211	conflict	FF	cp_entry	single	CP 우전부 접촉 서술과 raw Front Left 상충.
+212	conflict	FS	sv_lane_change	single	CP 우전부 접촉 서술과 raw Front Left 상충.
+213	confirmed	FR	cp_crossing	push	CP 측면의 선행 충돌 이후 CP 회전·별도 SUV 접촉을 거쳐 CP 우전부가 SV 후면 접촉. 여러 CP 부위의 접촉 순서를 구분.
+214	confirmed	FS	cp_crossing	single	교차도로 SUV 전면과 SV 좌측면 접촉. 정확한 직각 여부는 확정하지 않음.
+215	confirmed	FS	cp_crossing	single	교차도로 SUV 좌측면과 SV 전면 접촉. SV 우전부 raw는 전면 서술의 세부 위치로 양립.
+216	conflict	RR	cp_backing	single	SV 우후부 접촉 서술과 raw Rear Left 상충.
+217	confirmed	RS	cp_lane_change	single	뒤 CP가 좌측 차로변경 중 우측면으로 정지 SV 좌후부 접촉.
+218	confirmed	RS	both_lane_change	single	SV가 우측 차로변경 후 정지한 뒤 CP가 좌측으로 차로변경하며 우측면으로 SV 좌후부 접촉.
+219	conflict	FR	sv_passing	sv_multiple	첫 접촉 SV 좌전부·CP 우후부는 양 차량 raw 반대편과 상충. 후속 연석·가로등 접촉만으로 최초 접촉의 불일치를 해소하지 않음.
+220	confirmed	RE	following	sv_multiple	CP가 정지 SV를 직접 추돌한 뒤 SV가 앞 SUV로 밀림. 최초 추돌과 후속 접촉을 구분.
+221	confirmed	FS	cp_turning	single	대향 CP 비보호 좌회전 중 좌전부가 SV 좌측면 접촉.
+222	conflict	RS	cp_turning	single	CP 트레일러 우후부 접촉 서술과 raw Rear Left 상충.
+223	conflict	FR	cp_backing	single	CP 우후부 접촉 서술과 raw Rear Left 상충.
+224	conflict	FR	cp_entry	single	CP 우전부 접촉 서술과 raw Front Left 상충.
+225	conflict	FR	cp_lane_change	single	CP 우전부 접촉 서술과 raw Front Left 상충.
+226	confirmed	FS	cp_crossing	single	교차도로 CP 전면과 SV 우측면 접촉. raw Entering Traffic을 보존하고 노외 출차로 단정하지 않음. 부상 여부는 추기에서 무부상으로 갱신됨.
+227	confirmed	RR	cp_opposing_pass	single	주차장에서 대향 픽업 좌후부와 정지 SV 좌후부 접촉.
+228	confirmed	RR	cp_opposing_pass	single	대향 버스가 좌회전 방향지시 후 직진을 계속하며 양 차량 좌후부 접촉. 방향지시만으로 좌회전 사고로 해석하지 않음.
+229	conflict	FR	cp_lane_change	single	SV 우후부 접촉 서술과 raw Rear Left 상충.
+230	confirmed	RS	cp_backing	single	주차구획에서 CP가 후진하여 후면이 SV 운전석 문 접촉. 문이 열렸다는 내용은 없으며 ADS 해제는 접촉 이후.
+231	confirmed	FR	following	push_sv_multiple	뒤쪽 SUV 세 대의 연쇄충돌로 SV 후면에 접촉한 뒤 SV도 앞 승용차로 밀림. 전후면 flags는 각 단계에 대응.
+232	confirmed	FR	cp_roll_back	single	앞 CP가 뒤로 굴러 후면이 정지 SV 전면에 접촉. 능동적인 후진 조작인지는 단정하지 않음.
+233	confirmed	FS	sv_turning	single	SV 좌회전 중 대향 CP가 출발하여 CP 전면과 SV 우측면 접촉.
+234	confirmed	FS	cp_entry	single	주차구획에서 전진 출차한 CP 전면과 SV 우측면 접촉.
+235	confirmed	RS	cp_turning_intrusion	single	크게 우회전하며 중앙선을 넘은 대형차 좌측면과 정지 SV 좌후부 접촉.
+236	conflict	FF	sv_lane_change	single	CP 우전부 서술과 Front Left 반대.
+237	confirmed	RS	cp_backing	single	SV가 전진 시작할 때 주차면 CP 후진 후면→SV 우측면.
+238	conflict	FR	cp_forward	single	CP 우전부 서술과 Front Left 반대; 후진 후 접촉은 전진 단계.
+239	confirmed	FS	cp_turning	single	왼쪽 밴 우회전 진입 중 우측면→SV 좌전부.
+240	confirmed	RS	cp_opposing_pass	single	두 번째 대향 SUV 좌후부→정지 SV 좌측면; 첫 SUV 통과는 무접촉.
+241	confirmed	FR	cp_backing	single	앞 픽업 후진 후면→정지 SV 전면.
+242	confirmed	FR	cp_backing	single	앞 트럭 후진 후면→정지 SV 전면.
+243	confirmed	RE	following	single	뒤 픽업이 적색등 정지 SV에 전면으로 접근해 추돌; SV Rear Right가 후방 접근과 양립.
+244	confirmed	SS	sv_lane_change	single	작업차 회피 SV 좌측 차로변경 중 SV 좌측면→직진 픽업 우측면.
+245	confirmed	RE	following	single	젖은 노면에서 CP 미끄러짐이 보고되고 CP 전면→신호정지 SV 후면 직접 추돌; 원문 설명과 물리적 확증은 구분.
+246	confirmed	FR	cp_backing	single	급정지 후 CP 즉시 후진→정지 SV 전면.
+247	confirmed	DO	sv_passing	single	승하차구역 열린 CP 좌측 뒷문과 SV 우측 거울 접촉; 문 접촉 우선 분류.
+248	confirmed	ND	cp_lane_change	other_only	원문이 SUV와 픽업 모두 SV에 닿지 않았다고 명시; SV Unknown을 임의 접촉부위로 채우지 않음.
+249	conflict	FS	cp_lane_change	single	SV 우전부 서술과 Front Left 반대.
+250	confirmed	FS	cp_crossing	single	교차도로 CP 전면→SV 우측면; raw Entering Traffic 유지하며 노외 출차로 단정하지 않음.
+251	confirmed	FR	cp_backing	single	녹색등 후 SV 발진·재정지 때 앞 SUV 후진→SV 전면.
+252	conflict	FF	sv_merge	single	CP 우전부 서술과 Front Left 반대.
+253	confirmed	RS	cp_backing	single	진입로 후진 출차 CP 후면→통과 SV 우측면.
+254	confirmed	FF	cp_crossing	single	적색등 교차로 진입 CP 좌전부→수동전환 SV 전면; 정확한 충돌각은 미확인.
+255	conflict	FF	cp_turning	single	CP 우전부 서술과 Front Left 반대.
+256	confirmed	RE	following	single	CP는 변경 완료 후 제동하지 못해 제동 중 SV 후면 추돌; 수동상태와 정지완료 여부 별도 기록.
+257	confirmed	FR	following	push	피추돌로 밀린 CP 전면과 SV 후면 접촉은 양측 일치. CP raw Stopped와 선행 주행 경위 차이는 이동상태 재확인 사항으로 분리.
+258	confirmed	RE	following	single	SV 정지 후 우회 통과를 시작하자 뒤 CP가 직접 추돌; raw Stopped는 최초 상태이며 접촉 시 정지 여부는 세분화하지 않음.
+259	confirmed	FR	cp_backing	single	신호대기 앞 SUV 후진 후면→정지 SV 전면.
+260	confirmed	FR	following	push	감속 CP를 뒤 차가 추돌하여 CP 전면→SV 후면으로 밀림.
+261	conflict	FR	cp_backing	single	CP 트레일러 우후부 서술과 Rear Left 반대.
+262	conflict	SS	cp_wrong_way	single	양측 좌측 접촉은 맞으나 같은 남동향 진입을 역주행으로도 서술하여 방향·동작 상충 보류.
+263	conflict	RR	cp_backing	single	서술은 CP 후면→SV 후면인데 raw SV Front Right로 전후면 상충; 오기로 임의수정 금지.
+264	confirmed	FS	cp_entry_turn	single	주차장 출차·우회전 CP 좌전부→SV 우측면.
+265	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+266	confirmed	FS	cp_turning	single	앞 왼쪽 차로 CP 우회전 중 우측면→SV 전면; 원문 front side는 좌우를 특정하지 않음.
+267	confirmed	FS	cp_crossing	single	수동전환 SV 전면→적색등 횡단 SUV 우측면.
+268	conflict	FS	cp_turning	single	CP 우전부 서술과 Front Left 반대.
+269	conflict	FR	cp_backing	single	CP 우후부 서술과 Rear Left 반대.
+270	conflict	FS	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+271	confirmed	RE	following	prior_environment	도로 잔해에 우전 타이어 접촉 후 정지 SV를 뒤 CP가 직접 추돌; 잔해 접촉을 차량 충돌과 분리.
+272	confirmed	FS	cp_turning	single	대향 픽업 좌회전 중 전면 범퍼→SV 좌측 문·차체; 충돌 후 CP 후진은 사후 행동.
+273	conflict	FF	cp_crossing	single	경찰 수신호 아래 CP 좌전부·SV 우전부 서술과 양측 raw 반대.
+274	confirmed	SS	sv_evasive	single	낙하물 회피를 위해 수동 좌측 이동 중 옆 트럭 접촉; 접촉면 Left/Right는 구조화값이며 원문은 접촉면을 세분하지 않음.
+275	confirmed	FF	cp_opposing_intrusion	single	대향 SUV 중앙선 침범 중 양측 좌전부 접촉; 전면끼리 접촉으로만 확정하고 충격각 수치는 미상.
+276	conflict	FR	cp_passing	single	SV 우후부 서술과 Rear Left 반대.
+277	conflict	DO	sv_passing	single	SV 우전부→다른 Waymo 좌측뒷문 서술과 SV Front Left·CP Rear 불일치.
+278	conflict	FR	both_backing	single	CP 우후부 서술과 Rear Left 반대; SV 후진·정지 표현도 충돌시점 불명.
+279	conflict	FR	cp_turning	single	SV 우후부 서술과 Rear Left 반대.
+280	conflict	FR	cp_lane_change	single	SV 우전부 서술과 Front Left 반대.
+281	conflict	FS	sv_lane_change	single	CP 우전부 서술과 Front Left 반대.
+282	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+283	confirmed	FR	cp_backing	single	후진 CP 후면→정지 SV 전면.
+284	conflict	DO	cp_passing	single	개방 SV 좌측뒷문에 CP 우전부 접촉 서술과 Front Left 반대.
+285	confirmed	FR	cp_turning	sv_multiple	좌회전 픽업 좌전부→SV 좌후부 후 SV 회전으로 우후부→정지 SUV; 최초와 2차 부위 구분.
+286	confirmed	FR	cp_backing	single	앞 주차차 후진 출차 후면→SV 전면.
+287	conflict	FF	both_turning	single	나란한 좌회전 CP 우전부 서술과 Front Left 반대.
+288	confirmed	RE	following	sv_multiple	정지 SV 직접 추돌 후 SV가 앞 SUV로 밀림; raw 접촉면은 최초 SV 후면·CP 전면을 뒷받침하며 후속 SV 전면은 원문 근거.
+289	conflict	FR	sv_forward	after_other	수동 SV 우전부 서술과 Front Left 반대; 주차차가 다음 주차차로 밀린 후속 단계 존재.
+290	confirmed	FS	cp_backing	single	후진 하역 트레일러 좌측면→정지 SV 전면·센서; 앞쪽 여러 플래그와 양립.
+291	confirmed	FS	cp_crossing	push	다른 승용차에 먼저 충돌된 CP가 SV 쪽으로 밀려 좌측면→정지 SV 좌전부.
+292	conflict	FS	cp_passing	sv_multiple	첫 ADS접촉 CP 우전부 서술과 Front Left 반대; 이후 수동전환 후 SV 우전부 주차차 접촉은 별도 단계.
+293	confirmed	FS	cp_turning	single	대향 픽업 비보호 좌회전 전면→SV 좌측면.
+294	conflict	FS	cp_passing	single	차로 합류 구간 CP 우전부 서술과 Front Left 반대.
+295	confirmed	FF	cp_opposing_intrusion	single	중앙선 침범 SUV 전면→SV 전면; 양측 Front Right는 전면 범위.
+296	conflict	FS	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+297	conflict	FF	sv_turning	single	양측 우전부 서술과 양측 Front Left 반대.
+298	confirmed	FR	cp_backing	single	정지 트럭 후진 시 트레일러 후면→정지 SV 전면.
+299	confirmed	FR	cp_backing	single	앞 정지차가 뒤로 이동해 SV 전면 접촉; CP Rear Right와 경로 양립. Traveling Wrong Way 원값 유지, 능동 후진·굴러감 구분은 미상.
+300	insufficient	DO	cp_unparking	single	열린 SV 우측뒷문→CP 전면 접촉은 명시되나 SV Rear Right가 문 위치를 나타내는지 정합성 미확정.
+301	confirmed	RS	cp_backing	single	CP 후진→SV 조수석 앞문; CP 후면은 구조화값과 후진 경로로 뒷받침. 문 개방은 없음.
+302	confirmed	SW	cp_passing	single	좌측 통과 SUV가 SV 좌후부를 swiped했다고 명시; raw Rear/Front Left와 명시 반대편 충돌 없음.
+303	confirmed	SS	cp_opposing_intrusion	sv_multiple	대향 SUV 좌측면→SV 좌측면 후 SV가 우측으로 밀려 우전 타이어→주차차 좌측; 전체 부위는 단계별 보존.
+304	confirmed	RE	following	single	신호정지 SV 후면→픽업 전면 직접 추돌; ADS 해제는 접촉 후.
+305	conflict	FF	cp_entry_turn	single	SV 우전부 서술과 Front Left 반대.
+306	confirmed	FS	cp_turning	single	왼쪽 CP가 두 차로 가로질러 우회전하며 우측면→SV 좌전부.
+307	confirmed	FR	following	push	뒤 픽업이 저속 CP를 추돌한 직후 CP 전면→감속 SV 후면; 연쇄 순서 명시.
+308	confirmed	SS	cp_lane_change	single	왼쪽 CP 우측 변경 중 우측면→SV 좌측면.
+309	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+310	insufficient	RE	following	single	경위는 정지 SV 후미추돌을 명시하지만 양측 접촉부위가 Unknown이므로 교차 대조 확정 보류.
+311	conflict	FF	both_turning	single	CP 우전부 서술과 Front Left 반대.
+312	confirmed	FR	sv_backing_cp_forward	single	SV 후진과 뒤 SUV 전진이 동시에 발생하여 CP 전면→SV 후면; 일반 후속차 직접 추돌과 구분.
+313	conflict	FR	cp_passing	single	CP 우전부 서술과 Front Left 반대.
+314	confirmed	FF	cp_opposing_intrusion	single	중앙선 넘어온 CP 좌전부→정지 SV 좌전부.
+315	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+316	confirmed	RS	cp_turning	single	버스 좌회전 중 좌측면→정지 SV 좌후부.
+317	confirmed	RS	cp_backing	single	다회전 중 CP 후진 좌후부→전진 SV 좌측면.
+318	confirmed	RS	cp_lane_change	single	후속 CP 왼쪽 변경 중 우측면→정지 SV 좌후부.
+319	confirmed	RE	following	single	양보정지 SV에 뒤 CP가 rear-ended; 가속 개입 뒤 최종 정지·이동 여부는 불명이나 후미추돌 형태는 일치.
+320	confirmed	RS	cp_backing	single	진입로에서 후진 CP 후면→통과 SV 우측면.
+321	confirmed	SS	sv_lane_change	single	SV 좌측 차로변경 재개와 픽업 발진 중 CP 우측면→SV 좌측면.
+322	conflict	FR	sv_lane_change	single	SV 우후부 서술과 Rear Left 반대.
+323	confirmed	RE	cp_cut_in_then_stop	single	CP 차로변경 후 급정지가 완료된 뒤 SV 전면→CP 후면; 직접 추돌 형태와 선행 끼어들기 상황을 함께 기록.
+324	conflict	FR	sv_passing	single	SV 우전부→트럭 리프트게이트 좌후부 서술과 SV Front Left 반대.
+325	conflict	FS	cp_lane_change	single	30270-14422 최신 경위도 CP 우전부인데 raw Front Left; 기존 분석대상 포함 여부와 충돌형태 보류는 별개.
+326	conflict	FR	cp_lane_change	single	CP 우전부 서술과 Front Left 반대.
+327	confirmed	FR	cp_backing	single	앞 버스 후진 후면→정지 SV 전면.
+328	confirmed	FS	cp_entry	single	주차건물 출차 SUV 전면→SV 우측면.
+329	confirmed	FS	cp_entry_sv_passing	single	연석 정지 밴이 출발·좌측 진입하며 좌전부→통과 SV 우측면; SV 중앙선 일부 침범도 원문에 보존.
+330	confirmed	FR	cp_backing_sv_forward	single	주차면 SV 전진과 SUV 후진 중 좌전부·좌후부 접촉.
+331	confirmed	FR	cp_backing	single	앞 버스 후진 후면→정지 SV 전면.
+332	conflict	RS	cp_backing	single	CP 우후부 서술과 Rear Left 반대.
+333	conflict	FR	cp_entry_turn	single	양측 우측 모서리 서술과 양측 Left 플래그 반대.
+334	confirmed	FF	sv_lane_change	single	SV 왼쪽 변경 중 CP 우전부→SV 좌전부; CP Right는 명시 우전부와 양립.
+335	confirmed	RR	cp_turning_passing	single	대향 SUV 통과·우회전 중 여행용 트레일러 좌후부→정지 SV 좌후부.
+336	conflict	RR	cp_backing	single	SV 우후부 서술과 Rear Left 반대.
+337	conflict	FR	cp_lane_change	push	다른 CP 접촉 후 밀린 CP가 SV 우후부에 닿음; SV Rear Left 반대.
+338	conflict	FR	sv_lane_change	single	CP 우전부 서술과 Front Left 반대.
+339	conflict	FS	both_turning	single	CP 우전부 서술과 Front Left 반대.
+340	conflict	FS	cp_lane_change	single	ADS/ADAS 정정은 반영된 원문이나 CP 우전부와 raw Front Left의 충돌부위 상충은 남음.
+341	conflict	RS	cp_turning	single	서술 SV 우측면과 Front Left 반대; CP 트레일러 좌후부는 Rear와 양립.
+342	conflict	DO	sv_forward	after_person	트레일러 뒷문이 SV 우측 A필러·유리에 접촉했으나 SV Front Left 반대; 문 반동에 운영자 후속 부상.
+343	conflict	FR	cp_turning	single	CP 우전부 서술과 Front Left 반대.
+344	conflict	FR	cp_entry_turn	single	CP 우전부 서술과 Front Left 반대.
+345	confirmed	FS	cp_lane_change	single	CP 두 차로 왼쪽 변경 중 좌전부→SV 우측면.
+346	confirmed	FF	cp_wrong_way	single	램프 역주행 CP 좌전부→SV 좌전부.
+347	confirmed	FS	sv_turning_cp_crossing	single	SV 좌회전 시작 때 교차도로 픽업 전면→SV 좌측면; Entering Traffic 원값 유지.
+348	confirmed	DO	cp_passing	single	하차 승객이 연 SV 좌측뒷문과 통과 CP 우측면 접촉.
+349	conflict	FR	cp_turning	single	SV 우전부 서술에 Right는 양립하나 추가 Front Left는 반대편이며 미해결.
+350	conflict	FF	cp_entry_turn	single	서술 CP 좌전부·SV 우전부와 양측 raw 반대.
+351	confirmed	RE	following	sv_repeated	정지 SV 뒤에서 출발한 CP 전면이 SV 후면에 접촉한 뒤 동일 접촉 반복. 양측 부위 일치.
+352	conflict	RS	cp_lane_change	after_other	SV 우후부 서술과 raw Rear Left 상충. CP가 이후 벽에 충돌한 순서를 별도 기록.
+353	conflict	FR	sv_lane_change	single	SV 차로변경 중 CP 우전부 접촉 서술과 CP raw Front Left 상충. 단순 후미추돌로 확정하지 않음.
+354	confirmed	FR	cp_backing	single	후진 쓰레기차 후면과 정지 SV 전면 접촉. 앞선 SV 후진은 접촉 전에 종료됨.
+355	conflict	RR	cp_backing	single	차고 출입부 후진 CP 좌후부가 SV 우후부에 접촉했으나 SV raw Rear Left.
+356	conflict	FS	cp_turning	single	CP 좌측과 SV 우전부·우측 접촉 서술. SV raw에 반대편 Front Left가 포함돼 상충.
+357	confirmed	FS	cp_backing_turn	single	하역장으로 후진 회전한 트럭 운전실 우측과 정지 SV 좌전부 접촉. 양측 부위 양립.
+358	conflict	FR	cp_road_departure	prior_other	CP가 다른 주차차를 먼저 접촉한 뒤 주차 SV에 접촉. CP 우전부 서술과 raw Front Left 상충.
+359	confirmed	SW	cp_passing	single	승객 탑승 직후 정지 SV를 좌측으로 통과하며 좌후부를 swiped했다고 명시. Rear/Front flags와 양립.
+360	confirmed	FR	cp_entry	single	골목에서 진입한 CP 좌전부와 통과 SV 좌후부 접촉. 앞뒤 부위 접촉이나 뒤따르던 차의 직접 추돌 아님.
+361	conflict	RR	cp_backing_turn	single	다점 회전 중 후진 CP 우후부와 SV 좌후부 접촉. CP raw Rear Left 상충.
+362	confirmed	DO	sv_passing	single	SV가 정지 SUV 오른쪽을 통과할 때 승객이 연 SUV 우측뒷문과 SV 좌측 접촉.
+363	confirmed	FS	cp_swerve	single	우회전 대기 SV를 향해 진로를 바꾼 SUV 전면과 SV 좌측 접촉. 양측 구조화 부위 일치.
+364	conflict	MI	sv_passing	single	좁은 공간에서 SV 좌측미러와 견인차 적재함 좌측 접촉 서술. CP raw Rear와 부위 표현 불일치로 확인 필요.
+365	confirmed	FF	sv_lane_change	single	차로변경 도중 정지 SV의 좌측 앞바퀴와 CP 앞범퍼 접촉. 양측 전방 부위이며 정면충돌 각도는 단정하지 않음.
+366	confirmed	FS	cp_opposing_passing	sv_multiple	대향 SUV 전면이 SV 좌측에 먼저 접촉한 뒤 재전진해 SUV 좌측과 SV 좌후부 접촉. 첫 접촉 FS, 후속 RS.
+367	conflict	FR	cp_entry_turn	single	주차장 출차 CP 좌전부와 SV 우후부 접촉 서술. SV raw Rear Left 상충.
+368	conflict	FR	cp_backing_parking	single	평행주차 중 후진 픽업 좌후부와 정지 SV 우전부 접촉 서술. SV raw Front Left 상충.
+369	confirmed	RS	cp_backing	single	주차구획에서 후진한 SUV 후방이 SV 우측뒷문·패널·바퀴에 접촉. CP 후방은 raw, SV 우측은 경위와 raw로 확인.
+370	confirmed	RS	cp_opposing_intrusion	single	반대방향 쓰레기차가 SV 차로를 일부 점유한 채 진행하며 좌측이 정지 SV 좌후부에 접촉.
+371	conflict	FR	cp_entry_turn	single	주차장 진입 SUV 좌전부와 SV 우후부 서술. SV raw Rear Left 상충.
+372	conflict	FF	cp_entry_turn	single	SV 우전부·우측뒷문 접촉 서술과 raw Front Left 포함이 상충. 복수 부위 서술을 보존하고 확정 보류.
+373	conflict	FF	cp_entry_turn	single	SV 우전부와 CP 좌전부 접촉 서술이나 SV raw Front Left. 사후 부상 신고를 접촉형태 근거와 분리.
+374	conflict	FR	cp_lane_change	unclear	경위가 SUV 전면이 SUV 후면에 접촉했다고 적어 상대 식별이 모호하며 CP 우전부 서술도 raw Front Left와 상충. 오기로 임의 수정하지 않음.
+375	conflict	FF	sv_lane_change	single	차로변경 후 출발 과정의 트럭 우전부·SV 좌전부 접촉 서술. CP raw Front Left 상충.
+376	confirmed	FS	cp_lane_change_turn	single	우측 차로 SUV가 차로를 가로질러 좌회전하며 좌전부가 SV 우측에 접촉. 양측 부위 일치.
+377	conflict	FR	cp_crossing	single	교차도로 픽업 전면과 SV 우후부 접촉 서술이나 SV raw Rear Left.
+378	confirmed	FR	cp_backing	single	신호대기 중 앞 CP가 후진하여 후면이 정지 SV 전면에 접촉.
+379	confirmed	FR	cp_rollback	single	앞 CP가 뒤로 밀려 후면이 정지 SV 전면에 접촉. 의도적 후진으로 단정하지 않고 rollback 별도 기록.
+380	confirmed	FS	cp_turning	single	넓게 우회전한 SUV가 차선을 넘어 좌전부로 SV 우측을 접촉. 양측 부위 일치.
+381	confirmed	FR	cp_backing	single	앞 CP가 교차로 진입 후 정지·후진해 정지 SV 전면에 후면으로 접촉. 양측 부위 일치.
+382	confirmed	FR	cp_backing	single	앞 픽업 후진으로 정지 SV 전면과 픽업 후면 접촉.
+383	conflict	FS	cp_lane_change	single	우측 차로변경 SUV 우전부가 SV 좌측에 접촉했다는 서술과 CP raw Front Left 상충.
+384	confirmed	FR	cp_backing	single	앞 SUV가 정지 후 후진해 SV 전면과 SUV 후면 접촉.
+385	confirmed	RS	cp_opposing_passing	single	SV가 도로를 가로지르다 양보 정지한 중 CP가 반대차로로 통과하며 우측이 SV 좌후부 접촉. 양측 부위 일치.
+386	confirmed	FR	cp_backing	single	앞 SUV 후진으로 주차 SV 전면과 SUV 후면 접촉.
+387	confirmed	FS	sv_turning_cp_crossing	single	좌회전 SV 좌측과 교차도로 출발 CP 좌전부 접촉. 경위의 passenger car/SUV 호칭 차이는 보존하며 별도 두 상대차로 해석하지 않음.
+388	confirmed	RS	cp_backing	single	신호 변경 후 SV 전진 중 우측 SUV가 다시 후진하여 좌후부가 SV 우측에 접촉.
+389	conflict	FR	cp_backing	single	후진 SUV 좌후부와 SV 우전부 접촉 서술. SV raw Front Left 상충.
+390	conflict	RR	cp_backing	single	주차구획 CP 후진으로 SV 우후부 접촉 서술이나 SV raw Rear Left.
+391	confirmed	RS	cp_lane_change	single	뒤 CP가 좌측 차로로 이동하며 우측면이 정지 SV 좌후부에 접촉. 전면 직접 추돌과 구분.
+392	confirmed	RS	cp_backing_then_passing	single	뒤 우측 밴이 먼저 후진한 뒤 좌측으로 돌아 통과하다 우측면이 SV 좌후부에 접촉. 접촉시 후진으로 단정하지 않음.
+393	confirmed	FR	cp_backing_entry	single	차도 진입을 위해 후진한 CP 좌후부와 정지 SV 전면 접촉.
+394	confirmed	FR	cp_opposing_intrusion	prior_other	중앙선을 넘은 픽업이 앞 스쿨버스에 먼저 접촉한 뒤 SV 좌후부를 좌전부로 접촉. 자율차 접촉은 두 번째 단계.
+395	confirmed	FR	cp_backing_parking	single	평행주차 CP 후진 중 후면이 주차 SV 전면에 접촉.
+396	conflict	DO	cp_passing	single	열린 SV 좌측뒷문과 CP 우전부 접촉 서술이나 CP raw Front Left. 문열림 후보는 보존하되 확정 보류.
+397	conflict	FR	cp_opposing_intrusion	prior_other	교차로 선행 충돌 후 픽업 우전부가 SV 우후부에 접촉했다는 서술과 양측 raw 좌측 부위가 상충.
+398	conflict	DO	cp_passing	single	열린 SV 좌측뒷문과 CP 우전부 접촉 서술이나 CP raw Front Left.
+399	confirmed	RR	cp_opposing_passing	single	대향 SUV가 양보 정지 SV 옆으로 통과하며 양 차량 좌후부끼리 접촉.
+400	conflict	FR	cp_passing	single	우측으로 통과한 CP 좌전부와 SV 우후부 서술. SV raw Rear Left 상충.
+401	confirmed	FR	cp_lane_change	prior_other	CP가 좌측 차로변경 중 다른 CP와 먼저 접촉한 뒤 전면으로 정지 SV 좌후부에 접촉. 전체 CP 앞쪽 부위 raw와 양립.
+402	conflict	FF	cp_turning	single	우회전 밴 우전부와 정지 SV 좌전부 접촉 서술. CP raw Front Left 상충.
+403	conflict	FF	cp_entry	single	주차장 출차 SUV 좌전부와 SV 우전부 접촉 서술. SV raw Front Left 상충.
+404	conflict	FF	sv_lane_change	single	차로변경 도중 정지한 SV 좌전부와 트럭 우전부 접촉 서술. CP raw Front Left 상충.
+405	conflict	FR	cp_lane_change	single	수동전환 후 SV 조수석 앞쪽 접촉 서술은 우전부이나 raw Front Left. 제어상태와 별도로 형태 보류.
+406	confirmed	FF	cp_opposing_head_on	single	대향 쓰레기차가 head-on으로 충돌했다고 명시. 양 차량 Front flags와 SV 좌전부 손상 서술이 양립.
+407	conflict	FS	cp_lane_departure	single	SV 우측 앞바퀴·펜더·센서·패널 접촉 서술과 SV raw Front Left 상충.
+408	conflict	FR	cp_passing	single	CP 우전부가 주차 SV 좌후부에 접촉했다는 서술과 CP raw Front Left 상충.
+409	conflict	RR	cp_backing	single	SV가 지나가는 중 후진 SUV 우후부와 SV 좌후부 접촉. CP raw Rear Left 상충.
+410	conflict	FR	cp_turning	single	우측 차로 CP 좌회전 중 좌전부가 SV 우후부에 접촉. SV raw Rear Left 상충.
+411	conflict	FR	cp_entry_turn	single	주차장 출차 SUV 좌전부가 SV 우후부에 접촉. SV raw Rear Left 상충.
+412	confirmed	FS	cp_entry_turn	single	주차장 출차·좌회전 CP 좌측과 회피 SV 전면 접촉. 양측 부위 일치.
+413	conflict	FS	cp_lane_change	single	좌측으로 이동한 밴 우전부가 SV 좌측에 접촉했다는 서술과 CP raw Front Left 상충.
+414	confirmed	FR	cp_opposing_intrusion_turn	single	대향 CP가 중앙선을 넘어 좌회전하며 좌전부가 SV 좌후부에 접촉. 양측 부위 일치.
+415	confirmed	RE	following	single	진행 공간이 막혀 정지 유지한 SV 뒤에서 픽업이 출발해 전면으로 SV 후면 접촉.
+416	conflict	FF	cp_turning	single	좌회전 SUV 좌전부와 SV 우전부 접촉 서술. SV raw Front Left 상충.
+417	insufficient	FR	sv_backing_cp_forward	single	수동전환 후 SV 후진과 뒤 Jeep 전진이 서술되며 후면·전면 접촉이나 CP 부위 raw Unknown. 상대 부위 대조와 접촉 순간 이동 순서 추가 확인 필요.
+418	conflict	FF	sv_lane_change	single	차로변경 도중 정지 SV 좌전부와 픽업 우전부 접촉 서술. CP raw Front Left 상충.
+419	conflict	FR	cp_passing_lane_change	single	통과 후 복귀 SUV 우후부와 SV 좌전부 접촉 서술이 양측 raw 반대편과 상충.
+420	confirmed	FR	sv_lane_change_preparation	single	SUV 전면과 SV 우후방 접촉 및 후면 전체의 큰 손상을 명시. 양측 raw 넓은 앞·뒤 범위와 양립. 차로변경 착수 여부는 확정하지 않음.
+421	conflict	FR	cp_lane_change_parking	single	주차하려던 SUV 우후부와 SV 좌전부 접촉 서술. CP raw Rear Left 상충.
+422	conflict	FR	sv_lane_change	single	SV 좌측 차로변경 중 좌전부와 픽업 우후부 접촉 서술. CP raw Rear Left 상충.
+423	conflict	FR	cp_crossing	single	교차로 진입 SUV 우전부가 SV 좌후부에 접촉했으나 CP raw Rear Left로 앞뒤도 상충.
+424	confirmed	FS	sv_turning_cp_straight	single	복수 좌회전 차로에서 SV가 좌회전하고 CP가 직진하며 CP 우측과 SV 좌전부 접촉.
+425	confirmed	FR	sv_backing	single	수동전환 후 후진 SV 후면과 정지 CP 전면 접촉은 양측 부위 일치. CP 이동 raw NM Waiting to Cross Roadway는 경위의 승용차 정지와 맞지 않아 별도 이상값으로 보존.
+426	conflict	FR	cp_entry_turn	single	주차장 출차 CP 좌전부와 SV 우후부 접촉 서술. SV raw Rear Left 상충.
+427	conflict	FF	cp_opposing_intrusion	single	다른 SUV를 회피한 CP가 SV 차로를 침범해 양 차량 우전부 접촉. 양측 raw Front Left 상충.
+428	conflict	FF	cp_wrong_way	single	경찰 추격 중 역방향 CP가 정지 SV 조수석 전면·우측 휠하우스에 접촉. SV raw Front Left와 상충하며 CP 정확 부위도 경위에 없음.
+429	confirmed	FS	cp_crossing	person_and_vehicle	CP 전면이 승차 중 차량 밖 승객과 SV 우측에 접촉. 열린 문 자체 접촉은 명시되지 않아 DO로 분류하지 않음.
+430	confirmed	RS	cp_opposing_passing	single	대향 통과 중 대형 트럭 트레일러 좌측이 정지 SV 좌후부에 접촉.
+431	conflict	FF	cp_entry	single	수동전환 후 CP 좌전부와 SV 우전부 접촉. SV raw Front Left 포함이 반대편으로 상충.
+432	confirmed	RR	cp_opposing_passing	single	대향 트럭이 통과하며 트레일러 좌후부와 정지 SV 좌후부 접촉.
+433	confirmed	RE	following	single	앞 픽업이 끼어든 버스 때문에 급제동한 뒤 SV 전면이 픽업 후면에 접촉. 법적 과실이나 제동 적정성은 판단하지 않음.
+434	confirmed	FS	sv_turning_cp_straight	single	좌회전 차로에서 CP가 직진해 우측면과 SV 좌전부 접촉. 양측 부위 일치.
+435	confirmed	FS	cp_crossing	single	교차로 직진 SV 우측과 교차도로 픽업 전면 접촉. 양측 부위 일치하며 정확 충돌 각도는 미확정.
+436	confirmed	RE	following	single	선행 픽업이 좌회전을 위해 정지한 뒤 뒤따르던 SV 전면이 픽업 후면에 접촉.
+437	confirmed	FR	cp_merging	single	우측 CP가 SV 뒤로 진입·차로전환하던 과정에서 SV 후면에 접촉. CP 전면은 raw로 확인. 합류가 완료된 단순 직선 후미추돌로 단정하지 않음.
+438	conflict	RR	cp_backing	single	주차구획 SUV 후진 시 좌후부가 SV 우후부에 접촉. SV raw Rear Left 상충.
+439	confirmed	SS	cp_passing	single	좌측 통과 SUV 우측면과 감속 SV 좌측면 접촉. 스침 표현 없이 측면끼리 접촉으로 기록.
+440	confirmed	FR	both_backing	single	승객 하차와 문 닫힘 후 양 차량 후진 중 앞 픽업 후면이 SV 전면에 접촉. 문열림 사고로 분류하지 않음.
+441	confirmed	FF	cp_opposing_intrusion	single	옆 SUV를 회피해 중앙선을 넘은 CP 좌전부와 정지 SV 좌전부 접촉.
+442	confirmed	FR	cp_backing	single	앞 상자형 트럭 후진으로 후면이 주차 SV 전면에 접촉.
+443	conflict	FR	cp_backing	single	후진 픽업 우후부와 SV 좌전부 접촉 서술. CP raw Rear Left 상충.
+444	confirmed	RS	cp_backing_turn	single	후진 회전 트럭 운전실 뒤쪽 우측과 SV 좌후부 접촉. 운전실 뒤쪽을 트럭 전체 후면으로 치환하지 않고 CP raw Right와 함께 측면 부위로 기록.
+445	conflict	FR	cp_crossing	single	교차도로 SUV 우전부와 SV 우후부 접촉 서술. SV raw Rear Left 상충.
+446	conflict	FR	cp_rollback	single	경사로에서 뒤로 밀린 SUV 우후부와 SV 좌전부 접촉 서술. CP raw Rear Left 상충.
+447	confirmed	FS	cp_lane_change	single	우측 차로 정지 CP가 좌측으로 진입하며 좌전부가 SV 우측에 접촉.
+448	confirmed	FR	sv_rollback_parking	single	수동전환 후 주차 과정에서 뒤로 밀린 SV 후면과 주차 SUV 전면 접촉.
+449	conflict	DO	cp_passing	single	열린 SV 좌측뒷문과 통과 SUV 우측 접촉 서술이나 SV raw Rear. 문 접촉과 차체 후면 값을 일치로 처리하지 않음.
+450	confirmed	RE	sv_parking_forward	single	수동 주차 접근 중 SV가 전진해 바로 앞 주차 픽업 후면에 전면으로 접촉. 주차차량 대상임을 발생상황으로 별도 표시.
+451	confirmed	FR	sv_rollback	single	수동전환 직후 뒤로 밀린 SV 후면과 뒤 정지 픽업 전면 접촉.
+452	confirmed	FR	cp_backing	single	신호대기 중 앞 SUV가 후진해 후면과 정지 SV 전면 접촉.
+453	confirmed	FS	sv_turning_cp_straight	single	SV 좌회전 중 인접 좌회전 차로 CP가 직진하여 CP 우측과 SV 좌전부 접촉.
+454	confirmed	FR	cp_backing_turn	single	후진하며 방향을 바꾼 SUV 좌후부와 정지 SV 좌전부 접촉.
+455	conflict	RR	cp_backing	single	주차구획 후진 CP 좌후부와 SV 우후부 접촉 서술. SV raw Rear Left 상충.
+456	conflict	FS	cp_turning	single	크게 우회전한 CP 우전부와 주차 SV 좌측 접촉 서술. CP raw Front Left 상충.
+457	confirmed	FR	sv_backing_parking	single	수동전환 후 SV가 후진 주차하다 후면으로 뒤 주차 픽업 전면 접촉.
+458	confirmed	FR	cp_backing	single	앞 픽업 반복 후진 끝에 후면이 정지 SV 전면에 한 번 접촉. 반복 후진과 반복 충돌을 구분.
+459	conflict	FR	both_turning_cp_lane_change	single	나란히 좌회전 중 밴 우전부가 SV 좌후부에 접촉. CP raw Front Left 상충.
+460	conflict	FF	cp_entry	single	노상주차 위치에서 진입한 SUV 좌전부와 SV 우전부 접촉 서술. SV raw Front Left 상충.
+461	conflict	FR	sv_turning_entry	single	우회전 합류 SV 좌후부와 트럭 우전부 접촉 서술. CP raw Front Left 상충.
+462	confirmed	FR	cp_pushed	push	뒤 SUV가 정지 CP를 먼저 추돌해 CP가 밀려 정지 SV 후면에 전면으로 접촉. 직접 추돌과 피추돌 후 밀림을 구분.
+463	confirmed	FS	cp_entry	single	노변 픽업이 SV 통과 중 좌측으로 진입하며 좌전부가 SV 우측 접촉. 이전 후진을 접촉 당시 후진으로 해석하지 않음.
+464	confirmed	FS	cp_pushed	push_sv_multiple	첫 SV 접촉은 다른 차에 밀린 CP 좌전부와 SV 좌측. 이후 SV 이동 중 트럭 표지판에 두 차례 추가 접촉. 구조화 상대차 부위는 첫 CP 기준으로 대조하며 후속 접촉 별도 기록.
+465	confirmed	FR	cp_pushed	push_sv_multiple	픽업 충돌로 밀린 SUV 전면이 주차 SV 후면에 먼저 접촉한 뒤 픽업도 SV 좌후부에 접촉. 첫 접촉 형태를 확정하고 후속 상대차를 구분.
+466	confirmed	RS	cp_lane_change	prior_person	보행자가 SV 앞센서를 접촉한 뒤 뒤 SUV가 차로변경하며 우측으로 SV 좌후부에 접촉. 차량 간 접촉 형태를 집계하고 선행 보행자 접촉 별도 기록.
+467	confirmed	FR	cp_backing	single	승객 하차 중 앞 SUV가 후진해 SV 전면에 접촉. 문 접촉은 명시되지 않아 열린 문 유형으로 묶지 않음.
+468	conflict	FF	sv_turning_cp_straight	single	버스 뒤에서 나온 CP 우전부와 SV 전면 접촉 서술. CP raw Front Left 상충.
+469	conflict	FR	cp_backing	single	서로 전후진을 반복한 뒤 정지 SV 우전부와 후진 CP 좌후부 접촉. SV raw Front Left 상충.
+470	confirmed	FS	cp_crossing	single	교차도로 CP 전면과 SV 우측 문 부위 접촉. 열린 문이라는 내용은 없으므로 측면 접촉으로 분류.
+471	confirmed	FR	cp_pushed	push	정지 CP가 뒤 차량 충돌로 앞으로 밀려 전면으로 정지 SV 후면 접촉.
+472	insufficient	UN	cp_crossing	single	수동운전 SV가 정체 교차도로를 통과할 때 왼쪽에서 상대차가 접촉했다는 서술. 접근 방향과 실제 차체 접촉면을 구분할 정보가 부족하여 raw Rear만으로 형태를 확정하지 않음.
+473	confirmed	FS	cp_pushed	push	통과 SUV가 옆 픽업과 먼저 충돌해 우측으로 밀린 뒤 우측면이 SV 좌전부 접촉.
+474	conflict	FR	sv_manual_acceleration	sv_multiple	수동전환 후 첫 접촉 SV 우전부·주차 CP 좌후부 서술과 SV raw Front Left 포함이 상충. 뒤이은 수목·문·SUV 접촉의 SV 부위는 명시되지 않아 임의로 설명하지 않음.
+475	confirmed	RS	sv_rollback	single	수동상태 SV가 경사로에서 뒤로 밀려 후면이 수직으로 주차된 SUV 좌측 접촉.
+476	confirmed	SS	both_turning_cp_lane_change	single	나란히 좌회전한 CP가 SV 차로로 들어와 우측면과 SV 좌측면 접촉. 스침 표현 없는 측면끼리 접촉.
+477	conflict	DO	cp_passing	single	통과 SUV 우측과 열린 SV 좌측뒷문 접촉 서술. SV raw Rear로 문·측면과 불일치.
+478	confirmed	FS	cp_passing_crossing	single	출입부에서 양보 정지한 SV 전면이 주행 차로를 일부 점유한 상태에서 버스 우측과 접촉.
+479	confirmed	FS	cp_wrong_way	prior_and_after_other	역방향 CP가 교차로에서 다른 차를 먼저 충돌한 뒤 전면으로 본 SV 좌측 접촉, 이후 뒤의 별도 SV도 접촉. 본 보고차량의 접촉과 전체 연쇄 순서 구분.
+480	conflict	FR	cp_passing	single	통과 SUV 우전부와 주차 SV 좌후부 접촉 서술. CP raw Front Left 상충.
+481	confirmed	FS	cp_turning	single	대향 비보호 좌회전 SUV 좌전부와 회피 SV 좌측 접촉. 양측 부위 일치.
+482	confirmed	DO	sv_passing	single	노상주차 CP 운전석 문이 열리며 SV 우측과 접촉. 운전자 부상 주장과 실제 신체 접촉 부인은 별도 서술이며 신체 충돌로 확정하지 않음.
+483	conflict	FR	cp_entry_turn	single	주차장 출차 CP 우전부와 SV 우후부 접촉 서술. 양측 raw 좌측 부위와 상충.
+484	confirmed	DO	sv_passing	single	SV 우측 통과 중 CP 승객이 연 우측 앞문과 SV 좌전부 접촉.
+485	confirmed	FF	sv_turning_cp_opposing_intrusion	single	SV 좌회전 중 중앙선 침범 CP 전면과 SV 좌전부 접촉. 양측 전방 부위 일치.
+486	confirmed	FS	cp_entry	single	주차장 출차 픽업 좌전부와 직진 SV 우측 접촉.
+487	conflict	DO	cp_passing	single	버스 우측과 열린 SV 좌측뒷문 접촉 서술. SV raw Rear와 문·측면 불일치.
+488	confirmed	FR	cp_pushed	push	교차로 픽업에 부딪혀 회전·밀려온 SUV 우전부가 정지 SV 좌후부 접촉. 양측 부위 양립.
+489	confirmed	FF	cp_wrong_way	single	역방향 CP를 회피하던 SV와 CP의 좌전부끼리 접촉.
+490	conflict	FF	both_turning_cp_lane_departure	single	나란히 좌회전 중 미끄러진 SUV 좌전부와 SV 우전부 접촉. SV raw Front Left 상충.
+491	confirmed	DO	cp_passing	single	우측 전용차로로 통과한 SUV 좌전부와 승객이 연 SV 우측뒷문 접촉.
+492	confirmed	RS	cp_pushed	push	뒤 CP가 다른 차 충돌로 회전·이동한 뒤 좌측면이 정지 SV 후면에 접촉. 앞뒤 추돌과 구분.
+493	conflict	FR	cp_lane_change	single	뒤 SUV가 우측으로 이동하며 좌전부가 SV 우후부 접촉. SV raw Rear Left 상충.
+494	confirmed	MI	cp_backing	single	후진 트럭의 열린 리프트게이트가 SV 우전부 펜더·전면 패널에 접촉. 부속품 접촉을 우선 분류하며 기본 접촉 관계는 후방 부속품–SV 전방.
+495	conflict	FF	cp_pushed	push	다른 SUV 충돌로 밀린 CP 좌전부가 SV 우전부에 접촉. SV raw Front Left 상충.
+496	conflict	FR	cp_crossing	single	교차도로 CP 우전부와 SV 우후부 접촉 서술. 양측 raw 좌측 부위와 상충.
+497	conflict	FS	cp_lane_departure	single	과도한 회전 뒤 CP 우측과 SV 좌전부 접촉 서술. CP raw Front Left와 상충하며 말미 세 차량 손상 표현도 추가 차량을 특정하지 못함.
+498	confirmed	FR	cp_turning_passing	single	우회전 후 정지 SV 옆을 통과한 픽업 좌전부와 SV 좌후부 접촉. 양측 부위 일치.
+499	conflict	FR	cp_lane_change	single	수동전환 후 차로변경 SUV 우전부와 SV 후면 접촉 서술. CP raw Front Left 상충.
+500	confirmed	FR	cp_pushed	push	뒤 트럭이 SUV를 먼저 추돌해 밀린 SUV 전면이 정지 SV 후면 접촉.
+501	confirmed	FS	cp_turning	single	교차로 우회전 CP 좌전부와 직진 SV 우측 접촉. 양측 부위 일치.

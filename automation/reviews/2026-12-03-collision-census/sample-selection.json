@@ -1,0 +1,20 @@
+{
+  "seed": 20261203,
+  "method": "Python random.Random; confirmed 6 + conflict 4 + insufficient 2; former unreviewed 2 additional",
+  "indexes": [
+    122,
+    38,
+    170,
+    291,
+    251,
+    78,
+    326,
+    206,
+    83,
+    499,
+    45,
+    310,
+    267,
+    475
+  ]
+}
