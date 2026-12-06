@@ -1,4 +1,4 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems} from './structured-collision.mjs?v=20261207.01';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems} from './structured-collision.mjs?v=20261207.02';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -8,9 +8,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.01';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.02';
 
-import {insightSummary} from './extended.mjs?v=20261207.01';
+import {insightSummary} from './extended.mjs?v=20261207.02';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -132,7 +132,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    const s=base(f.title,f.tab==='domestic'?'국내 공식 발표자료':`선택한 분석대상에서 계산한 개별 그림${f.collisionBasisLabel&&f.collisionBasisLabel!=='해당 없음'?' · '+f.collisionBasisLabel:''}`,index,f.denominator!=null?`분모 ${fmt(f.denominator)}건`:'',f.tab==='domestic');
    rect(s,.65,1.48,14.7,.61,'EAF5F2');txt(s,f.insight||'',.8,1.58,14.35,.43,12.5,{color:C.teal});
    if(f.kind==='bar')bar(s,f,.65,2.24,14.7,5.37,f.items.length>9?14:19);
-   else if(f.kind==='table')table(s,f,.65,2.3,14.7,Math.min(4.9,Math.max(2.4,(f.rows.length+1)*.55)),f.dense?14:18);
+   else if(f.kind==='table')table(s,f,.65,2.3,14.7,Math.min(4.9,Math.max(2.4,(f.rows.length+1)*.55)),f.id==='collision-annual'?12:f.dense?14:18);
    else if(f.kind==='grouped'){f.groups.forEach((g,i)=>{const dense=f.groups.length>4,gap=dense?1.06:f.groups.length>3?1.28:1.55,y=2.25+i*gap;txt(s,`${g.label} · ${fmt(g.total)}건`,.8,y,14,dense?.32:.45,dense?18:22,{bold:true});stack(s,g.items,g.total,.8,y+(dense?.39:.6),14.2,dense?.3:.5);txt(s,g.total?g.items.filter(x=>x.count).map(x=>`${x.label} ${x.count}건 (${pct(x.count,g.total)}%)`).join(' / '):'선택 범위에 해당 자료 없음',.85,y+(dense?.74:1.05),14.1,.23,11,{color:C.muted});});}
    else if(f.kind==='scenario'){
     const sc=SCENARIO_SCHEMES[f.code],X=v=>1.8+v/800*12.4,Y=v=>2.3+v/340*5.27;rect(s,1.8,2.3,12.4,5.27,C.wash);rect(s,X(250),Y(0),250/800*12.4,285/340*5.27,'E0E9ED');line(s,X(375),Y(0),X(375),Y(285),'FFFFFF',2,{dash:'dash'});

@@ -6,7 +6,7 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import encoded from './data-base64.mjs';
 import {buildModel,analysisRows,CAR,csvExport,parseCSV} from './analysis.mjs';
-import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit} from './structured-collision.mjs';
+import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual} from './structured-collision.mjs';
 import {figureCatalog,figureDataRows} from './supplement.mjs';
 import {insightSummary} from './extended.mjs';
 import {buildPptx} from './export-pptx.mjs';
@@ -32,7 +32,7 @@ test('classification never reads Narrative and is invariant across all 2489 auto
 test('2026 Jan-Aug contact and movement partitions reproduce exact raw totals',()=>{
  const s=structuredSummary(rows);assert.equal(cars.length,814);assert.equal(s.single,783);assert.equal(s.complete,746);assert.equal(s.movementMissing,37);assert.equal(s.remaining,31);
  assert.deepEqual(Object.fromEntries(s.counts.filter(x=>x.count).map(x=>[x.key,x.count])),{F_F:66,F_S:35,F_R:103,S_F:71,S_S:35,S_R:20,R_F:340,R_S:90,R_R:23,multiple:23,vertical:4,insufficient:4});
- assert.equal(compactStructuredItems(s).reduce((n,x)=>n+x.count,0),814);
+ assert.equal(compactStructuredItems(s).reduce((n,x)=>n+x.count,0),814);const annual=structuredAnnual(model.ads);assert.equal(annual.byYear.reduce((n,x)=>n+x.summary.total,0),2489);assert.ok(annual.byYear.every(x=>x.summary.counts.reduce((n,v)=>n+v.count,0)===x.summary.total));assert.equal(annual.rows.at(-1).at(-1),2489);const unknownYear=structuredAnnual([{...record(['Rear'],['Front']),month:''}]);assert.equal(unknownYear.byYear[0].year,'연도 불명');assert.equal(unknownYear.byYear[0].summary.total,1);
 });
 test('previous 501 and held 227 yield 212 additional contact combinations, 201 with both movements',()=>{
  const c=censusComparison(rows),s=structuredSummary(c.matched.map(x=>x.r));assert.equal(c.matched.length,501);assert.equal(s.single,474);assert.equal(s.complete,438);assert.equal(c.held.length,227);assert.equal(c.additional.length,212);assert.equal(c.complete.length,201);assert.equal(c.remaining.length,15);
@@ -62,8 +62,8 @@ test('record CSV preserves original flags, movements and prior conflict as refer
  const r=cars.find(r=>r.id==='30270-14422'),row=structuredDataRow(r),parsed=parseCSV(csvExport([{보고번호:r.id,...row}])).rows[0];assert.equal(parsed.보고번호,r.id);assert.equal(parsed.상대접촉원값,row.상대접촉원값);assert.match(parsed.이전전수대조결과,/상충 보류/);assert.match(parsed.Narrative용도,/사용하지 않음/);assert.ok(!Object.values(parsed).some(v=>v==='undefined'));
 });
 test('editable PPTX overview and figure notes contain the new basis, exact totals and no legacy fallback',async()=>{
- for(const options of [{scope:'pages',tab:'overview'},{scope:'figures',figureId:'collision-form'},{scope:'figures',figureId:'collision-movements'}]){
+ for(const options of [{scope:'pages',tab:'overview'},{scope:'figures',figureId:'collision-form'},{scope:'figures',figureId:'collision-movements'},{scope:'figures',figureId:'collision-annual'}]){
  const pptx=buildPptx(PptxGenJS,model,filter,options),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true})),slide=await zip.file('ppt/slides/slide1.xml').async('string'),notes=await zip.file('ppt/notesSlides/notesSlide1.xml').async('string');
- assert.match(slide,/접촉부위/);assert.match(notes,/접촉부위·움직임 우선/);if(options.figureId==='collision-movements'){assert.match(slide,/814/);assert.match(notes,/136/);assert.match(notes,/68/);}else{assert.match(notes,/783/);assert.match(notes,/746/);}assert.ok(!slide.includes('미확정·미검토'));assert.ok(!slide.includes('<p:pic>'));
+ assert.match(slide,/접촉부위/);assert.match(notes,/접촉부위·움직임 우선/);if(options.figureId==='collision-annual'){assert.match(slide,/814/);assert.match(notes,/340/);}else if(options.figureId==='collision-movements'){assert.match(slide,/814/);assert.match(notes,/136/);assert.match(notes,/68/);}else{assert.match(notes,/783/);assert.match(notes,/746/);}assert.ok(!slide.includes('미확정·미검토'));assert.ok(!slide.includes('<p:pic>'));
  }
 });

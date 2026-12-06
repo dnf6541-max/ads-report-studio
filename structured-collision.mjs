@@ -1,5 +1,5 @@
 import {CAR,MOVEMENT,value,pct,countBy} from './analysis.mjs?v=20261203.02';
-import censusReference from './collision-census-reference.mjs?v=20261207.01';
+import censusReference from './collision-census-reference.mjs?v=20261207.02';
 
 // Reported contact locations and pre-crash states only. Narrative is never an input.
 export const STRUCTURED_RULE_VERSION='2026-12-07.1';
@@ -69,14 +69,21 @@ export function structuredDataRow(r){
  const c=structuredCollision(r),old=previousCensus(r);if(!c)return {};
  return {보고항목분류규칙:STRUCTURED_RULE_VERSION,보고접촉분류:c.label,접촉부위단일조합:c.single?'가능':'분리 보존',양측움직임기재:c.movementsKnown?'모두 구체적':'한쪽 이상 기타·불명',접촉움직임동시분류:c.complete?'가능':'제한 있음',ADS접촉원값:c.sv.areas.join(';'),상대접촉원값:c.cp.areas.join(';'),ADS움직임원값:c.svMovement.raw,상대움직임원값:c.cpMovement.raw,보고움직임조합:c.motionLabel,Narrative용도:'참고자료 · 보고항목 분류에 사용하지 않음',이전전수대조결과:old?({confirmed:'원문 대조 확인',conflict:'원문·변수 상충 보류',insufficient:'근거 부족 보류'})[old.status]:'해당 전수대조 범위 밖 또는 원문 변경',기존보류중추가분류:old&&old.status!=='confirmed'&&c.single?'접촉 조합 분류 가능':'',보고항목분류한계:STRUCTURED_NOTE};
 }
+export function structuredAnnual(rows){
+ const s=structuredSummary(rows),years=[...new Set(s.details.map(x=>x.r.month?.slice(0,4)||'연도 불명'))].sort();
+ const byYear=years.map(year=>({year,summary:structuredSummary(s.details.filter(x=>(x.r.month?.slice(0,4)||'연도 불명')===year).map(x=>x.r))}));
+ const active=s.counts.filter(x=>x.count);
+ return {columns:['접촉부위 조합',...years,'전체'],rows:[...active.map(x=>[x.label,...byYear.map(y=>{const n=y.summary.counts.find(v=>v.key===x.key).count;return `${n} (${pct(n,y.summary.total)}%)`;}),`${x.count} (${pct(x.count,s.total)}%)`]),['자동차 상대 합계',...byYear.map(y=>y.summary.total),s.total]],byYear,total:s.total};
+}
 export function structuredFigures(rows){
- const s=structuredSummary(rows),barItems=[...s.pairs,...s.counts.filter(x=>!PAIR_LABELS[x.key]&&x.count)].filter(x=>x.count),top=s.movements.slice(0,8),other=s.complete-top.reduce((n,x)=>n+x.count,0);
+ const s=structuredSummary(rows),annual=structuredAnnual(rows),barItems=[...s.pairs,...s.counts.filter(x=>!PAIR_LABELS[x.key]&&x.count)].filter(x=>x.count),top=s.movements.slice(0,8),other=s.complete-top.reduce((n,x)=>n+x.count,0);
  const movements=top.map(x=>[x.contact,x.sv,x.cp,x.count,`${pct(x.count,s.total)}%`]);
  if(other)movements.push(['그 외 접촉·움직임 조합','양측 구체적','양측 구체적',other,`${pct(other,s.total)}%`]);
  if(s.total-s.complete)movements.push(['단일 조합 또는 움직임 정보 부족','상세값 별도 보존','상세값 별도 보존',s.total-s.complete,`${pct(s.total-s.complete,s.total)}%`]);
  return [
  {id:'collision-form',tab:'overview',title:'자동차 접촉부위 조합 · 보고항목 기준',kind:'bar',items:barItems,denominator:s.total,note:STRUCTURED_NOTE,collisionBasis:'structured',insight:`자동차 상대 ${s.total}건 중 단일 접촉 조합 ${s.single}건 (${pct(s.single,s.total)}%). 이 중 양측 움직임도 구체적인 보고는 ${s.complete}건입니다. 전면–전면을 정면충돌, 전면–후면을 직접 후미추돌로 자동 치환하지 않습니다.`},
- {id:'collision-movements',tab:'overview',title:'접촉부위와 양측 움직임 · 주요 조합',kind:'table',columns:['접촉부위 조합','ADS 사고 전 상태','상대차 사고 전 상태','건수','전체 대비'],rows:movements,denominator:s.total,dense:true,note:'접촉 조합과 양측 움직임이 모두 기재된 보고의 상위 8개 조합. 나머지도 분모에 보존. 접촉 시점·선후관계·진행 방향은 확정하지 않음. 전체 보고별 원값은 충돌 형태와 근거 CSV에서 확인.',collisionBasis:'structured',insight:s.movements.length?`가장 많은 조합은 ${s.movements[0].contact}, ADS ${s.movements[0].sv} / 상대 ${s.movements[0].cp} ${s.movements[0].count}건입니다. 각각 신고된 상태의 조합이며 인과관계 판단은 아닙니다.`:'선택 범위에서 접촉 조합과 양측 움직임이 함께 기재된 보고가 없습니다.'}
+ {id:'collision-movements',tab:'overview',title:'접촉부위와 양측 움직임 · 주요 조합',kind:'table',columns:['접촉부위 조합','ADS 사고 전 상태','상대차 사고 전 상태','건수','전체 대비'],rows:movements,denominator:s.total,dense:true,note:'접촉 조합과 양측 움직임이 모두 기재된 보고의 상위 8개 조합. 나머지도 분모에 보존. 접촉 시점·선후관계·진행 방향은 확정하지 않음. 전체 보고별 원값은 충돌 형태와 근거 CSV에서 확인.',collisionBasis:'structured',insight:s.movements.length?`가장 많은 조합은 ${s.movements[0].contact}, ADS ${s.movements[0].sv} / 상대 ${s.movements[0].cp} ${s.movements[0].count}건입니다. 각각 신고된 상태의 조합이며 인과관계 판단은 아닙니다.`:'선택 범위에서 접촉 조합과 양측 움직임이 함께 기재된 보고가 없습니다.'},
+ {id:'collision-annual',tab:'overview',title:'자동차 접촉부위 조합 · 연도별 집계',kind:'table',columns:annual.columns,rows:annual.rows,denominator:s.total,dense:true,collisionBasis:'structured',note:'각 셀: 건수 (해당 연도 자동차 상대 보고 대비 %). 선택한 월·회사·장소·분석대상 기준을 적용. 복수·상하부·불명도 분모에 포함하며 부분연도는 연간 사고율로 비교하지 않음.',insight:`동일한 보고항목 기준으로 ${annual.byYear.length}개 연도의 자동차 상대 ${s.total}건을 비교합니다. 접촉 조합의 분포이며, 기존 원문 대조 유형과 합산하지 않습니다.`}
  ];
 }
 export function structuredAudit(rows){
