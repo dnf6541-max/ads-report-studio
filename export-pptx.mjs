@@ -1,3 +1,4 @@
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems} from './structured-collision.mjs?v=20261207.01';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -7,9 +8,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261203.02';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.01';
 
-import {insightSummary} from './extended.mjs?v=20261203.02';
+import {insightSummary} from './extended.mjs?v=20261207.01';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -48,7 +49,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    items.forEach(([head,body],i)=>{const y=2.37+i*1.42;txt(s,String(i+1).padStart(2,'0'),11.63,y,.36,.3,14,{bold:true,color:C.teal});txt(s,head,12.02,y,3.45,.37,17,{bold:true});txt(s,body,11.63,y+.45,3.85,.83,12.7,{color:C.muted,breakLine:false});line(s,11.63,y+1.25,15.5,y+1.25);});
    rect(s,11.63,7.25,3.87,.95,'EAF5F2');rect(s,11.63,7.25,.04,.95,C.teal);txt(s,note,11.8,7.38,3.5,.65,12.5,{color:C.muted});
  }
- function notes(s,used,extra='') {if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · 2026.11.25 확인\n범위: 2022~2025년 9월 공식 발표 스냅샷. 미국 필터와 별도.\n출처: ${model.pkg.domestic.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(filter)}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
+ function notes(s,used,extra='') {if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · 2026.11.25 확인\n범위: 2022~2025년 9월 공식 발표 스냅샷. 미국 필터와 별도.\n출처: ${model.pkg.domestic.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(filter)}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
  // Requested accident diagrams use editable native PowerPoint objects.
  function nativeScene(s,r,x,y,w,h){
   h=Math.min(h,w*450/800);
@@ -91,9 +92,11 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    if(tab!=='domestic'&&(tab==='status'?!ads.length:!rows.length)){empty(s);notes(s,[]);return;}
    if(tab==='overview'){
      section(s,'01','충돌대상별 사고 구성',.55,1.47,10.5);bar(s,byId.get('counterparts'),.55,1.97,10.55,2.75,13);
-     section(s,'02','자동차 상대 대표 상황',.55,4.95,4.95);
+     const structured=collisionBasis(filter)==='structured',cs=structuredSummary(rows);
+     section(s,'02',structured?'자동차 접촉부위 조합':'자동차 상대 대표 상황',.55,4.95,4.95);
      const rear=a.scenarios.filter(x=>['01','02'].includes(x.key)).reduce((n,x)=>n+x.count,0),lead=[{label:'정지·주행·감속 후미추돌',count:rear},...['03','04','05'].map(k=>a.scenarios.find(x=>x.key===k))];lead.push({label:'그 외 대조 확인',count:a.scenarios.filter(x=>['06','07','08','R'].includes(x.key)).reduce((n,x)=>n+x.count,0)},{label:'미확정·미검토',count:a.scenarios.filter(x=>['C','I','U'].includes(x.key)).reduce((n,x)=>n+x.count,0)});
-     bar(s,{items:lead,denominator:a.cars.length},.5,5.47,5.1,2.12,10);txt(s,`분모: 자동차 상대 ${fmt(a.cars.length)}건\n세부 8유형은 개별 그림과 CSV에서 확인`,.6,7.75,4.9,.43,10,{color:C.muted});
+     if(structured)lead.splice(0,lead.length,...compactStructuredItems(cs));
+     bar(s,{items:lead,denominator:a.cars.length},.5,5.47,5.1,2.12,10);txt(s,structured?`자동차 상대 ${fmt(cs.total)}건 · 단일 조합 ${fmt(cs.single)}건\n양측 움직임도 구체적 ${fmt(cs.complete)}건 · 원문은 참고`:`분모: 자동차 상대 ${fmt(a.cars.length)}건\n세부 8유형은 개별 그림과 CSV에서 확인`,.6,7.75,4.9,.43,10,{color:C.muted});
      section(s,'03','발생환경',5.85,4.95,5.2);
      const place=placeSummary(rows).compact;
      const env=[['장소',place,rows.length],['주·야간',byId.get('day-night').items,rows.length],['기상',byId.get('weather-overview').items,rows.length],['도로조건',byId.get('road-overview').items,rows.length]];
@@ -126,7 +129,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    }
  }
  function figurePage(f,index) {
-   const s=base(f.title,f.tab==='domestic'?'국내 공식 발표자료':'선택한 분석대상에서 계산한 개별 그림',index,f.denominator!=null?`분모 ${fmt(f.denominator)}건`:'',f.tab==='domestic');
+   const s=base(f.title,f.tab==='domestic'?'국내 공식 발표자료':`선택한 분석대상에서 계산한 개별 그림${f.collisionBasisLabel&&f.collisionBasisLabel!=='해당 없음'?' · '+f.collisionBasisLabel:''}`,index,f.denominator!=null?`분모 ${fmt(f.denominator)}건`:'',f.tab==='domestic');
    rect(s,.65,1.48,14.7,.61,'EAF5F2');txt(s,f.insight||'',.8,1.58,14.35,.43,12.5,{color:C.teal});
    if(f.kind==='bar')bar(s,f,.65,2.24,14.7,5.37,f.items.length>9?14:19);
    else if(f.kind==='table')table(s,f,.65,2.3,14.7,Math.min(4.9,Math.max(2.4,(f.rows.length+1)*.55)),f.dense?14:18);

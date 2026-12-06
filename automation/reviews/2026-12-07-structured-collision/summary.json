@@ -1,0 +1,129 @@
+{
+  "reviewDate": "2026-12-07",
+  "ruleVersion": "2026-12-07.1",
+  "baselineReviewDate": "2026-12-03",
+  "unit": "사고·차량별 대표 보고. 고유 물리적 사고 건수와 구분.",
+  "classificationBasis": "최신 보고의 SV/CP Contact Area와 Pre-Crash Movement 기준. Narrative는 참고로만 제공하며 빈 값·상충을 원문으로 보충하지 않음. 접촉부위 조합은 충돌 각도·접촉 순서·과실의 확정이 아니며, 복수 부위 체크가 다중충돌을 뜻하지 않음.",
+  "filter": {
+    "basis": "reported",
+    "from": "2026-01",
+    "to": "2026-08"
+  },
+  "reportedCohort": 3031,
+  "impactConfirmedCohort": 2752,
+  "pending": 194,
+  "selectedCohort": 966,
+  "selectedCars": {
+    "total": 814,
+    "singleContactPair": 783,
+    "contactAndBothMovements": 746,
+    "movementUnspecified": 37,
+    "notSingle": 31,
+    "classes": {
+      "F_F": 66,
+      "F_S": 35,
+      "F_R": 103,
+      "S_F": 71,
+      "S_S": 35,
+      "S_R": 20,
+      "R_F": 340,
+      "R_S": 90,
+      "R_R": 23,
+      "multiple": 23,
+      "vertical": 4,
+      "insufficient": 4,
+      "field_conflict": 0
+    }
+  },
+  "allCars": {
+    "total": 2489,
+    "singleContactPair": 2302,
+    "contactAndBothMovements": 2223,
+    "movementUnspecified": 79,
+    "notSingle": 187,
+    "classes": {
+      "F_F": 146,
+      "F_S": 116,
+      "F_R": 311,
+      "S_F": 129,
+      "S_S": 117,
+      "S_R": 57,
+      "R_F": 1016,
+      "R_S": 327,
+      "R_R": 83,
+      "multiple": 139,
+      "vertical": 14,
+      "insufficient": 33,
+      "field_conflict": 1
+    }
+  },
+  "currentYear2026": {
+    "reports": 978,
+    "total": 823,
+    "singleContactPair": 791,
+    "contactAndBothMovements": 754,
+    "movementUnspecified": 37,
+    "notSingle": 32,
+    "classes": {
+      "F_F": 68,
+      "F_S": 36,
+      "F_R": 105,
+      "S_F": 71,
+      "S_S": 35,
+      "S_R": 20,
+      "R_F": 341,
+      "R_S": 92,
+      "R_R": 23,
+      "multiple": 24,
+      "vertical": 4,
+      "insufficient": 4,
+      "field_conflict": 0
+    }
+  },
+  "previous501": {
+    "total": 501,
+    "singleContactPair": 474,
+    "contactAndBothMovements": 438,
+    "movementUnspecified": 36,
+    "notSingle": 27,
+    "classes": {
+      "F_F": 66,
+      "F_S": 30,
+      "F_R": 103,
+      "S_F": 61,
+      "S_S": 25,
+      "S_R": 20,
+      "R_F": 121,
+      "R_S": 25,
+      "R_R": 23,
+      "multiple": 21,
+      "vertical": 2,
+      "insufficient": 4,
+      "field_conflict": 0
+    }
+  },
+  "previousHeld": {
+    "total": 227,
+    "additionalContactPair": 212,
+    "alsoBothMovements": 201,
+    "contactOnly": 11,
+    "notSingle": 15,
+    "remainingClasses": {
+      "multiple": 10,
+      "vertical": 2,
+      "insufficient": 3
+    }
+  },
+  "paidApiCalls": 0,
+  "sourceHashes": [
+    {
+      "era": "current",
+      "sha256": "326809a7d3753dfd573c3a1ae4084eb3b18587970d083d589fa6fb0b5e9181f7"
+    },
+    {
+      "era": "archive",
+      "sha256": "cb2b38a21e2ce5c2337dfa0cffe8d6fce5e422cf93fe4c78942eec5cf72f41ba"
+    }
+  ],
+  "dataModuleSha256": "4414826158b887e00239256182780ddf9abfab0d6bb20ce18e56b1ad2ab9134d"
+}

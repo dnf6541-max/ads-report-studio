@@ -5,6 +5,7 @@ import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.02';
 import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261203.02';
 import {environmentSummary,environmentAudit,ROADWAY,COVERAGE} from './environment.mjs?v=20261203.02';
 import {CONTROL_REVIEW,CASE_REVIEW,COLLISION_REVIEW} from './review-data.mjs?v=20261124.10';
+import {collisionBasis,structuredSummary,structuredFigures,censusComparison} from './structured-collision.mjs?v=20261207.01';
 export const CONTROL={on_board_transition:'차내 수동전환 확인',remote_direct:'원격 직접 제어 확인',manual_ongoing:'수동운행 · 전환 시점 불명',disengaged_stationary:'ADS 해제 후 정지',control_unclear:'해제·개입만 확인',unreviewed:'세부 검토 필요'};
 export const REASONS={external_traffic_hazard:'다른 이용자·장애물 대응',ads_behavior_system_issue:'ADS 행동·시스템 관련',odd_boundary:'ODD 이탈',planned_operational_manual_maneuver:'계획된 수동 조작',other_stated:'그 외 명시된 사유',not_specified:'전환 사유 미명시'};
 export const FORMS={rear_end:'후미추돌',side_impact:'측면충돌',sideswipe_scrape:'측면 스침·접촉',other_insufficient:'기타·복합·정보부족',unreviewed:'충돌 형태 미검토'};
@@ -46,6 +47,14 @@ export function insightSummary(model,filter={},tab='overview'){
  const types=high.types.map(x=>`${x.label} ${x.count}건`).join(' · ');
  const note='보고된 사고의 구성과 경위입니다. 운행거리·노출량을 보정한 사고위험이나 법적 과실을 뜻하지 않습니다.';
  if(tab==='overview'){
+  if(collisionBasis(filter)==='structured'){
+   const s=structuredSummary(rows),comparison=censusComparison(rows),top=s.pairs.find(x=>x.count);
+   return {title:'접촉부위·움직임에서 본 특징',note,items:[
+    ['보고항목으로 분류한 접촉 조합',`자동차 상대 ${num(s.total)}건 중 단일 접촉 조합 ${share(s.single,s.total)}. 이 중 양측 움직임도 구체적인 보고는 ${num(s.complete)}건입니다.`],
+    [top?.label||'접촉부위 정보 확인',top?`${share(top.count,s.total)}. 방향별 접촉과 사고 전 움직임을 함께 표시합니다.${comparison.held.length?` 기존 보류 ${comparison.held.length}건 중 ${comparison.additional.length}건은 접촉 조합 분류가 가능합니다.`:''}`:'선택 범위에 단일 접촉 조합으로 분류할 보고가 없습니다.'],
+    ['중상·사망은 누구와 충돌했나',high.rows.length?`${high.serious}건 중상 · ${high.fatal}건 사망. 신고된 상대는 ${types}입니다. 피해 당사자·충돌 순서는 사례 원문에서 별도 확인합니다.`:'선택 범위에 중상·사망 보고가 없습니다.']
+   ]};
+  }
   const rear=a.scenarios.filter(x=>['01','02'].includes(x.key)).reduce((s,x)=>s+x.count,0),back=a.scenarios.find(x=>x.key==='03')?.count||0;
   return {title:'사고에서 드러난 특징',note,items:[['자동차 상대 사고 중심',`전체 ${num(n)}건 중 자동차 상대 ${share(a.cars.length,n)}. 고정물·비자동차 상대는 별도 구성으로 확인합니다.`],['후미추돌과 상대차 후진',`자동차 상대 중 정지·주행·감속 후미추돌 ${share(rear,a.cars.length)}, 상대차 후진 ${share(back,a.cars.length)}입니다. 대조 확인 사례의 집계이며, 미확정·미검토 ${a.scenarios.filter(x=>['C','I','U'].includes(x.key)).reduce((n,x)=>n+x.count,0)}건도 분모에 포함합니다.`],['중상·사망은 누구와 충돌했나',high.rows.length?`${high.serious}건 중상 · ${high.fatal}건 사망. 신고된 상대는 ${types}입니다. 아래 상세표에서 접촉 순서와 피해자를 확인합니다.`:'선택 범위에 중상·사망 보고가 없습니다.']]};
  }
@@ -73,7 +82,7 @@ export function extendedFigures(model,filter={}){
  const ni=[['주간·교차로',r=>r.time==='day'&&r.roadway==='Intersection'],['야간·교차로',r=>r.time==='night'&&r.roadway==='Intersection'],['주간·그 외 장소',r=>r.time==='day'&&placeGroup(r)==='other_known'],['야간·그 외 장소',r=>r.time==='night'&&placeGroup(r)==='other_known'],['주간·장소 미상·미기재',r=>r.time==='day'&&placeGroup(r)==='unavailable'],['야간·장소 미상·미기재',r=>r.time==='night'&&placeGroup(r)==='unavailable'],['시간 불명',r=>r.time==='unknown']].map(([label,fn])=>{const rs=v.filter(fn);return [label,rs.length,rs.filter(isHigh).length,`${pct(rs.filter(isHigh).length,rs.length)}%`];});
  const confirmed=rows.filter(r=>r.decision==='include'),proxy=confirmed.filter(r=>r.driver==='None');
  return [
- bar('collision-form','overview','경위에서 확인한 자동차 충돌 형태',Object.keys(FORMS).map(key=>({key,label:FORMS[key],count:a.cars.filter(r=>(collisionEvidence(r)?.form||'unreviewed')===key).length})),a.cars.length,'사고 경위의 상대 진로·접촉 순서로 보수적으로 분류. 접촉부위나 8가지 상황을 그대로 치환하지 않음. 기타에는 복합충돌·규칙 미일치·정보부족 포함. 추가된 보고 중 검토 기록이 없는 것은 충돌 형태 미검토로 구분.'),
+ ...(collisionBasis(filter)==='structured'?structuredFigures(rows):[bar('collision-form','overview','경위에서 확인한 자동차 충돌 형태 · 기존 기준',Object.keys(FORMS).map(key=>({key,label:FORMS[key],count:a.cars.filter(r=>(collisionEvidence(r)?.form||'unreviewed')===key).length})),a.cars.length,'기존 원문 대조 기준의 분류를 비교용으로 보존. 기타에는 복합충돌·규칙 미일치·정보부족 포함. 접촉부위 우선 기준은 상단에서 전환하며 같은 분류 체계로 합산하지 않음.',{collisionBasis:'legacy'})]),
  bar('weather','overview','기상 조건 · 복수 신고',e.weather.filter(x=>x.count),rows.length,'양식별 Weather 항목을 연결. 한 사고에 여러 기상 조건이 신고되면 합계가 100%를 넘을 수 있음. 공란을 맑음으로 채우지 않음.'),
  bar('road-conditions','overview','도로조건 · 복수 신고',e.road.filter(x=>x.count),rows.length,'이전 Roadway Description과 최신 Roadway- 체크 항목. 특이조건 없음이 건조 노면을 뜻하지 않음. 젖은 노면의 신·구 양식 통합 건수는 별도 제공.'),
  bar('weather-overview','overview','기상 조건 요약',e.weatherPattern,rows.length,'단일 요약: 맑음만 / 흐림·부분흐림만 / 비·눈 포함 / 나머지 복합·기타 / 미상 / 미기재. 상세 기상은 복수 신고 그래프로 확인.'),

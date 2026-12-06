@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-07",
+  "method": "Independent Python sets and explicit movement whitelist; no Narrative input",
+  "allCars": {
+    "total": 2489,
+    "single": 2302,
+    "complete": 2223,
+    "classes": {
+      "R_F": 1016,
+      "F_R": 311,
+      "R_S": 327,
+      "F_S": 116,
+      "S_F": 129,
+      "multiple": 139,
+      "R_R": 83,
+      "S_S": 117,
+      "F_F": 146,
+      "vertical": 14,
+      "S_R": 57,
+      "insufficient": 33,
+      "field_conflict": 1
+    }
+  },
+  "janAug2026": {
+    "total": 814,
+    "single": 783,
+    "complete": 746,
+    "classes": {
+      "R_F": 340,
+      "F_R": 103,
+      "R_S": 90,
+      "F_S": 35,
+      "S_F": 71,
+      "multiple": 23,
+      "R_R": 23,
+      "S_S": 35,
+      "F_F": 66,
+      "vertical": 4,
+      "S_R": 20,
+      "insufficient": 4
+    }
+  },
+  "previousHeld": {
+    "total": 227,
+    "single": 212,
+    "complete": 201,
+    "classes": {
+      "R_F": 73,
+      "F_R": 37,
+      "S_F": 19,
+      "F_F": 48,
+      "vertical": 2,
+      "R_S": 8,
+      "R_R": 12,
+      "multiple": 10,
+      "F_S": 8,
+      "S_R": 6,
+      "insufficient": 3,
+      "S_S": 1
+    }
+  },
+  "perReportMatches": 2489,
+  "mismatches": []
+}

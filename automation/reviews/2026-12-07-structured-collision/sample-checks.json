@@ -1,0 +1,277 @@
+{
+  "seed": 20261207,
+  "strata": "추가 접촉분류8 + 잔여3 + 기존확인3; 각 층 난수시드+0,+1,+2",
+  "checks": [
+    {
+      "id": "30270-16165",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Rear"
+      ],
+      "cpContact": [
+        "Front Left"
+      ],
+      "svMovement": "Stopped",
+      "cpMovement": "Other, see Narrative",
+      "result": "ADS 후면–상대 전면",
+      "complete": false,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On July [XXX], 2026 at 11:41 AM CDT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Dallas, Texas was in a collision involving two SUVs on [XXX] at [XXX].\n\nThe Waymo AV was traveling southwestbound in the second from the left lane on [XXX] when it slowed to a stop prior to entering the intersection with [XXX] to yield to prior collision within the intersection. While the Waymo AV was stopped, a first SUV initially stopped behind the Waymo AV began changing lanes to the left adjacent lane, and as it was changing lanes, the front left side of the first SUV made contact with the front right side of a second SUV that was traveling southwestbound in the leftmost lane of [XXX]. As a result of this contact, the first SUV the front right side of the first SUV made contact with the rear left side of the stationary Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. All three vehicles involved sustained damage.\n\nWaymo is reporting this crash under Request No. 2 of Standing General Order 2021-01. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "상대 행동은 Other, see Narrative로 보존. 후면–전면 부위만 분류하며 원문의 선행 SUV 충돌을 직진 후미추돌로 치환하지 않음."
+    },
+    {
+      "id": "30270-15829",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Rear Left"
+      ],
+      "cpContact": [
+        "Front"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Changing Lanes",
+      "result": "ADS 후면–상대 전면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On July [XXX], 2026 at 04:38 AM MST a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Tempe, Arizona was in a collision involving a pickup truck on [XXX] at [XXX]. \n\nThe Waymo AV was travelling westbound on [XXX] in the third from the right lane and proceeding straight at a green light at the intersection with [XXX]. As the Waymo AV approached the exit of the intersection, a pickup truck travelling westbound in the rightmost lane on [XXX] changed lanes to the adjacent left lane, entering the Waymo AV's lane of travel. The Waymo AV maneuvered to the left as the pickup truck continued to change lanes, and the front left side of the pickup truck made contact with the rear right side of the Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged. Both vehicles sustained damage. Waymo became aware of the tow deployment on July 11th, 2026 after an additional review of available information.\n\nWaymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "SV Rear Left와 CP Front, 상대 Changing Lanes를 그대로 사용. 후면–전면이라도 차로변경 상황임을 별도 표시하며 원문 우후부 설명과의 차이는 유지."
+    },
+    {
+      "id": "30270-14243",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Rear Left"
+      ],
+      "cpContact": [
+        "Front Right"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Proceeding Straight",
+      "result": "ADS 후면–상대 전면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On February [XXX], 2026 at 12:22 AM CT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Austin, Texas was in a collision involving a pickup truck on [XXX] at [XXX]. \n\nThe Waymo AV was traveling southbound on [XXX] when it began to slow to a stop for a stop sign at the intersection with [XXX]. After cross traffic cleared on [XXX], a pickup truck remained stopped facing west at the stop sign on [XXX]. As the Waymo AV proceeded into the intersection, the pickup truck proceeded forward and the front of the pickup truck made contact with the rear right side of the Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. The Waymo AV sustained damage. Two of the four passengers were not belted at the time of the collision.\n\nWaymo is reporting this crash under Request No. 2 of Standing General Order 2021-01. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "양측 Proceeding Straight와 후면–전면 신고 조합. 직진 값만으로 동일 방향인지 교차 진입인지 판단하지 않음."
+    },
+    {
+      "id": "30610-14554",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Front Left"
+      ],
+      "cpContact": [
+        "Rear Left"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Parked",
+      "result": "ADS 전면–상대 후면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "A Zoox vehicle in autonomous mode was traveling east on  [XXX] toward  [XXX] in Miami when the operator of a wrong-way-parked semi-trailer suddenly swung open the rear door of the trailer into the path of the approaching Zoox vehicle. The door struck the Zoox vehicle's right-side A-pillar, windshield, and sensor assembly. After the impact, the trailer's door rebounded and struck the operator behind it. The Zoox vehicle operator then disengaged from autonomous mode. The police and emergency personnel arrived at the scene. The operator was transported by an ambulance from the scene.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "SV Front Left / CP Rear Left, 상대 Parked 기준. 원문의 트레일러 문 열림 설명은 참고로 남기며 단순 후미추돌로 재명명하지 않음."
+    },
+    {
+      "id": "30270-15709",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Front Left"
+      ],
+      "cpContact": [
+        "Front"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Changing Lanes",
+      "result": "ADS 전면–상대 전면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On July [XXX], 2026 at 4:07 PM PT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in San Francisco, California was in a collision involving a passenger car on [XXX] near [XXX]. \n\nThe Waymo AV was traveling northbound on [XXX] and proceeding straight at a green light through the intersection with [XXX], behind a passenger car. As the passenger car approached the exit of the intersection, it maneuvered into the right lane and began to slow, and the Waymo AV approached the exit of the intersection and maneuvered to the left lane and began to pass the passenger car to the left. As the Waymo AV was passing the passenger car, the passenger car changed lanes to the left and re-entered the Waymo AV's lane of travel, and the front left side of the passenger car made contact with the front right side of the Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. Both vehicles sustained damage.\n\nWaymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "양측 전면과 상대 Changing Lanes를 보존. 전면–전면을 정면충돌로 부르지 않음."
+    },
+    {
+      "id": "30270-15296",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Front Left"
+      ],
+      "cpContact": [
+        "Rear Left"
+      ],
+      "svMovement": "Making Right Turn",
+      "cpMovement": "Proceeding Straight",
+      "result": "ADS 전면–상대 후면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On June [XXX], 2026 at 5:47 PM CT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Austin, Texas was involved in a collision with a bus at the exit of a parking lot at [XXX]. \n\nThe Waymo AV was stopped facing north at the exit of a parking lot at [XXX] with its right turn signal activated. When the stopped Waymo AV was yielding to eastbound traffic on [XXX], a bus traveling eastbound in the right lane on [XXX] began passing in front of the Waymo AV. As the bus proceeded to pass the Waymo AV, the Waymo AV initiated the right turn onto [XXX], and the front right side of the Waymo AV made contact with the rear right side of the bus. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. Both vehicles sustained damage.\n\nWaymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "ADS Making Right Turn / 상대 Proceeding Straight, 전면–후면 부위 조합. Narrative와 원값의 좌우 차이는 임의 교정하지 않음."
+    },
+    {
+      "id": "30270-14175",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Rear Left"
+      ],
+      "cpContact": [
+        "Rear Right"
+      ],
+      "svMovement": "Stopped",
+      "cpMovement": "Backing",
+      "result": "ADS 후면–상대 후면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On February [XXX], 2026 at 7:07 PM MT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Tempe, Arizona was in a collision involving a passenger car in a parking structure at [XXX]. \n\nThe Waymo AV was stopped facing south in a parking structure at [XXX] while it was in the process of executing a multi-point turn. While the Waymo AV was stopped, a passenger car that was parked facing north, in a parking stall behind the Waymo AV, reversed, and the rear of the passenger car made contact with the rear right side of the Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. The Waymo AV sustained damage.\n\nWaymo is reporting this crash under Request No. 2 of Standing General Order 2021-01. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "양측 후면과 상대 Backing을 사용. ADS Rear Left 신고를 원문의 rear right로 바꾸지 않음."
+    },
+    {
+      "id": "30291-13950",
+      "oldStatus": "insufficient",
+      "svContact": [
+        "Rear"
+      ],
+      "cpContact": [
+        "Front Right"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Proceeding Straight",
+      "result": "ADS 후면–상대 전면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "Prior to disengaging autonomy, the Nuro vehicle came to a complete at a stop sign at an unprotected crossing of a one-way road with four lanes.  The traffic in the cross street was stopped or inching forward slowly due to heavy traffic, leaving the intersection partially blocked by gridlock.  The operator disengaged autonomy and and proceeded to drive manually through the partially blocked crossing.  While the operator was navigating through a gap in the stopped vehicles, the Nuro vehicle was struck from the left side by one of the vehicles on the cross street.  The collision occurred at a very low speed, and resulted in minor property damage to the vehicles but no injures.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "보고된 직진·직진과 후면–전면 조합을 표시. 원문의 수동운전 경위는 기존 운행상태 분석에 남겨두며 ADS 유지로 편입하지 않음."
+    },
+    {
+      "id": "30610-14342",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Front Left",
+        "Right"
+      ],
+      "cpContact": [
+        "Front"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Making Right Turn",
+      "result": "복수 방향의 접촉부위",
+      "complete": false,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "An unoccupied Zoox autonomous vehicle was traveling northeast on [XXX], approaching [XXX] in Las Vegas, when a passenger car (Vehicle 2) abruptly turned right onto [XXX] from a parking lot on the right, violating the Zoox vehicle's right-of-way. The Zoox vehicle braked hard and attempted to steer left, but contact was unavoidable. The Zoox vehicle's right front fender and wheel, and its right rear door panel, contacted Vehicle 2's left fender, wheel, headlight, and quarter panel. Both vehicles sustained damage, and the Zoox vehicle was towed from the scene. No injuries were reported, and police were not notified.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "SV Front Left와 Right가 전면·측면에 걸치므로 복수 방향의 부위로 보존. 다중충돌이나 특정 한 부위로 줄이지 않음."
+    },
+    {
+      "id": "30413-16238",
+      "oldStatus": "insufficient",
+      "svContact": [
+        "Right",
+        "Top"
+      ],
+      "cpContact": [
+        "Right",
+        "Top"
+      ],
+      "svMovement": "Stopped",
+      "cpMovement": "Passing",
+      "result": "상·하부 포함 접촉",
+      "complete": false,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On July [XXX], 2026, at 1:04 p.m. CT, the May Mobility autonomous vehicle (AV), operating in autonomous mode, was traveling west on [XXX] in Arlington, Texas, when it came to a complete stop for a moving mail delivery van attempting to pull away from the curb. The AV remained stationary, in the lane, and in autonomous operation, as an SUV approached traveling east on [XXX]. As the SUV passed on the passenger side, the right side of the SUV made contact with the stationary AV's right-side mirror and right-side sensor pod, causing minor damage to the sensor pod and minor scuff marks to the mirror. The SUV continued traveling east without stopping. May Mobility is reporting this crash under Request No. 2 of Standing General Order 2021-01. May Mobility may supplement or correct its reporting with additional information as it becomes available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "양측 Right와 Top을 그대로 상·하부 포함 접촉으로 보존. 원문에 미러·센서 접촉이 있어도 입력값을 단일 측면으로 덮어쓰지 않음."
+    },
+    {
+      "id": "30610-14090",
+      "oldStatus": "conflict",
+      "svContact": [
+        "Front Left",
+        "Right"
+      ],
+      "cpContact": [
+        "Front"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Entering Traffic",
+      "result": "복수 방향의 접촉부위",
+      "complete": false,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "A Zoox vehicle (Vehicle 1) operating in autonomous mode was traveling northeast on [XXX] toward [XXX] in San Francisco. At that time, an SUV (Vehicle 2) traveling ahead pulled into the parking lane on the right. Just as the Zoox vehicle was approaching, Vehicle 2 suddenly swerved into the Zoox vehicle's lane without using a turn signal. The Zoox vehicle braked hard and attempted to steer left to avoid the collision. The vehicle operator then disengaged autonomy and continued braking, but contact was unavoidable. The left front of Vehicle 2 struck the right front of the Zoox vehicle. The Zoox vehicle sustained moderate damage, and the right rear passenger reported \"experiencing soreness\" after the collision. The police were not called.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "SV Front Left+Right, 상대 Front 및 Entering Traffic 신고. 복수 접촉부위와 도로 진입 행동을 각각 남김."
+    },
+    {
+      "id": "30270-15012",
+      "oldStatus": "confirmed",
+      "svContact": [
+        "Right"
+      ],
+      "cpContact": [
+        "Front Right"
+      ],
+      "svMovement": "Proceeding Straight",
+      "cpMovement": "Entering Traffic",
+      "result": "ADS 측면–상대 전면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On May [XXX], 2026 at 7:22 PM ET a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Atlanta, Georgia was in a collision involving an SUV in a parking lot at [XXX].\n\nThe Waymo AV was traveling southwestbound in a parking lot at [XXX] when an SUV, initially parked facing southeast in a parking stall on the west side of the parking lot, proceeded forward into the Waymo AV's lane of travel. The Waymo AV began to maneuver to the left as the SUV proceeded forward and to its right, and the front of the SUV made contact with the right side of the Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. Both vehicles sustained damage.\n\nWaymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "SV Right / CP Front Right로 측면–전면 조합. 상대 Entering Traffic 원값과 동일하며 접촉 각도는 추정하지 않음."
+    },
+    {
+      "id": "30270-16452",
+      "oldStatus": "confirmed",
+      "svContact": [
+        "Rear Right"
+      ],
+      "cpContact": [
+        "Front Right",
+        "Rear Right"
+      ],
+      "svMovement": "Stopped",
+      "cpMovement": "Other, see Narrative",
+      "result": "복수 방향의 접촉부위",
+      "complete": false,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On August [XXX], 2026 at 2:32 PM MDT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Denver, Colorado was in a collision involving a van on [XXX] near [XXX].\n\nThe Waymo AV was traveling westbound in the second lane from the right on [XXX], approaching the intersection with [XXX]. The Waymo AV slowed to a stop, in-lane, to yield to a pedestrian preparing to cross from the northeast corner of the intersection of [XXX] and [XXX]. While the Waymo AV was stopped, a van traveling westbound in the same lane stopped behind the Waymo AV. While both the Waymo AV and van were stopped, a passenger car traveling westbound in the same lane approached the van from behind, and the front of the passenger car made contact with the rear of the van. The van was pushed forward, and the front of the van made contact with the rear of the stationary Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. The driver of the van alleged minor injuries and all three vehicles involved sustained damage. \n\nWaymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "CP Front Right+Rear Right와 Other, see Narrative를 보존. 원문상 연쇄추돌 설명은 참고이며 체크값만으로 접촉 순서를 정하지 않음."
+    },
+    {
+      "id": "30270-15256",
+      "oldStatus": "confirmed",
+      "svContact": [
+        "Front Right"
+      ],
+      "cpContact": [
+        "Rear Right"
+      ],
+      "svMovement": "Stopped",
+      "cpMovement": "Backing",
+      "result": "ADS 전면–상대 후면",
+      "complete": true,
+      "rawEqualsFrozenSource": true,
+      "classificationEqualsFrozenSource": true,
+      "narrativeReferenceOnly": "On May [XXX], 2026 at 9:16 PM CT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in Nashville, Tennessee was in a collision involving a van on [XXX] near [XXX]. \n\nThe Waymo AV was stopped facing west on [XXX] in a queue of traffic for a red light at the intersection with [XXX]. After the traffic light turned green, a van initially stopped directly in front of the Waymo AV, with its left turn signal activated began to reverse and the rear of the van made contact with the front of the stopped Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. The van sustained damage.\n\nWaymo is reporting this crash under Request No. 2 of Standing General Order 2021-01. Waymo may supplement or correct its reporting with additional information as it may become available.",
+      "priorReviewStillPreserved": true,
+      "aiCheckNoteKo": "SV Front Right / CP Rear Right, ADS Stopped / 상대 Backing. 전면–후면이 곧 ADS가 뒤에서 추돌한 사고라는 뜻이 아님을 확인."
+    }
+  ]
+}

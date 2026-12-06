@@ -26,8 +26,8 @@ test('six native editable pages with charts, Excel data, tables, text, shapes an
   assert.ok((await z.file('ppt/notesSlides/notesSlide1.xml').async('string')).includes('선택 분석대상: 3031건'));
   fs.mkdirSync(new URL('./qa/',import.meta.url),{recursive:true});await p.writeFile({fileName:new URL('./qa/native-main.pptx',import.meta.url).pathname,compression:true});
 });
-test('213 figures plus 134 case-analysis detail pages retain exact source data',async()=>{
-  const p=buildPptx(PptxGenJS,model,{}, {scope:'figures'}),z=await zip(p);assert.equal(slides(z).length,347);
+test('214 figures plus 134 case-analysis detail pages retain exact source data',async()=>{
+  const p=buildPptx(PptxGenJS,model,{}, {scope:'figures'}),z=await zip(p);assert.equal(slides(z).length,348);
   const surface=await z.file('ppt/notesSlides/notesSlide7.xml').async('string');assert.ok(surface.includes('1400'));assert.ok(surface.includes('1480'));
   const timing=await z.file('ppt/notesSlides/notesSlide10.xml').async('string');assert.ok(timing.includes('160'));assert.ok(timing.includes('176'));
   await p.writeFile({fileName:new URL('./qa/native-figures.pptx',import.meta.url).pathname,compression:true});

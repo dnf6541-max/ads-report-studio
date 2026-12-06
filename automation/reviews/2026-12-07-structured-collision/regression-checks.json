@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-07",
+  "baseline": {
+    "tests": 88,
+    "passed": 81,
+    "failed": 7
+  },
+  "after": {
+    "tests": 100,
+    "passed": 93,
+    "failed": 7
+  },
+  "newTests": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0
+  },
+  "newFailures": [],
+  "unchangedFailureNames": [
+    "all 2489 automobile narratives are version-bound reviewed, including202 non-impact-confirmed reports",
+    "all figures, status comparisons, insights and CSV metadata follow the selected basis",
+    "collision forms validated against literal evidence, no front/rear-flag-only conversion",
+    "default uses 3031 reviewed ADS-system reports; confirmed is an explicit 2752 subset",
+    "figure exports use the same filters, denominators and actual data",
+    "the additional 202 car reports are now reviewed with explicit unresolved states",
+    "基準: immutable reviewed totals and all audit checks"
+  ],
+  "currentDataChecks": {
+    "total": 76,
+    "passed": 76
+  },
+  "note": "전체 기존 회귀검사 실패7개가 수정 전과 동일하게 남아 있음. 새 분류 검사와 현재 데이터 검산은 통과. 전체 회귀검사가 모두 통과했다고 표시하지 않음."
+}

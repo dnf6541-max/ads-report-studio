@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-07",
+  "method": "전체 보고 원값에 결정 규칙 적용 + 별도 Python 재계산 + 고정 난수 층화표본. 사람 검수·실제 사고 재현·법적 과실 확정이 아님.",
+  "checks": [
+    {
+      "name": "보고항목 접촉분류 합계",
+      "actual": 814,
+      "expected": 814,
+      "ok": true
+    },
+    {
+      "name": "단일접촉·움직임부족·부위분리 합계",
+      "actual": 814,
+      "expected": 814,
+      "ok": true
+    },
+    {
+      "name": "접촉·움직임 조합 합계",
+      "actual": 746,
+      "expected": 746,
+      "ok": true
+    },
+    {
+      "name": "기존 보류 추가분류·잔여 합계",
+      "actual": 227,
+      "expected": 227,
+      "ok": true
+    },
+    {
+      "name": "보고항목 접촉분류 합계",
+      "actual": 2489,
+      "expected": 2489,
+      "ok": true
+    },
+    {
+      "name": "단일접촉·움직임부족·부위분리 합계",
+      "actual": 2489,
+      "expected": 2489,
+      "ok": true
+    },
+    {
+      "name": "접촉·움직임 조합 합계",
+      "actual": 2223,
+      "expected": 2223,
+      "ok": true
+    },
+    {
+      "name": "기존 보류 추가분류·잔여 합계",
+      "actual": 227,
+      "expected": 227,
+      "ok": true
+    }
+  ],
+  "source501Match": 501,
+  "sampleChecks": 14,
+  "samplePassed": 14,
+  "sourceModuleUnmodified": true
+}
