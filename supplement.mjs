@@ -1,4 +1,5 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
+import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261207.14';
 import {domesticFigures} from './domestic-data.mjs?v=20261125.27';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261125.27';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
@@ -57,6 +58,7 @@ export function figureCatalog(model,filter={}) {
  const sev=rs=>countBy(rs,'severity',Object.keys(SEVERITY)).map(x=>({...x,label:SEVERITY[x.key]}));
  const figs=[
  chart('counterparts','overview','충돌대상별 사고 구성',a.counterparts,n,`분모: ${analysisBasis(filter).label}. 차량별 사고보고 기준.`),
+ vehicleSummaryFigure(rows),
  chart('car-situations','overview','자동차 상대 8가지 대표 상황 · 기존 원문 대조',a.scenarios,a.cars.length,'전체 경위·양쪽 행동·접촉부위의 대조 확인 사례만 대표 상황에 포함. 자료 상충·근거 부족·미검토를 별도 표시. 분모는 선택 자동차 상대 전체.'),
  chart('contact-pattern','overview','ADS 차량의 접촉부위 구성',countBy(rows,contactPattern,Object.keys(CONTACT_PATTERN)).map(x=>({...x,label:CONTACT_PATTERN[x.key]})),n,'한 사고를 한 범주에 분류. 접촉부위는 충돌 방향·가해 여부와 다름. 접촉·긁힘은 별도 사고형태로 자동 추정하지 않음.'),
  chart('roadway','overview','사고 발생 장소',placeSummary(rows).counts,n,'Roadway Type의 실제 유형별 집계. 미상 신고·미기재·양식에 항목 없음은 일반도로·주차장 등 기재된 장소와 분리.'),
@@ -79,6 +81,7 @@ export function figureCatalog(model,filter={}) {
  return [...figs,...scenarioFigures(rows),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(rows,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(filter).key,basisLabel:f.tab==='domestic'?'국내 공식 발표자료':analysisBasis(filter).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
 }
 function figureDataRowsCore(f) {
+ if(f.id===VEHICLE_SUMMARY_ID)return vehicleSummaryCSV(f);
  if(f.kind==='heatmap')return heatmapDataRows(f);
  if(f.kind==='scenario')return [{유형:f.title,대조확인건수:f.count,분모:f.denominator,구성비:pct(f.count,f.denominator),설명:f.description,기준:f.note}];
  if(f.kind==='bar')return f.items.map(x=>({항목:x.label||x.key,건수:x.count,분모:f.denominator??'',구성비:f.denominator==null?'':pct(x.count,f.denominator),기준:f.note}));

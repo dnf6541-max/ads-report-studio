@@ -30,8 +30,9 @@ test('six native editable pages with charts, Excel data, tables, text, shapes an
 test('all figures include every collision continuation and case-analysis detail page',async()=>{
   const expected=figureCatalog(model).reduce((n,f)=>n+(f.id==='collision-form'&&f.collisionBasis==='structured'?Math.max(1,Math.ceil(f.items.length/8)):f.id==='collision-movements'?Math.max(1,Math.ceil(f.rows.length/9)):f.kind==='heatmap'?Math.max(1,Math.ceil(f.xAxis.length/8)*Math.ceil(f.yAxis.length/8)):1)+(f.analysis?1:0),0);
   const p=buildPptx(PptxGenJS,model,{}, {scope:'figures'}),z=await zip(p);assert.equal(slides(z).length,expected);
-  const surface=await z.file('ppt/notesSlides/notesSlide7.xml').async('string');assert.ok(surface.includes('1400'));assert.ok(surface.includes('1480'));
-  const timing=await z.file('ppt/notesSlides/notesSlide10.xml').async('string');assert.ok(timing.includes('160'));assert.ok(timing.includes('176'));
+  const notes=await Promise.all(Object.keys(z.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>z.file(x).async('string')));
+  const surface=notes.find(x=>x.includes('road-surface'));assert.ok(surface.includes('1400'));assert.ok(surface.includes('1480'));
+  const timing=notes.find(x=>x.includes('transition-time'));assert.ok(timing.includes('160'));assert.ok(timing.includes('176'));
   await p.writeFile({fileName:new URL('./qa/native-figures.pptx',import.meta.url).pathname,compression:true});
 });
 test('single page/figure export and empty selection do not invent US values',async()=>{

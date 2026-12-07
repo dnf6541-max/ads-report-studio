@@ -1,0 +1,524 @@
+{
+  "date": "2026-12-07",
+  "ruleVersion": "2026-12-07.1",
+  "dataSha256": "e4a8326fe56bd59ab20364811a6e2cf18f6dbc9aff90e82ca011b596ad1e790a",
+  "definitions": [
+    {
+      "key": "head_on",
+      "label": "정면충돌",
+      "rule": "ADS 전면–상대 전면. 한쪽은 직진, 다른 쪽은 역주행·반대차로 진입으로 신고된 경우."
+    },
+    {
+      "key": "rear_end",
+      "label": "추돌",
+      "rule": "ADS 후면–상대 전면 또는 ADS 전면–상대 후면. 전면이 접촉한 차량은 직진, 후면이 접촉한 차량은 정지·직진인 경우."
+    },
+    {
+      "key": "side",
+      "label": "측면충돌",
+      "rule": "ADS 또는 상대차의 측면이 포함된 단일 접촉 조합. 측면 스침·접촉도 포함하며 직각충돌로 한정하지 않음."
+    },
+    {
+      "key": "backing",
+      "label": "후진충돌",
+      "rule": "ADS 또는 상대차 중 한쪽 이상에 후진(Backing)이 명시된 단일 접촉 조합. 추돌·측면충돌보다 우선 분류."
+    },
+    {
+      "key": "other",
+      "label": "기타",
+      "rule": "위 조건에 해당하지 않거나 부위·움직임 정보가 부족한 경우. 복수 부위 신고를 다중충돌로 단정하지 않음."
+    }
+  ],
+  "validation": "원자료 보고항목 전수 집계·독립 원값 조건 대조. 사람 검수·공식 사고유형·과실 판정 아님. Narrative는 분류 입력에서 제외.",
+  "scopes": [
+    {
+      "filter": {},
+      "total": 2489,
+      "items": [
+        {
+          "key": "head_on",
+          "label": "정면충돌",
+          "count": 6,
+          "percentage": "0.2"
+        },
+        {
+          "key": "rear_end",
+          "label": "추돌",
+          "count": 671,
+          "percentage": "27.0"
+        },
+        {
+          "key": "side",
+          "label": "측면충돌",
+          "count": 656,
+          "percentage": "26.4"
+        },
+        {
+          "key": "backing",
+          "label": "후진충돌",
+          "count": 334,
+          "percentage": "13.4"
+        },
+        {
+          "key": "other",
+          "label": "기타",
+          "count": 822,
+          "percentage": "33.0"
+        }
+      ],
+      "otherReasons": [
+        {
+          "key": "field_conflict",
+          "label": "접촉부위 체크값 상충·미지원",
+          "count": 1
+        },
+        {
+          "key": "insufficient",
+          "label": "접촉부위 미기재·불명",
+          "count": 33
+        },
+        {
+          "key": "vertical",
+          "label": "상·하부 포함 접촉",
+          "count": 14
+        },
+        {
+          "key": "multiple",
+          "label": "여러 방향의 접촉부위 신고",
+          "count": 139
+        },
+        {
+          "key": "movement_unknown",
+          "label": "한쪽 이상 움직임 미기재·불명·기타",
+          "count": 79
+        },
+        {
+          "key": "front_direction",
+          "label": "전면끼리 접촉 · 역방향 움직임 조건 미충족",
+          "count": 132
+        },
+        {
+          "key": "rear_motion",
+          "label": "전후면 접촉 · 직진·정지 추돌 조건 미충족",
+          "count": 383
+        },
+        {
+          "key": "rear_rear",
+          "label": "후면끼리 접촉 · 후진 신고 없음",
+          "count": 41
+        }
+      ]
+    },
+    {
+      "filter": {
+        "basis": "confirmed"
+      },
+      "total": 2287,
+      "items": [
+        {
+          "key": "head_on",
+          "label": "정면충돌",
+          "count": 6,
+          "percentage": "0.3"
+        },
+        {
+          "key": "rear_end",
+          "label": "추돌",
+          "count": 631,
+          "percentage": "27.6"
+        },
+        {
+          "key": "side",
+          "label": "측면충돌",
+          "count": 629,
+          "percentage": "27.5"
+        },
+        {
+          "key": "backing",
+          "label": "후진충돌",
+          "count": 312,
+          "percentage": "13.6"
+        },
+        {
+          "key": "other",
+          "label": "기타",
+          "count": 709,
+          "percentage": "31.0"
+        }
+      ],
+      "otherReasons": [
+        {
+          "key": "field_conflict",
+          "label": "접촉부위 체크값 상충·미지원",
+          "count": 1
+        },
+        {
+          "key": "insufficient",
+          "label": "접촉부위 미기재·불명",
+          "count": 22
+        },
+        {
+          "key": "vertical",
+          "label": "상·하부 포함 접촉",
+          "count": 10
+        },
+        {
+          "key": "multiple",
+          "label": "여러 방향의 접촉부위 신고",
+          "count": 116
+        },
+        {
+          "key": "movement_unknown",
+          "label": "한쪽 이상 움직임 미기재·불명·기타",
+          "count": 71
+        },
+        {
+          "key": "front_direction",
+          "label": "전면끼리 접촉 · 역방향 움직임 조건 미충족",
+          "count": 113
+        },
+        {
+          "key": "rear_motion",
+          "label": "전후면 접촉 · 직진·정지 추돌 조건 미충족",
+          "count": 335
+        },
+        {
+          "key": "rear_rear",
+          "label": "후면끼리 접촉 · 후진 신고 없음",
+          "count": 41
+        }
+      ]
+    },
+    {
+      "filter": {
+        "from": "2026-01",
+        "to": "2026-09"
+      },
+      "total": 823,
+      "items": [
+        {
+          "key": "head_on",
+          "label": "정면충돌",
+          "count": 5,
+          "percentage": "0.6"
+        },
+        {
+          "key": "rear_end",
+          "label": "추돌",
+          "count": 210,
+          "percentage": "25.5"
+        },
+        {
+          "key": "side",
+          "label": "측면충돌",
+          "count": 227,
+          "percentage": "27.6"
+        },
+        {
+          "key": "backing",
+          "label": "후진충돌",
+          "count": 98,
+          "percentage": "11.9"
+        },
+        {
+          "key": "other",
+          "label": "기타",
+          "count": 283,
+          "percentage": "34.4"
+        }
+      ],
+      "otherReasons": [
+        {
+          "key": "insufficient",
+          "label": "접촉부위 미기재·불명",
+          "count": 4
+        },
+        {
+          "key": "vertical",
+          "label": "상·하부 포함 접촉",
+          "count": 4
+        },
+        {
+          "key": "multiple",
+          "label": "여러 방향의 접촉부위 신고",
+          "count": 24
+        },
+        {
+          "key": "movement_unknown",
+          "label": "한쪽 이상 움직임 미기재·불명·기타",
+          "count": 37
+        },
+        {
+          "key": "front_direction",
+          "label": "전면끼리 접촉 · 역방향 움직임 조건 미충족",
+          "count": 61
+        },
+        {
+          "key": "rear_motion",
+          "label": "전후면 접촉 · 직진·정지 추돌 조건 미충족",
+          "count": 141
+        },
+        {
+          "key": "rear_rear",
+          "label": "후면끼리 접촉 · 후진 신고 없음",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "filter": {
+        "from": "2026-01",
+        "to": "2026-09",
+        "roadway": [
+          "Street",
+          "Intersection",
+          "Highway / Freeway",
+          "Traffic Circle"
+        ]
+      },
+      "total": 790,
+      "items": [
+        {
+          "key": "head_on",
+          "label": "정면충돌",
+          "count": 5,
+          "percentage": "0.6"
+        },
+        {
+          "key": "rear_end",
+          "label": "추돌",
+          "count": 209,
+          "percentage": "26.5"
+        },
+        {
+          "key": "side",
+          "label": "측면충돌",
+          "count": 218,
+          "percentage": "27.6"
+        },
+        {
+          "key": "backing",
+          "label": "후진충돌",
+          "count": 84,
+          "percentage": "10.6"
+        },
+        {
+          "key": "other",
+          "label": "기타",
+          "count": 274,
+          "percentage": "34.7"
+        }
+      ],
+      "otherReasons": [
+        {
+          "key": "insufficient",
+          "label": "접촉부위 미기재·불명",
+          "count": 4
+        },
+        {
+          "key": "vertical",
+          "label": "상·하부 포함 접촉",
+          "count": 4
+        },
+        {
+          "key": "multiple",
+          "label": "여러 방향의 접촉부위 신고",
+          "count": 24
+        },
+        {
+          "key": "movement_unknown",
+          "label": "한쪽 이상 움직임 미기재·불명·기타",
+          "count": 36
+        },
+        {
+          "key": "front_direction",
+          "label": "전면끼리 접촉 · 역방향 움직임 조건 미충족",
+          "count": 59
+        },
+        {
+          "key": "rear_motion",
+          "label": "전후면 접촉 · 직진·정지 추돌 조건 미충족",
+          "count": 137
+        },
+        {
+          "key": "rear_rear",
+          "label": "후면끼리 접촉 · 후진 신고 없음",
+          "count": 10
+        }
+      ]
+    }
+  ],
+  "sampleSeed": 20261207,
+  "sourceSamples": [
+    {
+      "보고번호": "31101-15475",
+      "발생월": "2026-06",
+      "보고회사": "Avride Inc.",
+      "요약유형": "정면충돌",
+      "유형코드": "head_on",
+      "분류근거": "전면–전면 접촉과 직진·역방향 움직임 신고",
+      "ADS접촉부위": "전면",
+      "상대접촉부위": "우전부",
+      "접촉조합": "ADS 전면–상대 전면",
+      "ADS움직임원값": "Proceeding Straight",
+      "상대움직임원값": "Traveling Wrong Way",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-14492",
+      "발생월": "2026-03",
+      "보고회사": "Waymo LLC",
+      "요약유형": "정면충돌",
+      "유형코드": "head_on",
+      "분류근거": "전면–전면 접촉과 직진·역방향 움직임 신고",
+      "ADS접촉부위": "전면",
+      "상대접촉부위": "전면",
+      "접촉조합": "ADS 전면–상대 전면",
+      "ADS움직임원값": "Proceeding Straight",
+      "상대움직임원값": "Traveling Wrong Way",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-15547",
+      "발생월": "2026-06",
+      "보고회사": "Waymo LLC",
+      "요약유형": "추돌",
+      "유형코드": "rear_end",
+      "분류근거": "ADS 후면에 상대 전면 접촉",
+      "ADS접촉부위": "좌후부",
+      "상대접촉부위": "전면",
+      "접촉조합": "ADS 후면–상대 전면",
+      "ADS움직임원값": "Stopped",
+      "상대움직임원값": "Proceeding Straight",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-13763",
+      "발생월": "2026-01",
+      "보고회사": "Waymo LLC",
+      "요약유형": "추돌",
+      "유형코드": "rear_end",
+      "분류근거": "ADS 후면에 상대 전면 접촉",
+      "ADS접촉부위": "우후부",
+      "상대접촉부위": "우전부",
+      "접촉조합": "ADS 후면–상대 전면",
+      "ADS움직임원값": "Stopped",
+      "상대움직임원값": "Proceeding Straight",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-15159",
+      "발생월": "2026-05",
+      "보고회사": "Waymo LLC",
+      "요약유형": "측면충돌",
+      "유형코드": "side",
+      "분류근거": "ADS 후면–상대 측면",
+      "ADS접촉부위": "후면",
+      "상대접촉부위": "우측면",
+      "접촉조합": "ADS 후면–상대 측면",
+      "ADS움직임원값": "Stopped",
+      "상대움직임원값": "Changing Lanes",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-16024",
+      "발생월": "2026-07",
+      "보고회사": "Waymo LLC",
+      "요약유형": "측면충돌",
+      "유형코드": "side",
+      "분류근거": "ADS 측면–상대 후면",
+      "ADS접촉부위": "좌측면",
+      "상대접촉부위": "좌후부",
+      "접촉조합": "ADS 측면–상대 후면",
+      "ADS움직임원값": "Passing",
+      "상대움직임원값": "Making Left Turn",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-11418",
+      "발생월": "2025-07",
+      "보고회사": "Waymo LLC",
+      "요약유형": "후진충돌",
+      "유형코드": "backing",
+      "분류근거": "상대차 후진 신고",
+      "ADS접촉부위": "우전부",
+      "상대접촉부위": "우후부",
+      "접촉조합": "ADS 전면–상대 후면",
+      "ADS움직임원값": "Stopped",
+      "상대움직임원값": "Backing",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-13859",
+      "발생월": "2026-01",
+      "보고회사": "Waymo LLC",
+      "요약유형": "후진충돌",
+      "유형코드": "backing",
+      "분류근거": "상대차 후진 신고",
+      "ADS접촉부위": "우전부",
+      "상대접촉부위": "우후부",
+      "접촉조합": "ADS 전면–상대 후면",
+      "ADS움직임원값": "Parked",
+      "상대움직임원값": "Backing",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30270-10138",
+      "발생월": "2025-02",
+      "보고회사": "Waymo LLC",
+      "요약유형": "기타",
+      "유형코드": "other",
+      "분류근거": "전후면 접촉 · 직진·정지 추돌 조건 미충족",
+      "ADS접촉부위": "좌후부",
+      "상대접촉부위": "우전부",
+      "접촉조합": "ADS 후면–상대 전면",
+      "ADS움직임원값": "Proceeding Straight",
+      "상대움직임원값": "Changing Lanes",
+      "보고버전": "1",
+      "경위버전": "1",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    },
+    {
+      "보고번호": "30412-4540",
+      "발생월": "2022-12",
+      "보고회사": "Cruise LLC",
+      "요약유형": "기타",
+      "유형코드": "other",
+      "분류근거": "여러 방향의 접촉부위 신고",
+      "ADS접촉부위": "전면 · 우전부 · 우측면",
+      "상대접촉부위": "전면 · 우전부 · 우측면",
+      "접촉조합": "복수 방향의 접촉부위",
+      "ADS움직임원값": "Proceeding Straight",
+      "상대움직임원값": "Crossing into Opposing Lane",
+      "보고버전": "2",
+      "경위버전": "2",
+      "규칙버전": "2026-12-07.1",
+      "Narrative용도": "참고자료 · 요약분류 입력으로 사용하지 않음"
+    }
+  ]
+}
