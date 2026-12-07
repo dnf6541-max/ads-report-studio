@@ -1,0 +1,612 @@
+{
+  "date": "2026-12-07",
+  "ruleVersion": "2026-12-07.3",
+  "source": "Existing reviewed report snapshot; no source-data changes or paid API calls",
+  "testSelection": "Synthetic presentation selections for validation only, not default user choices",
+  "scopes": [
+    {
+      "filter": {
+        "basis": "reported"
+      },
+      "reports": 3031,
+      "cars": 2489,
+      "singleContact": 2302,
+      "bothMovements": 2223,
+      "allSituations": 475,
+      "completeSituations": 271,
+      "limitedInformationSituations": 204,
+      "defaultOtherCount": 0,
+      "mergedSourceGroups": [
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 측면)",
+          "count": 131,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 45,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "주차 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 측면)",
+          "count": 38,
+          "svSources": [
+            "Parked"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 33,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 측면–상대 전면)",
+          "count": 20,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 후면)",
+          "count": 16,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 후면)",
+          "count": 15,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 측면)",
+          "count": 12,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 측면–상대 측면)",
+          "count": 9,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "주차 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 8,
+          "svSources": [
+            "Parked"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 측면)",
+          "count": 6,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "통과·차로변경 중 상대차 직진 접촉 (ADS 측면–상대 전면)",
+          "count": 4,
+          "svSources": [
+            "Changing Lanes",
+            "Passing"
+          ],
+          "cpSources": [
+            "Proceeding Straight"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 좌후부–상대 우측면 · 우후부)",
+          "count": 4,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 전면)",
+          "count": 3,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "통과·차로변경 중 상대차 직진 접촉 (ADS 전면–상대 측면)",
+          "count": 3,
+          "svSources": [
+            "Changing Lanes",
+            "Passing"
+          ],
+          "cpSources": [
+            "Proceeding Straight"
+          ]
+        },
+        {
+          "label": "ADS 기타로 신고 / 상대 통과·차로변경 (ADS 후면–상대 전면)",
+          "count": 3,
+          "svSources": [
+            "Other, see Narrative"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "도로 진입 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 측면)",
+          "count": 2,
+          "svSources": [
+            "Entering Traffic"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "통과·차로변경 중 상대차 도로 진입 접촉 (ADS 후면–상대 전면)",
+          "count": 2,
+          "svSources": [
+            "Passing",
+            "Changing Lanes"
+          ],
+          "cpSources": [
+            "Entering Traffic"
+          ]
+        },
+        {
+          "label": "양측 통과·차로변경 중 접촉 (ADS 후면–상대 전면)",
+          "count": 2,
+          "svSources": [
+            "Changing Lanes"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        }
+      ],
+      "testOtherSelection": {
+        "keys": [
+          "[[\"vertical\",[\"Rear\"],[\"Front Left\",\"Top\"]],\"Proceeding Straight\",\"Proceeding Straight\"]",
+          "[[\"vertical\",[\"Right\",\"Top\"],[\"Left\",\"Top\"]],\"Proceeding Straight\",\"Parked\"]",
+          "[[\"vertical\",[\"Right\",\"Top\"],[\"Right\",\"Top\"]],\"Stopped\",\"PassingOrChangingLanes\"]"
+        ],
+        "count": 3,
+        "total": 2489
+      },
+      "checks": [
+        {
+          "name": "보고항목 접촉분류 합계",
+          "actual": 2489,
+          "expected": 2489,
+          "ok": true
+        },
+        {
+          "name": "단일접촉·움직임부족·부위분리 합계",
+          "actual": 2489,
+          "expected": 2489,
+          "ok": true
+        },
+        {
+          "name": "접촉·움직임 조합 합계",
+          "actual": 2223,
+          "expected": 2223,
+          "ok": true
+        },
+        {
+          "name": "전체 상황 목록 합계",
+          "actual": 2489,
+          "expected": 2489,
+          "ok": true
+        },
+        {
+          "name": "사용자 기타 적용 후 전체 합계",
+          "actual": 2489,
+          "expected": 2489,
+          "ok": true
+        },
+        {
+          "name": "사용자 기타 구성 합계",
+          "actual": 3,
+          "expected": 3,
+          "ok": true
+        },
+        {
+          "name": "기존 보류 추가분류·잔여 합계",
+          "actual": 227,
+          "expected": 227,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "filter": {
+        "basis": "reported",
+        "from": "2026-01",
+        "to": "2026-09"
+      },
+      "reports": 978,
+      "cars": 823,
+      "singleContact": 791,
+      "bothMovements": 754,
+      "allSituations": 208,
+      "completeSituations": 162,
+      "limitedInformationSituations": 46,
+      "defaultOtherCount": 0,
+      "mergedSourceGroups": [
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 측면)",
+          "count": 60,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 24,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 16,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 측면–상대 전면)",
+          "count": 12,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 후면)",
+          "count": 7,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 측면–상대 측면)",
+          "count": 5,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 전면)",
+          "count": 2,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 측면)",
+          "count": 2,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 측면)",
+          "count": 2,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        }
+      ],
+      "testOtherSelection": {
+        "keys": [
+          "[[\"multiple\",[\"Rear\"],[\"Front\",\"Right\"]],\"Parked\",\"Other, see Narrative\"]",
+          "[[\"vertical\",[\"Rear\"],[\"Front Left\",\"Top\"]],\"Proceeding Straight\",\"Proceeding Straight\"]",
+          "[[\"vertical\",[\"Right\",\"Top\"],[\"Right\",\"Top\"]],\"Stopped\",\"PassingOrChangingLanes\"]"
+        ],
+        "count": 3,
+        "total": 823
+      },
+      "checks": [
+        {
+          "name": "보고항목 접촉분류 합계",
+          "actual": 823,
+          "expected": 823,
+          "ok": true
+        },
+        {
+          "name": "단일접촉·움직임부족·부위분리 합계",
+          "actual": 823,
+          "expected": 823,
+          "ok": true
+        },
+        {
+          "name": "접촉·움직임 조합 합계",
+          "actual": 754,
+          "expected": 754,
+          "ok": true
+        },
+        {
+          "name": "전체 상황 목록 합계",
+          "actual": 823,
+          "expected": 823,
+          "ok": true
+        },
+        {
+          "name": "사용자 기타 적용 후 전체 합계",
+          "actual": 823,
+          "expected": 823,
+          "ok": true
+        },
+        {
+          "name": "사용자 기타 구성 합계",
+          "actual": 3,
+          "expected": 3,
+          "ok": true
+        },
+        {
+          "name": "기존 보류 추가분류·잔여 합계",
+          "actual": 227,
+          "expected": 227,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "filter": {
+        "basis": "confirmed",
+        "from": "2026-01",
+        "to": "2026-09"
+      },
+      "reports": 916,
+      "cars": 776,
+      "singleContact": 749,
+      "bothMovements": 715,
+      "allSituations": 192,
+      "completeSituations": 154,
+      "limitedInformationSituations": 38,
+      "defaultOtherCount": 0,
+      "mergedSourceGroups": [
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 측면)",
+          "count": 60,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 24,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 후면–상대 전면)",
+          "count": 15,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 측면–상대 전면)",
+          "count": 12,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 후면)",
+          "count": 6,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 측면–상대 측면)",
+          "count": 5,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        },
+        {
+          "label": "정지 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 전면)",
+          "count": 2,
+          "svSources": [
+            "Stopped"
+          ],
+          "cpSources": [
+            "Passing",
+            "Changing Lanes"
+          ]
+        },
+        {
+          "label": "직진 중 상대차 통과·차로변경 접촉 (ADS 전면–상대 측면)",
+          "count": 2,
+          "svSources": [
+            "Proceeding Straight"
+          ],
+          "cpSources": [
+            "Changing Lanes",
+            "Passing"
+          ]
+        }
+      ],
+      "testOtherSelection": {
+        "keys": [
+          "[[\"multiple\",[\"Rear\"],[\"Front\",\"Right\"]],\"Parked\",\"Other, see Narrative\"]",
+          "[[\"vertical\",[\"Rear\"],[\"Front Left\",\"Top\"]],\"Proceeding Straight\",\"Proceeding Straight\"]",
+          "[[\"vertical\",[\"Right\",\"Top\"],[\"Right\",\"Top\"]],\"Stopped\",\"PassingOrChangingLanes\"]"
+        ],
+        "count": 3,
+        "total": 776
+      },
+      "checks": [
+        {
+          "name": "보고항목 접촉분류 합계",
+          "actual": 776,
+          "expected": 776,
+          "ok": true
+        },
+        {
+          "name": "단일접촉·움직임부족·부위분리 합계",
+          "actual": 776,
+          "expected": 776,
+          "ok": true
+        },
+        {
+          "name": "접촉·움직임 조합 합계",
+          "actual": 715,
+          "expected": 715,
+          "ok": true
+        },
+        {
+          "name": "전체 상황 목록 합계",
+          "actual": 776,
+          "expected": 776,
+          "ok": true
+        },
+        {
+          "name": "사용자 기타 적용 후 전체 합계",
+          "actual": 776,
+          "expected": 776,
+          "ok": true
+        },
+        {
+          "name": "사용자 기타 구성 합계",
+          "actual": 3,
+          "expected": 3,
+          "ok": true
+        },
+        {
+          "name": "기존 보류 추가분류·잔여 합계",
+          "actual": 210,
+          "expected": 210,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

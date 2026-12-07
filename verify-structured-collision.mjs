@@ -6,7 +6,7 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import encoded from './data-base64.mjs';
 import {buildModel,analysisRows,CAR,csvExport,parseCSV} from './analysis.mjs';
-import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual} from './structured-collision.mjs';
+import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs';
 import {figureCatalog,figureDataRows} from './supplement.mjs';
 import {insightSummary} from './extended.mjs';
 import {buildPptx} from './export-pptx.mjs';
@@ -83,6 +83,43 @@ test('record CSV preserves original flags, movements and prior conflict as refer
 test('editable PPTX overview and figure notes contain the new basis, exact totals and no legacy fallback',async()=>{
  for(const options of [{scope:'pages',tab:'overview'},{scope:'figures',figureId:'collision-form'},{scope:'figures',figureId:'collision-movements'},{scope:'figures',figureId:'collision-annual'}]){
  const pptx=buildPptx(PptxGenJS,model,filter,options),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true})),slide=await zip.file('ppt/slides/slide1.xml').async('string'),notes=await zip.file('ppt/notesSlides/notesSlide1.xml').async('string');
- assert.match(slide,/접촉부위/);assert.match(notes,/접촉부위·움직임 우선/);if(options.figureId==='collision-annual'){assert.match(slide,/814/);assert.match(notes,/340/);}else if(options.figureId==='collision-movements'){assert.match(slide,/814/);assert.match(notes,/136/);assert.match(notes,/68/);}else{assert.match(notes,/783/);assert.match(notes,/746/);}assert.ok(!slide.includes('미확정·미검토'));assert.ok(!slide.includes('<p:pic>'));
+ assert.match(slide,/접촉부위/);assert.match(notes,/접촉부위·움직임 우선/);if(options.figureId==='collision-annual'){assert.match(slide,/814/);assert.match(notes,/340/);}else if(options.figureId==='collision-movements'){assert.match(slide,/814/);assert.match(notes,/136/);assert.match(notes,/자동으로 기타에 합산하지 않음/);}else{assert.match(notes,/783/);assert.match(notes,/746/);}assert.ok(!slide.includes('미확정·미검토'));assert.ok(!slide.includes('<p:pic>'));
+ }
+});
+
+test('Passing and Changing Lanes merge for both actors without changing raw values or counts',()=>{
+ const examples=[record(['Rear'],['Front'],'Stopped','Passing'),record(['Rear'],['Front'],'Stopped','Changing Lanes'),record(['Front'],['Rear'],'Passing','Stopped'),record(['Front'],['Rear'],'Changing Lanes','Stopped')];
+ const original=JSON.stringify(examples),s=structuredSummary(examples);assert.equal(s.situations.length,2);assert.deepEqual(s.situations.map(x=>x.count),[2,2]);assert.ok(s.situations.every(x=>x.label.includes('통과·차로변경')));assert.equal(JSON.stringify(examples),original);
+ assert.equal(structuredDataRow(examples[0]).상대움직임원값,'Passing');assert.equal(structuredDataRow(examples[1]).상대움직임원값,'Changing Lanes');
+ const merged=structuredSummary(rows).situations.find(x=>x.sv==='정지'&&x.cp==='통과·차로변경'&&x.contactLabel==='ADS 후면–상대 측면');
+ const rawMatches=cars.filter(r=>r.raw['SV Pre-Crash Movement']==='Stopped'&&['Passing','Changing Lanes'].includes(r.raw['CP Pre-Crash Movement'])&&structuredCollision(r).key==='R_S');assert.equal(merged.count,58);assert.equal(merged.count,rawMatches.length);assert.deepEqual([...merged.ids].sort(),rawMatches.map(r=>r.id).sort());
+});
+test('every report appears in the full list, including limited information; no implicit other bucket',()=>{
+ for(const rs of [rows,model.ads,[]]){const s=structuredSummary(rs),items=situationItems(s);assert.equal(items.length,s.situations.length);assert.equal(items.reduce((n,x)=>n+x.count,0),s.total);assert.ok(!items.some(x=>[USER_OTHER_KEY,'other_situations','limited_situation'].includes(x.key)));assert.deepEqual(items.flatMap(x=>x.ids).sort(),rs.filter(r=>CAR.has(r.counterpart)).map(r=>r.id).sort());assert.equal(items.filter(x=>!x.complete).reduce((n,x)=>n+x.count,0),s.total-s.complete);}
+});
+test('only explicit selections become Other, including all-selected, none-selected and stale keys',()=>{
+ const s=structuredSummary(rows),selected=s.situations.filter((_,i)=>i%3===0),f={collisionOtherKeys:[...selected.map(x=>x.key),selected[0].key,'nonexistent-key']},items=situationItems(s,f),other=items.find(x=>x.key===USER_OTHER_KEY);
+ assert.equal(other.count,selected.reduce((n,x)=>n+x.count,0));assert.equal(other.members.length,selected.length);assert.equal(items.reduce((n,x)=>n+x.count,0),s.total);assert.ok(items.filter(x=>x.key!==USER_OTHER_KEY).every(x=>!f.collisionOtherKeys.includes(x.key)));assert.ok(structuredAudit(rows,f).every(x=>x.ok));
+ const all=situationItems(s,{collisionOtherKeys:s.situations.map(x=>x.key)});assert.equal(all.length,1);assert.equal(all[0].count,814);assert.equal(situationItems(s,{}).length,s.situations.length);assert.deepEqual(situationItems(s,{collisionOtherKeys:['stale']}),situationItems(s));
+ const pendingCSV=situationListRows(s,f);assert.equal(pendingCSV.reduce((n,x)=>n+x.건수,0),814);assert.equal(pendingCSV.filter(x=>x.기타선택==='선택').reduce((n,x)=>n+x.건수,0),other.count);
+});
+test('selection is stable across filters and newly encountered types stay separate',()=>{
+ const s=structuredSummary(rows),chosen=s.situations.slice(0,4).map(x=>x.key);
+ for(const basis of ['reported','confirmed']){const f={...filter,basis,company:'Waymo LLC',roadway:['Street','Intersection'],collisionOtherKeys:chosen},rs=analysisRows(model,f),ss=structuredSummary(rs),items=situationItems(ss,f),fig=figureCatalog(model,f).find(x=>x.id==='collision-form');assert.equal(fig.items.reduce((n,x)=>n+x.count,0),ss.total);assert.deepEqual(fig.items,items);const list=situationListRows(ss,f);for(const r of rs.filter(x=>CAR.has(x.counterpart))){const d=structuredDataRow(r,f),l=list.find(x=>x.유형코드===d.유형코드);assert.equal(d.보고자료분류,l.보고자료표시);}assert.ok(structuredAudit(rs,f).every(x=>x.ok));}
+ const newRecord=record(['Top','Rear'],['Bottom'],'Backing','Making U-Turn'),ss=structuredSummary([...rows,newRecord]);assert.ok(situationItems(ss,{collisionOtherKeys:chosen}).some(x=>x.ids.includes('example')&&x.key!==USER_OTHER_KEY));
+});
+test('pagination covers every item exactly once without changing denominators or totals',()=>{
+ for(const id of ['collision-form','collision-movements']){const f=figureCatalog(model,filter).find(x=>x.id===id),pages=paginateCollisionFigure(f),field=f.kind==='bar'?'items':'rows';assert.ok(pages.length>1);assert.deepEqual(pages.flatMap(p=>p[field]),f[field]);assert.ok(pages.every(p=>p.denominator===814));assert.ok(pages.every(p=>p[field].length<10));}
+ const s=structuredSummary(rows),pages=Array.from({length:overviewSituationPage(s).pageCount},(_,collisionPage)=>overviewSituationPage(s,{collisionPage}));assert.equal(pages.flatMap(p=>p.items).reduce((n,x)=>n+x.count,0),814);assert.equal(overviewSituationPage(s,{collisionPage:9999}).page,pages.length-1);
+});
+test('all PPTX pages and CSV contain the complete selected grouping, without loss or duplication',async()=>{
+ const s=structuredSummary(rows),selected=s.situations.slice(7).map(x=>x.key),f={...filter,collisionOtherKeys:selected};
+ for(const f0 of [filter,f])for(const id of ['collision-form','collision-movements']){
+  const figure=figureCatalog(model,f0).find(x=>x.id===id),pptx=buildPptx(PptxGenJS,model,f0,{scope:'figures',figureId:id}),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true}));
+  const files=Object.keys(zip.files).filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x));assert.equal(files.length,paginateCollisionFigure(figure).length);
+  const notes=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
+  const total=notes.reduce((n,text)=>n+[...text.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0);assert.equal(total,814);
+  const csv=parseCSV(csvExport(figureDataRows(figure))).rows;assert.equal(csv.reduce((n,x)=>n+Number(x.건수),0),814);assert.ok(csv.every(x=>x.기타선택유형코드===JSON.stringify(f0.collisionOtherKeys||[])));
+  if(f0===f){assert.ok(notes.join('').includes('기타 (사용자 선택)'));assert.equal(figureDataRows(figure).filter(x=>(x.항목||x['사고 상황 (접촉부위)'])==='기타 (사용자 선택)').length,1);}
  }
 });

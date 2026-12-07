@@ -1,4 +1,4 @@
-import {COLLISION_BASES,collisionBasis} from './structured-collision.mjs?v=20261207.06';
+import {COLLISION_BASES,collisionBasis} from './structured-collision.mjs?v=20261207.07';
 import {domesticFigures} from './domestic-data.mjs?v=20261125.27';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261125.27';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
@@ -9,7 +9,7 @@ import {contributionFigures} from './contribution.mjs?v=20261203.02';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
 import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261203.02';
 
-import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261207.06';
+import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261207.07';
 import {TIMING_CONTROL} from './review-data.mjs?v=20261124.10';
 import {environmentSummary,ROADWAY} from './environment.mjs?v=20261203.02';
 export const TIMING_REVIEW=TIMING_CONTROL.records;
@@ -87,4 +87,4 @@ function figureDataRowsCore(f) {
  return [{항목:f.title,값:f.value,설명:f.description,기준:f.note}];
 }
 
-export function figureDataRows(f){return figureDataRowsCore(f).map(row=>({분석기준:f.basisLabel||'기준 미지정',자동차분류기준:f.collisionBasisLabel||'해당 없음',발생장소필터:f.roadwayLabel||'전체 사고 발생 장소',...row}));}
+export function figureDataRows(f){return figureDataRowsCore(f).map(row=>({분석기준:f.basisLabel||'기준 미지정',자동차분류기준:f.collisionBasisLabel||'해당 없음',발생장소필터:f.roadwayLabel||'전체 사고 발생 장소',...(f.groupingKeys?{기타선택유형코드:JSON.stringify(f.groupingKeys)}:{}),...row}));}

@@ -1,4 +1,4 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems} from './structured-collision.mjs?v=20261207.06';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.07';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -8,9 +8,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.06';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.07';
 
-import {insightSummary} from './extended.mjs?v=20261207.06';
+import {insightSummary} from './extended.mjs?v=20261207.07';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -42,7 +42,8 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  }
  function table(s,f,x,y,w,h,fs=13) {
    const data=[f.columns.map(t=>({text:String(t),options:{bold:true,color:C.navy,fill:C.wash}})),...f.rows.map(r=>r.map(t=>({text:String(t),options:{color:C.navy}})))];
-   const colW=['collision-annual','collision-movements'].includes(f.id)&&f.columns.length>1?[Math.min(5,w*.45),...Array(f.columns.length-1).fill((w-Math.min(5,w*.45))/(f.columns.length-1))]:undefined;
+   const firstW=f.id==='collision-movements'?w*.5:Math.min(5,w*.45);
+   const colW=['collision-annual','collision-movements'].includes(f.id)&&f.columns.length>1?[firstW,...Array(f.columns.length-1).fill((w-firstW)/(f.columns.length-1))]:undefined;
    s.addTable(data,{x,y,w,h,...(colW?{colW}:{}),fontFace:font,fontSize:fs,border:{type:'solid',pt:.55,color:C.line},margin:[4,6,4,6],rowH:h/data.length,color:C.navy,fill:C.white,autoPage:false,breakLine:false,vertAnchor:'middle',bold:false});
  }
  function insights(s,title,items,note) {
@@ -96,8 +97,8 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
      const structured=collisionBasis(filter)==='structured',cs=structuredSummary(rows);
      section(s,'02',structured?'자동차 사고 상황':'자동차 상대 대표 상황',.55,4.95,4.95);
      const rear=a.scenarios.filter(x=>['01','02'].includes(x.key)).reduce((n,x)=>n+x.count,0),lead=[{label:'정지·주행·감속 후미추돌',count:rear},...['03','04','05'].map(k=>a.scenarios.find(x=>x.key===k))];lead.push({label:'그 외 대조 확인',count:a.scenarios.filter(x=>['06','07','08','R'].includes(x.key)).reduce((n,x)=>n+x.count,0)},{label:'미확정·미검토',count:a.scenarios.filter(x=>['C','I','U'].includes(x.key)).reduce((n,x)=>n+x.count,0)});
-     if(structured)lead.splice(0,lead.length,...compactStructuredItems(cs));
-     bar(s,{items:lead,denominator:a.cars.length},.5,5.47,5.1,2.12,10);txt(s,structured?`자동차 상대 ${fmt(cs.total)}건 · 단일 조합 ${fmt(cs.single)}건\n양측 움직임도 구체적 ${fmt(cs.complete)}건 · 원문은 참고`:`분모: 자동차 상대 ${fmt(a.cars.length)}건\n세부 8유형은 개별 그림과 CSV에서 확인`,.6,7.75,4.9,.43,10,{color:C.muted});
+     if(structured)lead.splice(0,lead.length,...overviewSituationPage(cs,filter).items);
+     bar(s,{items:lead,denominator:a.cars.length},.5,5.47,5.1,2.12,10);txt(s,structured?`자동차 상대 ${fmt(cs.total)}건 · 단일 조합 ${fmt(cs.single)}건\n${overviewSituationPage(cs,filter).note}`:`분모: 자동차 상대 ${fmt(a.cars.length)}건\n세부 8유형은 개별 그림과 CSV에서 확인`,.6,7.75,4.9,.43,10,{color:C.muted});
      section(s,'03','발생환경',5.85,4.95,5.2);
      const place=placeSummary(rows).compact;
      const env=[['장소',place,rows.length],['주·야간',byId.get('day-night').items,rows.length],['기상',byId.get('weather-overview').items,rows.length],['도로조건',byId.get('road-overview').items,rows.length]];
@@ -156,7 +157,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
   notes(s,[f],'추가 확인자료와 개선 방향은 사례별 검토 가설이며, 보고서의 실제 조치 및 효과 검증과 구분합니다.');
  }
  const scope=options.scope||'pages';
- if(scope==='figures'||scope==='cases'){const pool=scope==='cases'?figures.filter(f=>f.kind==='case'):figures;const chosen=options.figureId?pool.filter(f=>f.id===options.figureId):options.tab?pool.filter(f=>f.tab===options.tab):pool;if(!chosen.length)throw new Error('내보낼 그림이 없습니다.');let page=1;chosen.forEach(f=>{figurePage(f,page++);if(f.analysis)analysisDetailPage(f,page++);});}
+ if(scope==='figures'||scope==='cases'){const pool=scope==='cases'?figures.filter(f=>f.kind==='case'):figures;const chosen=options.figureId?pool.filter(f=>f.id===options.figureId):options.tab?pool.filter(f=>f.tab===options.tab):pool;if(!chosen.length)throw new Error('내보낼 그림이 없습니다.');let page=1;chosen.forEach(f=>{for(const part of paginateCollisionFigure(f))figurePage(part,page++);if(f.analysis)analysisDetailPage(f,page++);});}
  else {const selectedTabs=options.tab?[options.tab]:tabs;if(selectedTabs.some(t=>!tabs.includes(t)))throw new Error('분석 페이지에서 PPTX를 저장해 주세요.');selectedTabs.forEach((t,i)=>mainPage(t,i+1));}
  return pptx;
 }
