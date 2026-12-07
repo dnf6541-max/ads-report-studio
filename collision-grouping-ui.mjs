@@ -1,13 +1,15 @@
-import {otherSituationKeys,situationItems,situationListRows,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.07';
+import {otherSituationKeys,situationItems,situationListRows,movementHeatmap,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.08';
+import {heatmapPanel} from './movement-heatmap.mjs?v=20261207.08';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n).toLocaleString('ko-KR');
 
-export function groupingPanel(summary,filter,query=''){
+export function groupingPanel(summary,filter,query='',heatmapMode='count'){
  const selected=new Set(otherSituationKeys(filter)),group=situationItems(summary,filter).find(x=>x.key===USER_OTHER_KEY);
  return `<section class="support-panel collision-chooser" id="collision-chooser"><h3>사고 상황 전체 목록 · 기타 직접 선택</h3>
  <p>통과·추월과 차로변경은 <b>통과·차로변경</b>으로 합산했습니다. 모든 유형을 건수순으로 보여주며, 체크한 유형만 보고자료에서 <b>기타 (사용자 선택)</b>로 합산합니다. 기재된 기타·미상은 원자료의 값입니다.</p>
  <div class="notice-strip">전체 ${num(summary.situations.length)}개 유형 · ${num(summary.total)}건 / 현재 적용: 기타 ${group?.members.length||0}개 유형 · ${num(group?.count||0)}건</div>
+ ${heatmapPanel(movementHeatmap(summary),heatmapMode)}
  <form id="collision-grouping-form"><div class="grouping-toolbar"><label>유형·움직임·보고번호 검색<input type="search" id="collision-situation-search" value="${esc(query)}" placeholder="예: 후진, 미기재, Passing, 보고번호"></label><button type="button" data-group-select="yes">검색 결과 전체 선택</button><button type="button" data-group-select="no">검색 결과 선택 해제</button><button type="button" id="collision-groups-clear">기타 선택 초기화</button></div>
  <div class="grouping-toolbar"><button type="submit" class="primary">선택 반영</button><span id="collision-draft-status" aria-live="polite"></span></div>
  <div class="situation-list-scroll"><table class="situation-list"><thead><tr><th>기타로 묶기</th><th>사고 상황 · 접촉부위</th><th>건수</th><th>자동차 상대 대비</th><th>정보 상태 · 움직임 원값</th><th>사례</th></tr></thead><tbody>

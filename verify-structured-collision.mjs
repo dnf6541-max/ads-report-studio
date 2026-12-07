@@ -6,10 +6,11 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import encoded from './data-base64.mjs';
 import {buildModel,analysisRows,CAR,csvExport,parseCSV} from './analysis.mjs';
-import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs';
+import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY} from './structured-collision.mjs';
 import {figureCatalog,figureDataRows} from './supplement.mjs';
 import {insightSummary} from './extended.mjs';
 import {buildPptx} from './export-pptx.mjs';
+import {heatmapTable,heatColor} from './movement-heatmap.mjs';
 const pkg=JSON.parse(zlib.gunzipSync(Buffer.from(encoded,'base64'))),before=JSON.stringify(pkg),model=await buildModel(pkg);
 const filter={basis:'reported',from:'2026-01',to:'2026-08'},rows=analysisRows(model,filter),cars=rows.filter(r=>CAR.has(r.counterpart));
 const record=(sv,cp,sm='Stopped',cm='Proceeding Straight')=>({id:'example',counterpart:'Passenger Car',raw:{...Object.fromEntries(sv.map(a=>[`SV Contact Area - ${a}`,'Y'])),...Object.fromEntries(cp.map(a=>[`CP Contact Area - ${a}`,'Y'])),'SV Pre-Crash Movement':sm,'CP Pre-Crash Movement':cm}});
@@ -122,4 +123,66 @@ test('all PPTX pages and CSV contain the complete selected grouping, without los
   const csv=parseCSV(csvExport(figureDataRows(figure))).rows;assert.equal(csv.reduce((n,x)=>n+Number(x.건수),0),814);assert.ok(csv.every(x=>x.기타선택유형코드===JSON.stringify(f0.collisionOtherKeys||[])));
   if(f0===f){assert.ok(notes.join('').includes('기타 (사용자 선택)'));assert.equal(figureDataRows(figure).filter(x=>(x.항목||x['사고 상황 (접촉부위)'])==='기타 (사용자 선택)').length,1);}
  }
+});
+
+test('rear-end display requires stopped/straight ADS, straight counterpart and rear/front single contact',()=>{
+ for(const [sm,label]of [['Stopped','정지'],['Proceeding Straight','직진']]){
+  const r=record(['Rear Left','Rear Right'],['Front Right'],sm,'Proceeding Straight'),c=structuredCollision(r),item=situationFromCollision(c);
+  assert.equal(c.label,`${label} 중 후미추돌 (ADS 후면–상대 전면)`);assert.equal(item.label,c.label);assert.equal(item.compactTitle,`${label} 중 후미추돌`);
+  assert.equal(item.key,JSON.stringify(['R_F',sm,'Proceeding Straight']));
+ }
+ for(const r of [record(['Rear'],['Front'],'Parked'),record(['Rear'],['Front'],'Backing'),record(['Rear'],['Front'],'Stopped','Backing'),record(['Rear'],['Front'],'Stopped','Changing Lanes'),record(['Rear'],['Left']),record(['Front'],['Rear']),record(['Rear','Front'],['Front']),record(['Rear','Unknown'],['Front'])])assert.doesNotMatch(situationFromCollision(structuredCollision(r)).title,/후미추돌/);
+});
+
+test('rear-end labels match independently checked raw fields across every automobile report',()=>{
+ for(const r of model.ads.filter(r=>CAR.has(r.counterpart))){
+  const marks=p=>Object.keys(r.raw).filter(k=>k.startsWith(p+' Contact Area - ')&&String(r.raw[k]).trim().toUpperCase()==='Y').map(k=>k.slice((p+' Contact Area - ').length));
+  const sv=marks('SV'),cp=marks('CP'),expected=['Stopped','Proceeding Straight'].includes(r.raw['SV Pre-Crash Movement'])&&r.raw['CP Pre-Crash Movement']==='Proceeding Straight'&&sv.length>0&&cp.length>0&&sv.every(k=>['Rear Left','Rear','Rear Right'].includes(k))&&cp.every(k=>['Front Left','Front','Front Right'].includes(k));
+  assert.equal(structuredDataRow(r).쉬운유형명.includes('후미추돌'),expected,r.id);
+ }
+ const h=movementHeatmap(structuredSummary(analysisRows(model,{from:'2026-01',to:'2026-09'})));assert.equal(h.rearEndTotal,203);
+ assert.equal(h.cells.find(c=>c.xKey==='Stopped'&&c.yKey==='Proceeding Straight').rearEndCount,136);
+ assert.equal(h.cells.find(c=>c.xKey==='Proceeding Straight'&&c.yKey==='Proceeding Straight').rearEndCount,67);
+});
+
+test('heatmap cells and IDs match independent raw-field cross-tabulation for all filter scopes',()=>{
+ const normalize=s=>['Passing','Changing Lanes'].includes(s)?'PassingOrChangingLanes':String(s||'').trim();
+ for(const f of [{basis:'reported'},{basis:'reported',from:'2026-01',to:'2026-09'},{basis:'confirmed',from:'2026-01',to:'2026-09'},{basis:'reported',company:'Waymo LLC',roadway:['Street','Intersection'],from:'2026-03',to:'2026-05'},{from:'2040-01'}]){
+  const rr=analysisRows(model,f).filter(r=>CAR.has(r.counterpart)),s=structuredSummary(rr),h=movementHeatmap(s),independent=new Map();
+  for(const r of rr){const k=JSON.stringify([normalize(r.raw['SV Pre-Crash Movement']),normalize(r.raw['CP Pre-Crash Movement'])]);if(!independent.has(k))independent.set(k,[]);independent.get(k).push(r.id);}
+  assert.equal(h.total,rr.length);assert.equal(h.cells.reduce((n,c)=>n+c.count,0),rr.length);assert.equal(h.xAxis.reduce((n,c)=>n+c.total,0),rr.length);assert.equal(h.yAxis.reduce((n,c)=>n+c.total,0),rr.length);
+  assert.equal(h.cells.filter(c=>c.count).length,independent.size);
+  for(const c of h.cells){assert.deepEqual([...c.ids].sort(),[...(independent.get(c.key)||[])].sort());assert.equal(c.count,c.ids.length);assert.equal(c.xTotal,h.cells.filter(q=>q.xKey===c.xKey).reduce((n,q)=>n+q.count,0));assert.equal(c.yTotal,h.cells.filter(q=>q.yKey===c.yKey).reduce((n,q)=>n+q.count,0));}
+ }
+});
+
+test('missing, unknown, Other and invalid movement values remain distinct; contact-limited reports remain in heatmap',()=>{
+ const rr=['','Unknown','Other, see Narrative','NM Waiting to Cross Roadway','unexpected'].map((m,i)=>({...record([],[],'Stopped',m),id:`limited-${i}`}));
+ const s=structuredSummary(rr),h=movementHeatmap(s);assert.equal(s.complete,0);assert.equal(h.total,5);assert.equal(h.xAxis.length,1);assert.equal(h.yAxis.length,5);assert.equal(new Set(h.yAxis.map(x=>x.label)).size,5);assert.equal(h.rearEndTotal,0);assert.equal(h.cells.reduce((n,c)=>n+c.count,0),5);
+ const empty=movementHeatmap(structuredSummary([]));assert.equal(empty.maxCount,0);assert.deepEqual(empty.cells,[]);assert.match(heatmapTable(empty),/없습니다/);
+});
+
+test('heatmap remains a movement cross-tab when user chooses all detailed situations as Other',()=>{
+ const base={from:'2026-01',to:'2026-09'},ss=structuredSummary(analysisRows(model,base)),f={...base,collisionOtherKeys:ss.situations.map(x=>x.key)};
+ const ungrouped=figureCatalog(model,base).find(x=>x.kind==='heatmap'),grouped=figureCatalog(model,f).find(x=>x.kind==='heatmap');assert.deepEqual(grouped,ungrouped);assert.equal(grouped.total,823);assert.equal(grouped.cells.find(c=>c.xKey==='Stopped'&&c.yKey==='Proceeding Straight').count,157);
+ const csv=parseCSV(csvExport(figureDataRows(grouped))).rows;assert.equal(csv.reduce((n,c)=>n+Number(c.건수),0),823);assert.ok(csv.every(c=>Number(c.분모)===823));assert.equal(csv.reduce((n,c)=>n+Number(c.후미추돌표시건수),0),203);assert.ok(!csv.some(c=>Object.values(c).includes('undefined')));
+});
+
+test('heatmap pages partition both axes without cell duplication, denominator changes or color rescaling',()=>{
+ const f=figureCatalog(model).find(x=>x.kind==='heatmap'),pages=paginateCollisionFigure(f);assert.equal(pages.length,6);assert.equal(new Set(pages.flatMap(p=>p.cells.map(c=>c.key))).size,f.cells.length);assert.equal(pages.flatMap(p=>p.cells).reduce((n,c)=>n+c.count,0),2489);
+ assert.ok(pages.every(p=>p.total===2489&&p.denominator===2489&&p.maxCount===f.maxCount&&p.xAxis.length<=8&&p.yAxis.length<=8));
+ for(const p of pages)for(const c of p.cells)assert.deepEqual(heatColor(c.count,p.maxCount),heatColor(c.count,f.maxCount));
+});
+
+test('heatmap markup exposes correct axes, accessible cell values and non-clickable zeros',()=>{
+ const h=movementHeatmap(structuredSummary(rows)),html=heatmapTable(h,{interactive:true,totals:true});assert.match(html,/가로\(X\): ADS 움직임/);assert.match(html,/세로\(Y\): 상대차량 움직임/);assert.equal((html.match(/data-heat-cell=/g)||[]).length,h.cells.length);assert.equal((html.match(/ disabled /g)||[]).length,h.cells.filter(c=>!c.count).length);assert.match(html,/ADS 정지 \/ 상대차량 직진:/);
+ const percent=heatmapTable(h,{mode:'percent'});assert.match(percent,/<strong>[^<]+%<\/strong>/);assert.ok(!percent.includes('data-heat-cell'));
+});
+
+test('editable heatmap PPTX carries every cell and the same CSV data across continuation pages',async()=>{
+ const f={from:'2026-01',to:'2026-09'},figure=figureCatalog(model,f).find(x=>x.kind==='heatmap'),pptx=buildPptx(PptxGenJS,model,f,{scope:'figures',figureId:figure.id}),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true}));
+ const files=Object.keys(zip.files).filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x));assert.equal(files.length,6);
+ for(const path of files){const xml=await zip.file(path).async('string');assert.match(xml,/<a:tbl>/);assert.ok(!xml.includes('<p:pic>'));assert.match(xml,/ADS 움직임/);assert.ok(!/<a:ext [^>]*(?:cx|cy)="-/.test(xml));}
+ const notes=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
+ assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),823);assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;후미추돌표시건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),203);
 });

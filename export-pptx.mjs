@@ -1,4 +1,5 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.07';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.08';
+import {heatColor} from './movement-heatmap.mjs?v=20261207.08';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -8,9 +9,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.07';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.08';
 
-import {insightSummary} from './extended.mjs?v=20261207.07';
+import {insightSummary} from './extended.mjs?v=20261207.08';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -45,6 +46,14 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    const firstW=f.id==='collision-movements'?w*.5:Math.min(5,w*.45);
    const colW=['collision-annual','collision-movements'].includes(f.id)&&f.columns.length>1?[firstW,...Array(f.columns.length-1).fill((w-firstW)/(f.columns.length-1))]:undefined;
    s.addTable(data,{x,y,w,h,...(colW?{colW}:{}),fontFace:font,fontSize:fs,border:{type:'solid',pt:.55,color:C.line},margin:[4,6,4,6],rowH:h/data.length,color:C.navy,fill:C.white,autoPage:false,breakLine:false,vertAnchor:'middle',bold:false});
+ }
+ function heatmap(s,f){
+   if(!f.total){empty(s);return;}
+   const cells=new Map(f.cells.map(c=>[c.key,c])),header=t=>({text:t,options:{bold:true,color:C.navy,fill:C.wash}});
+   const data=[[header('상대차량 ↓\nADS →'),...f.xAxis.map(x=>header(x.label))],...f.yAxis.map(y=>[header(y.label),...f.xAxis.map(x=>{const c=cells.get(JSON.stringify([x.key,y.key])),color=heatColor(c.count,f.maxCount);return {text:`${c.count}\n${pct(c.count,f.total)}%`,options:{fill:color.fill,color:color.text,bold:c.count>0}};})])];
+   txt(s,'가로(X): ADS 움직임 · 세로(Y): 상대차량 움직임',.8,2.25,14.3,.3,15,{bold:true});
+   s.addTable(data,{x:.8,y:2.65,w:14.4,h:4.55,colW:[2.4,...f.xAxis.map(()=>12/f.xAxis.length)],rowH:4.55/data.length,fontFace:font,fontSize:13,align:'center',vertAnchor:'middle',border:{type:'solid',pt:1,color:'FFFFFF'},margin:3,autoPage:false});
+   txt(s,`각 칸: 건수 / 전체 ${f.total}건 대비 % · 색상: 0–${f.maxCount}건 · 모든 쪽에 같은 색 범위 적용`,.8,7.4,14.3,.3,12,{color:C.muted});
  }
  function insights(s,title,items,note) {
    line(s,11.35,1.5,11.35,8.25);txt(s,title,11.63,1.62,3.85,.43,23,{bold:true});
@@ -134,6 +143,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    const s=base(f.title,f.tab==='domestic'?'국내 공식 발표자료':`선택한 분석대상에서 계산한 개별 그림${f.collisionBasisLabel&&f.collisionBasisLabel!=='해당 없음'?' · '+f.collisionBasisLabel:''}`,index,f.denominator!=null?`분모 ${fmt(f.denominator)}건`:'',f.tab==='domestic');
    rect(s,.65,1.48,14.7,.61,'EAF5F2');txt(s,f.insight||'',.8,1.58,14.35,.43,12.5,{color:C.teal});
    if(f.kind==='bar')bar(s,f,.65,2.24,14.7,5.37,f.items.length>9?14:19);
+   else if(f.kind==='heatmap')heatmap(s,f);
    else if(f.kind==='table')table(s,f,.65,2.3,14.7,Math.min(f.id==='collision-movements'?5.4:4.9,Math.max(2.4,(f.rows.length+1)*.55)),['collision-annual','collision-movements'].includes(f.id)?12:f.dense?14:18);
    else if(f.kind==='grouped'){f.groups.forEach((g,i)=>{const dense=f.groups.length>4,gap=dense?1.06:f.groups.length>3?1.28:1.55,y=2.25+i*gap;txt(s,`${g.label} · ${fmt(g.total)}건`,.8,y,14,dense?.32:.45,dense?18:22,{bold:true});stack(s,g.items,g.total,.8,y+(dense?.39:.6),14.2,dense?.3:.5);txt(s,g.total?g.items.filter(x=>x.count).map(x=>`${x.label} ${x.count}건 (${pct(x.count,g.total)}%)`).join(' / '):'선택 범위에 해당 자료 없음',.85,y+(dense?.74:1.05),14.1,.23,11,{color:C.muted});});}
    else if(f.kind==='scenario'){
