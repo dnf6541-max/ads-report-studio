@@ -112,3 +112,5 @@
 .heat-turn-option{display:flex;align-items:start;gap:9px;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer;font-size:14px;font-weight:700}.heat-turn-option input{width:18px;height:18px;flex-shrink:0;accent-color:var(--teal)}.heat-turn-option small{display:block;font-size:12px;font-weight:400;color:var(--muted);line-height:1.5;margin-top:5px}
 
 .overview-situations-eight .hbars.compact{gap:3px}.overview-situations-eight .compact .hbar{grid-template-columns:minmax(0,1fr) 65px 103px;gap:8px;min-height:29px}.overview-situations-eight .compact .hbar-label{font-size:14px;line-height:1.15}.overview-situations-eight .compact .hbar-label .collision-contact{font-size:10.5px;line-height:1.15;margin-top:2px}.overview-situations-eight .compact .hbar-value{font-size:14px}.overview-situations-eight .compact .hbar-value em{font-size:13px;min-width:42px;margin-left:4px}.overview-situations-eight .compact .track{height:15px}.overview-situations-eight .small-note{font-size:12px;margin-top:7px}
+
+.heatmap-controls{display:flex;align-items:start;gap:12px;flex-wrap:wrap}.heatmap-controls select{min-width:145px}

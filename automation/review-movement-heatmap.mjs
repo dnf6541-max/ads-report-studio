@@ -9,7 +9,7 @@ const model=await buildModel(JSON.parse(zlib.gunzipSync(Buffer.from(encoded,'bas
 const merge=v=>['Passing','Changing Lanes'].includes(v)?'PassingOrChangingLanes':String(v||'').trim();
 const scopes=[];
 for(const filter of [{basis:'reported'},{basis:'reported',from:'2026-01',to:'2026-09'},{basis:'confirmed',from:'2026-01',to:'2026-09'}]){
- const reports=analysisRows(model,filter),cars=reports.filter(r=>CAR.has(r.counterpart)),s=structuredSummary(reports),h=movementHeatmap(s),independent=new Map();
+ const reports=analysisRows(model,filter),cars=reports.filter(r=>CAR.has(r.counterpart)),s=structuredSummary(reports),h=movementHeatmap(s,{heatmapMergeTurns:false}),independent=new Map();
  for(const r of cars){const key=JSON.stringify([merge(r.raw['SV Pre-Crash Movement']),merge(r.raw['CP Pre-Crash Movement'])]);if(!independent.has(key))independent.set(key,[]);independent.get(key).push(r.id);}
  for(const c of h.cells)assert.deepEqual([...c.ids].sort(),[...(independent.get(c.key)||[])].sort());
  assert.equal(h.cells.reduce((n,c)=>n+c.count,0),cars.length);

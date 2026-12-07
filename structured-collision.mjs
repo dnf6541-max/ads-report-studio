@@ -8,13 +8,21 @@ export const REAR_END_NOTE='후미추돌: ADS 정지·직진 + 상대차 직진 
 export const REAR_END_TYPE_KEY='rear_end_straight_stopped';
 export const REAR_END_MERGE_NOTE='정지 중·직진 중 후미추돌은 직진·정지 중 후미추돌로 합산. 상대차 직진과 ADS 후면–상대 전면이 함께 기재된 경우만 포함하며 세부 움직임은 보존.';
 const rearEndDetailKeys=new Set(['Stopped','Proceeding Straight'].map(s=>JSON.stringify(['R_F',s,'Proceeding Straight'])));
-export const HEATMAP_NOTE='가로축: ADS 사고 전 움직임 · 세로축: 상대차 사고 전 움직임. 접촉부위가 불명·복수인 보고도 포함하여 각 보고를 한 칸에 집계. % 분모는 선택한 자동차 상대 전체. 기타 선택과 무관하게 보고된 움직임을 집계하며, 미기재·미상·기타 신고값을 구분합니다.';
+export const HEATMAP_NOTE='가로축: ADS 사고 전 움직임 · 세로축: 상대차 사고 전 움직임. 접촉부위가 불명·복수인 보고도 포함하여 각 보고를 한 칸에 집계. 비율은 선택한 기준(전체 사고 또는 표시된 사고)을 분모로 계산. 기타 선택과 무관하게 보고된 움직임을 집계하며, 미기재·미상·기타 신고값을 구분합니다.';
 export const MOVEMENT_DEFINITIONS={Merging:'합류(다른 도로에서): 다른 도로에서 현재 도로로 합쳐 들어오는 움직임.', 'Entering Traffic':'도로 진입(주차장 등에서): 주차장·건물 진출입로 등 도로가 아닌 공간에서 도로로 들어오는 움직임.',Parked:'주차(Parked): 사고 당시 주차 상태로 보고됨. 주차장에만 한정되지 않습니다.',Stopped:'정지(Stopped): 멈춰서 움직이지 않는 상태로 보고됨. 도로 위에만 한정되지 않으며, 장소는 Roadway Type에서 별도로 확인합니다.','Parking Maneuver':'주차 조작(Parking Maneuver): 전진·후진·평행주차 등 주차 공간으로 들어가는 움직임. 주차를 마친 Parked와 구분합니다.',LeftOrRightTurn:'회전: 좌회전과 우회전을 합친 표시 항목. 유턴은 별도로 유지하며 원자료의 회전 방향은 보존합니다.'};
-export const HEATMAP_STORAGE='ads-movement-heatmap-selection-v1';
+export const HEATMAP_STORAGE='ads-movement-heatmap-selection-v2';
+export const LEGACY_HEATMAP_STORAGE='ads-movement-heatmap-selection-v1';
 export const HEATMAP_TURN_KEY='LeftOrRightTurn';
 const heatmapTurns=['Making Left Turn','Making Right Turn'];
 export function heatmapSelection(filter={}){
- return {...Object.fromEntries(['heatmapExcludeX','heatmapExcludeY','heatmapExcludeCells'].map(k=>[k,Array.isArray(filter?.[k])?[...new Set(filter[k].filter(x=>typeof x==='string'))]:[]])),heatmapMergeTurns:filter?.heatmapMergeTurns===true};
+ return {...Object.fromEntries(['heatmapExcludeX','heatmapExcludeY','heatmapExcludeCells'].map(k=>[k,Array.isArray(filter?.[k])?[...new Set(filter[k].filter(x=>typeof x==='string'))]:[]])),heatmapMergeTurns:filter?.heatmapMergeTurns!==false,heatmapPercentBasis:filter?.heatmapPercentBasis==='visible'?'visible':'all'};
+}
+export function heatmapRatio(h){
+ const visible=h.selection?.heatmapPercentBasis==='visible';
+ return {key:visible?'visible':'all',label:visible?'표시된 사고 대비':'전체 사고 대비',denominator:visible?(h.visibleTotal??h.total):h.total};
+}
+export function heatmapPercent(count,h){
+ const {denominator}=heatmapRatio(h);return denominator?pct(count,denominator)+'%':'—';
 }
 // Exclusions are always stored against the original axes, even in merged view.
 export function heatmapCellKeys(key){
@@ -23,7 +31,8 @@ export function heatmapCellKeys(key){
  }catch{return [];}
 }
 export function heatmapSelectionNote(h){
- return `히트맵 표시 ${h.visibleTotal??h.total}건 · 제외 ${h.excludedTotal||0}건 · 비율 분모는 전체 자동차 상대 ${h.total}건. ${h.selection?.heatmapMergeTurns?'회전은 좌·우회전 합계이며 유턴은 별도. 기존 제외 조건을 적용한 뒤 합산합니다. ':''}제외는 히트맵·관련 내보내기에만 적용하며, 원자료와 다른 분석은 유지합니다.`;
+ const ratio=heatmapRatio(h);
+ return `전체 자동차 상대 ${h.total}건 · 히트맵 표시 ${h.visibleTotal??h.total}건 · 제외 ${h.excludedTotal||0}건 · 비율 기준: ${ratio.label}, 분모 ${ratio.denominator}건.${ratio.denominator?'':' 비율 산출 대상 없음.'} ${h.selection?.heatmapMergeTurns?'회전은 좌·우회전 합계이며 유턴은 별도. 기존 제외 조건을 적용한 뒤 합산합니다. ':''}제외와 비율 기준은 히트맵·관련 내보내기에만 적용하며, 원자료와 다른 분석은 유지합니다.`;
 }
 export const MOVEMENT_MERGE_NOTE='통과·추월(Passing)과 차로변경(Changing Lanes)은 통과·차로변경으로 합산. 원자료 값은 그대로 보존.';
 export const USER_OTHER_KEY='user_other';
@@ -124,6 +133,7 @@ export function movementHeatmap(summary,filter={}){
  const displayed=cells.filter(c=>!excludeX.has(c.xKey)&&!excludeY.has(c.yKey)&&!excludeCells.has(c.key));
  const visibleTotal=displayed.reduce((n,c)=>n+c.count,0),axisTotal=(axes,key)=>axes.map(a=>({...a,sourceTotal:a.total,total:displayed.filter(c=>c[key]===a.key).reduce((n,c)=>n+c.count,0)}));
  const result={xAxis:axisTotal(xAxis.filter(a=>!excludeX.has(a.key)),'xKey'),yAxis:axisTotal(yAxis.filter(a=>!excludeY.has(a.key)),'yKey'),allXAxis:xAxis,allYAxis:yAxis,cells:displayed,total:summary.total,visibleTotal,excludedTotal:summary.total-visibleTotal,selection,excludedCells:cells.filter(c=>excludeCells.has(c.key)).map(({key,xLabel,yLabel,count})=>({key,xLabel,yLabel,count})),maxCount:Math.max(0,...displayed.map(c=>c.count)),rearEndTotal:displayed.reduce((n,c)=>n+c.rearEndCount,0)};
+ result.denominator=heatmapRatio(result).denominator;
  return selection.heatmapMergeTurns?mergeHeatmapTurns(result):result;
 }
 function mergeHeatmapTurns(h){
@@ -141,9 +151,10 @@ function mergeHeatmapTurns(h){
  const displayed=[...cells.values()];return {...h,xAxis,yAxis,cells:displayed,maxCount:Math.max(0,...displayed.map(c=>c.count))};
 }
 export function heatmapDataRows(f){
- const summary={히트맵표시건수:f.visibleTotal??f.total,히트맵제외건수:f.excludedTotal||0,제외항목코드:JSON.stringify(f.selection||heatmapSelection()),기준:heatmapSelectionNote(f)+' '+HEATMAP_NOTE};
- if(!f.cells.length)return [{항목:'표시 항목 없음',건수:0,분모:f.denominator??f.total,전체대비구성비:pct(0,f.denominator??f.total),보고번호:'',...summary}];
- return f.cells.map(c=>({ADS움직임:c.xLabel,상대차량움직임:c.yLabel,ADS움직임코드:c.xKey,상대움직임코드:c.yKey,ADS움직임원값:c.xSources.join(';'),상대움직임원값:c.ySources.join(';'),건수:c.count,분모:f.denominator??f.total,전체대비구성비:pct(c.count,f.denominator??f.total),ADS움직임합계:f.xAxis.find(a=>a.key===c.xKey).total,상대움직임합계:f.yAxis.find(a=>a.key===c.yKey).total,후미추돌표시건수:c.rearEndCount,보고번호:c.ids.join(';'),...summary}));
+ const ratio=heatmapRatio(f),share=n=>({분모:ratio.denominator,구성비:ratio.denominator?pct(n,ratio.denominator):'',전체대비구성비:f.total?pct(n,f.total):''});
+ const summary={비율기준:ratio.label,비율기준코드:ratio.key,전체자동차상대건수:f.total,히트맵표시건수:f.visibleTotal??f.total,히트맵제외건수:f.excludedTotal||0,제외항목코드:JSON.stringify(f.selection||heatmapSelection()),기준:heatmapSelectionNote(f)+' '+HEATMAP_NOTE};
+ if(!f.cells.length)return [{항목:'표시 항목 없음',건수:0,...share(0),보고번호:'',...summary}];
+ return f.cells.map(c=>({ADS움직임:c.xLabel,상대차량움직임:c.yLabel,ADS움직임코드:c.xKey,상대움직임코드:c.yKey,ADS움직임원값:c.xSources.join(';'),상대움직임원값:c.ySources.join(';'),건수:c.count,...share(c.count),ADS움직임합계:f.xAxis.find(a=>a.key===c.xKey).total,상대움직임합계:f.yAxis.find(a=>a.key===c.yKey).total,후미추돌표시건수:c.rearEndCount,보고번호:c.ids.join(';'),...summary}));
 }
 export function compactStructuredItems(summary,filter={}){
  return situationItems(summary,filter).map(x=>({...x,title:x.compactTitle||x.title}));
@@ -184,7 +195,7 @@ export function paginateCollisionFigure(f){
   const nx=Math.ceil(f.xAxis.length/8),ny=Math.ceil(f.yAxis.length/8),pages=[];
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
    const xAxis=f.xAxis.slice(x*8,x*8+8),yAxis=f.yAxis.slice(y*8,y*8+8),xKeys=new Set(xAxis.map(a=>a.key)),yKeys=new Set(yAxis.map(a=>a.key));
-   pages.push({...f,xAxis,yAxis,cells:f.cells.filter(c=>xKeys.has(c.xKey)&&yKeys.has(c.yKey)),pageInfo:{index:pages.length,count:nx*ny,total:f.cells.length},title:`${f.title} · ${pages.length+1}/${nx*ny}`,note:`ADS 축 ${x*8+1}–${Math.min((x+1)*8,f.xAxis.length)}/${f.xAxis.length} · 상대차 축 ${y*8+1}–${Math.min((y+1)*8,f.yAxis.length)}/${f.yAxis.length}. 모든 쪽에 동일한 색 범위·전체 분모 적용. ${f.note||HEATMAP_NOTE}`});
+   pages.push({...f,xAxis,yAxis,cells:f.cells.filter(c=>xKeys.has(c.xKey)&&yKeys.has(c.yKey)),pageInfo:{index:pages.length,count:nx*ny,total:f.cells.length},title:`${f.title} · ${pages.length+1}/${nx*ny}`,note:`ADS 축 ${x*8+1}–${Math.min((x+1)*8,f.xAxis.length)}/${f.xAxis.length} · 상대차 축 ${y*8+1}–${Math.min((y+1)*8,f.yAxis.length)}/${f.yAxis.length}. 모든 쪽에 동일한 색 범위·선택한 분모 적용. ${f.note||HEATMAP_NOTE}`});
   }
   return pages;
  }
@@ -220,7 +231,7 @@ export function structuredFigures(rows,filter={}){
  return [
  {id:'collision-form',tab:'overview',title:'자동차 사고 유형 · 양측 움직임과 접촉부위',kind:'bar',items:barItems,denominator:s.total,note:grouping,collisionBasis:'structured',groupingKeys:otherSituationKeys(filter),insight:`자동차 상대 ${s.total}건 · 단일 접촉 조합 ${s.single}건 (${pct(s.single,s.total)}%) · 양측 움직임도 구체적 ${s.complete}건. 전체 ${s.situations.length}개 세부 유형을 ${barItems.length}개 대표 유형으로 제시합니다. 기타는 사용자 선택만 합산합니다.`},
  {id:'collision-movements',tab:'overview',title:'자동차 사고 유형과 양측 움직임 · 전체 목록',kind:'table',columns:['사고 유형 (접촉부위)','ADS 사고 전 상태','상대차 사고 전 상태','건수','전체 대비'],rows:movements,denominator:s.total,dense:true,note:grouping,collisionBasis:'structured',groupingKeys:otherSituationKeys(filter),insight:`전체 유형을 건수순으로 표시합니다. 정보가 부족한 사례도 신고된 움직임·접촉부위별로 보존합니다. 접촉 순서·각도·과실을 확정하지 않습니다.`},
- {id:'collision-movement-heatmap',tab:'overview',title:'ADS·상대차량 움직임 히트맵',kind:'heatmap',...heatmap,denominator:s.total,note:heatmapSelectionNote(heatmap)+' '+HEATMAP_NOTE,collisionBasis:'structured',insight:peak?`표시 ${heatmap.visibleTotal}건 · 제외 ${heatmap.excludedTotal}건. 최다 조합: ADS ${peak.xLabel} × 상대 ${peak.yLabel}, ${peak.count}건 (전체 대비 ${pct(peak.count,s.total)}%). 표시된 후미추돌 ${heatmap.rearEndTotal}건.`:s.total?'표시할 보고가 없습니다. 히트맵 표시 항목 선택에서 제외를 해제해 주세요.':'선택한 범위에 자동차 상대 보고가 없습니다.'},
+ {id:'collision-movement-heatmap',tab:'overview',title:'ADS·상대차량 움직임 히트맵',kind:'heatmap',...heatmap,denominator:heatmap.denominator,note:heatmapSelectionNote(heatmap)+' '+HEATMAP_NOTE,collisionBasis:'structured',insight:peak?`표시 ${heatmap.visibleTotal}건 · 제외 ${heatmap.excludedTotal}건. 최다 조합: ADS ${peak.xLabel} × 상대 ${peak.yLabel}, ${peak.count}건 (${heatmapRatio(heatmap).label} ${heatmapPercent(peak.count,heatmap)}). 표시된 후미추돌 ${heatmap.rearEndTotal}건.`:s.total?'표시할 보고가 없습니다. 히트맵 표시 항목 선택에서 제외를 해제해 주세요.':'선택한 범위에 자동차 상대 보고가 없습니다.'},
  {id:'collision-annual',tab:'overview',title:'자동차 접촉부위 조합 · 연도별 집계',kind:'table',columns:annual.columns,rows:annual.rows,denominator:s.total,dense:true,collisionBasis:'structured',note:'각 셀: 건수 (해당 연도 자동차 상대 보고 대비 %). 선택한 월·회사·장소·분석대상 기준을 적용. 복수·상하부·불명도 분모에 포함하며 부분연도는 연간 사고율로 비교하지 않음.',insight:`동일한 보고항목 기준으로 ${annual.byYear.length}개 연도의 자동차 상대 ${s.total}건을 비교합니다. 접촉 조합의 분포이며, 기존 원문 대조 유형과 합산하지 않습니다.`}
  ];
 }
@@ -243,6 +254,7 @@ export function structuredAudit(rows,filter={}){
  check('움직임 히트맵 상대차 축 합계',h.yAxis.reduce((n,a)=>n+a.total,0),s.total);
  check('움직임 히트맵 보고번호 중복 없음',new Set(h.cells.flatMap(c=>c.ids)).size,s.total);
  const visible=movementHeatmap(s,filter);
+ check('히트맵 비율 기준의 분모',visible.denominator,filter.heatmapPercentBasis==='visible'?visible.cells.reduce((n,c)=>n+c.count,0):s.total);
  check('히트맵 표시·제외 합계',visible.visibleTotal+visible.excludedTotal,s.total);
  check('히트맵 표시 ADS 축 합계',visible.xAxis.reduce((n,a)=>n+a.total,0),visible.visibleTotal);
  check('히트맵 표시 상대차 축 합계',visible.yAxis.reduce((n,a)=>n+a.total,0),visible.visibleTotal);
