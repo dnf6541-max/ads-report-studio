@@ -1,5 +1,5 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.09';
-import {heatColor} from './movement-heatmap.mjs?v=20261207.09';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.10';
+import {heatColor} from './movement-heatmap.mjs?v=20261207.10';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -9,9 +9,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.09';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.10';
 
-import {insightSummary} from './extended.mjs?v=20261207.09';
+import {insightSummary} from './extended.mjs?v=20261207.10';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};

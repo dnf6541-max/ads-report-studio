@@ -1,5 +1,5 @@
-import {otherSituationKeys,situationItems,situationListRows,movementHeatmap,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.09';
-import {heatmapPanel} from './movement-heatmap.mjs?v=20261207.09';
+import {otherSituationKeys,situationItems,situationListRows,movementHeatmap,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.10';
+import {heatmapPanel} from './movement-heatmap.mjs?v=20261207.10';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n).toLocaleString('ko-KR');

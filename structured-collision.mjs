@@ -5,14 +5,22 @@ import censusReference from './collision-census-reference.mjs?v=20261207.02';
 export const STRUCTURED_RULE_VERSION='2026-12-07.1';
 export const SITUATION_RULE_VERSION='2026-12-07.4';
 export const REAR_END_NOTE='후미추돌: ADS 정지·직진 + 상대차 직진 + ADS 후면–상대 전면의 단일 접촉 조합. ADS 차량 기준의 보고항목 표시명.';
-export const HEATMAP_NOTE='가로축: ADS 사고 전 움직임 · 세로축: 상대차 사고 전 움직임. 접촉부위가 불명·복수인 보고도 포함하여 각 보고를 한 칸에 집계. % 분모는 선택한 자동차 상대 전체. 기타 선택과 무관하게 원래 움직임 조합을 표시하며, 미기재·미상·기타 신고값을 구분합니다.';
-export const MOVEMENT_DEFINITIONS={Merging:'합류(다른 도로에서): 다른 도로에서 현재 도로로 합쳐 들어오는 움직임.', 'Entering Traffic':'도로 진입(주차장 등에서): 주차장·건물 진출입로 등 도로가 아닌 공간에서 도로로 들어오는 움직임.'};
+export const HEATMAP_NOTE='가로축: ADS 사고 전 움직임 · 세로축: 상대차 사고 전 움직임. 접촉부위가 불명·복수인 보고도 포함하여 각 보고를 한 칸에 집계. % 분모는 선택한 자동차 상대 전체. 기타 선택과 무관하게 보고된 움직임을 집계하며, 미기재·미상·기타 신고값을 구분합니다.';
+export const MOVEMENT_DEFINITIONS={Merging:'합류(다른 도로에서): 다른 도로에서 현재 도로로 합쳐 들어오는 움직임.', 'Entering Traffic':'도로 진입(주차장 등에서): 주차장·건물 진출입로 등 도로가 아닌 공간에서 도로로 들어오는 움직임.',Parked:'주차(Parked): 사고 당시 주차 상태로 보고됨. 주차장에만 한정되지 않습니다.',Stopped:'정지(Stopped): 멈춰서 움직이지 않는 상태로 보고됨. 도로 위에만 한정되지 않으며, 장소는 Roadway Type에서 별도로 확인합니다.','Parking Maneuver':'주차 조작(Parking Maneuver): 전진·후진·평행주차 등 주차 공간으로 들어가는 움직임. 주차를 마친 Parked와 구분합니다.',LeftOrRightTurn:'회전: 좌회전과 우회전을 합친 표시 항목. 유턴은 별도로 유지하며 원자료의 회전 방향은 보존합니다.'};
 export const HEATMAP_STORAGE='ads-movement-heatmap-selection-v1';
+export const HEATMAP_TURN_KEY='LeftOrRightTurn';
+const heatmapTurns=['Making Left Turn','Making Right Turn'];
 export function heatmapSelection(filter={}){
- return Object.fromEntries(['heatmapExcludeX','heatmapExcludeY','heatmapExcludeCells'].map(k=>[k,Array.isArray(filter?.[k])?[...new Set(filter[k].filter(x=>typeof x==='string'))]:[]]));
+ return {...Object.fromEntries(['heatmapExcludeX','heatmapExcludeY','heatmapExcludeCells'].map(k=>[k,Array.isArray(filter?.[k])?[...new Set(filter[k].filter(x=>typeof x==='string'))]:[]])),heatmapMergeTurns:filter?.heatmapMergeTurns===true};
+}
+// Exclusions are always stored against the original axes, even in merged view.
+export function heatmapCellKeys(key){
+ try{const pair=JSON.parse(key);if(!Array.isArray(pair)||pair.length!==2||!pair.every(x=>typeof x==='string'))return [];
+ const expand=k=>k===HEATMAP_TURN_KEY?heatmapTurns:[k];return expand(pair[0]).flatMap(x=>expand(pair[1]).map(y=>JSON.stringify([x,y])));
+ }catch{return [];}
 }
 export function heatmapSelectionNote(h){
- return `히트맵 표시 ${h.visibleTotal??h.total}건 · 제외 ${h.excludedTotal||0}건 · 비율 분모는 전체 자동차 상대 ${h.total}건. 제외는 히트맵·관련 내보내기에만 적용하며, 원자료와 다른 분석은 유지합니다.`;
+ return `히트맵 표시 ${h.visibleTotal??h.total}건 · 제외 ${h.excludedTotal||0}건 · 비율 분모는 전체 자동차 상대 ${h.total}건. ${h.selection?.heatmapMergeTurns?'회전은 좌·우회전 합계이며 유턴은 별도. 기존 제외 조건을 적용한 뒤 합산합니다. ':''}제외는 히트맵·관련 내보내기에만 적용하며, 원자료와 다른 분석은 유지합니다.`;
 }
 export const MOVEMENT_MERGE_NOTE='통과·추월(Passing)과 차로변경(Changing Lanes)은 통과·차로변경으로 합산. 원자료 값은 그대로 보존.';
 export const USER_OTHER_KEY='user_other';
@@ -101,23 +109,38 @@ export function movementHeatmap(summary,filter={}){
  for(const {r,c} of summary.details){
   axis(x,c.svMovement);axis(y,c.cpMovement);
   const key=JSON.stringify([c.svMovement.groupKey,c.cpMovement.groupKey]);
-  if(!observed.has(key))observed.set(key,{key,xKey:c.svMovement.groupKey,yKey:c.cpMovement.groupKey,count:0,ids:[],rearEndCount:0});
-  const cell=observed.get(key);cell.count++;cell.ids.push(r.id);if(c.title.includes('후미추돌'))cell.rearEndCount++;
+  if(!observed.has(key))observed.set(key,{key,xKey:c.svMovement.groupKey,yKey:c.cpMovement.groupKey,count:0,ids:[],rearEndCount:0,xSources:[],ySources:[]});
+  const cell=observed.get(key);cell.count++;cell.ids.push(r.id);if(!cell.xSources.includes(c.svMovement.raw))cell.xSources.push(c.svMovement.raw);if(!cell.ySources.includes(c.cpMovement.raw))cell.ySources.push(c.cpMovement.raw);if(c.title.includes('후미추돌'))cell.rearEndCount++;
  }
  const sort=(a,b)=>Number(b.known)-Number(a.known)||b.total-a.total||a.key.localeCompare(b.key);
  const xAxis=[...x.values()].sort(sort),yAxis=[...y.values()].sort(sort);
  const cells=yAxis.flatMap(yy=>xAxis.map(xx=>{
-  const key=JSON.stringify([xx.key,yy.key]);return {...(observed.get(key)||{key,xKey:xx.key,yKey:yy.key,count:0,ids:[],rearEndCount:0}),xLabel:xx.label,yLabel:yy.label,xTotal:xx.total,yTotal:yy.total};
+  const key=JSON.stringify([xx.key,yy.key]);return {...(observed.get(key)||{key,xKey:xx.key,yKey:yy.key,count:0,ids:[],rearEndCount:0,xSources:[],ySources:[]}),xLabel:xx.label,yLabel:yy.label,xTotal:xx.total,yTotal:yy.total};
  }));
  const selection=heatmapSelection(filter),excludeX=new Set(selection.heatmapExcludeX),excludeY=new Set(selection.heatmapExcludeY),excludeCells=new Set(selection.heatmapExcludeCells);
  const displayed=cells.filter(c=>!excludeX.has(c.xKey)&&!excludeY.has(c.yKey)&&!excludeCells.has(c.key));
  const visibleTotal=displayed.reduce((n,c)=>n+c.count,0),axisTotal=(axes,key)=>axes.map(a=>({...a,sourceTotal:a.total,total:displayed.filter(c=>c[key]===a.key).reduce((n,c)=>n+c.count,0)}));
- return {xAxis:axisTotal(xAxis.filter(a=>!excludeX.has(a.key)),'xKey'),yAxis:axisTotal(yAxis.filter(a=>!excludeY.has(a.key)),'yKey'),allXAxis:xAxis,allYAxis:yAxis,cells:displayed,total:summary.total,visibleTotal,excludedTotal:summary.total-visibleTotal,selection,excludedCells:cells.filter(c=>excludeCells.has(c.key)).map(({key,xLabel,yLabel,count})=>({key,xLabel,yLabel,count})),maxCount:Math.max(0,...displayed.map(c=>c.count)),rearEndTotal:displayed.reduce((n,c)=>n+c.rearEndCount,0)};
+ const result={xAxis:axisTotal(xAxis.filter(a=>!excludeX.has(a.key)),'xKey'),yAxis:axisTotal(yAxis.filter(a=>!excludeY.has(a.key)),'yKey'),allXAxis:xAxis,allYAxis:yAxis,cells:displayed,total:summary.total,visibleTotal,excludedTotal:summary.total-visibleTotal,selection,excludedCells:cells.filter(c=>excludeCells.has(c.key)).map(({key,xLabel,yLabel,count})=>({key,xLabel,yLabel,count})),maxCount:Math.max(0,...displayed.map(c=>c.count)),rearEndTotal:displayed.reduce((n,c)=>n+c.rearEndCount,0)};
+ return selection.heatmapMergeTurns?mergeHeatmapTurns(result):result;
+}
+function mergeHeatmapTurns(h){
+ const displayKey=k=>heatmapTurns.includes(k)?HEATMAP_TURN_KEY:k;
+ const mergeAxis=axes=>{
+  const groups=new Map();for(const a of axes){const key=displayKey(a.key);if(!groups.has(key))groups.set(key,{...a,key,label:key===HEATMAP_TURN_KEY?'회전':a.label,total:0,sourceTotal:0,sources:[]});const g=groups.get(key);g.total+=a.total;g.sourceTotal+=a.sourceTotal;g.sources=[...new Set([...g.sources,...a.sources])];}
+  return [...groups.values()].sort((a,b)=>Number(b.known)-Number(a.known)||b.sourceTotal-a.sourceTotal||a.key.localeCompare(b.key));
+ };
+ const xAxis=mergeAxis(h.xAxis),yAxis=mergeAxis(h.yAxis),cells=new Map();
+ for(const c of h.cells){
+  const xKey=displayKey(c.xKey),yKey=displayKey(c.yKey),key=JSON.stringify([xKey,yKey]);
+  if(!cells.has(key)){const x=xAxis.find(a=>a.key===xKey),y=yAxis.find(a=>a.key===yKey);cells.set(key,{key,xKey,yKey,xLabel:x.label,yLabel:y.label,xTotal:x.total,yTotal:y.total,count:0,ids:[],rearEndCount:0,xSources:[],ySources:[]});}
+  const cell=cells.get(key);cell.count+=c.count;cell.ids.push(...c.ids);cell.rearEndCount+=c.rearEndCount;cell.xSources=[...new Set([...cell.xSources,...c.xSources])];cell.ySources=[...new Set([...cell.ySources,...c.ySources])];
+ }
+ const displayed=[...cells.values()];return {...h,xAxis,yAxis,cells:displayed,maxCount:Math.max(0,...displayed.map(c=>c.count))};
 }
 export function heatmapDataRows(f){
  const summary={히트맵표시건수:f.visibleTotal??f.total,히트맵제외건수:f.excludedTotal||0,제외항목코드:JSON.stringify(f.selection||heatmapSelection()),기준:heatmapSelectionNote(f)+' '+HEATMAP_NOTE};
  if(!f.cells.length)return [{항목:'표시 항목 없음',건수:0,분모:f.denominator??f.total,전체대비구성비:pct(0,f.denominator??f.total),보고번호:'',...summary}];
- return f.cells.map(c=>({ADS움직임:c.xLabel,상대차량움직임:c.yLabel,ADS움직임코드:c.xKey,상대움직임코드:c.yKey,건수:c.count,분모:f.denominator??f.total,전체대비구성비:pct(c.count,f.denominator??f.total),ADS움직임합계:f.xAxis.find(a=>a.key===c.xKey).total,상대움직임합계:f.yAxis.find(a=>a.key===c.yKey).total,후미추돌표시건수:c.rearEndCount,보고번호:c.ids.join(';'),...summary}));
+ return f.cells.map(c=>({ADS움직임:c.xLabel,상대차량움직임:c.yLabel,ADS움직임코드:c.xKey,상대움직임코드:c.yKey,ADS움직임원값:c.xSources.join(';'),상대움직임원값:c.ySources.join(';'),건수:c.count,분모:f.denominator??f.total,전체대비구성비:pct(c.count,f.denominator??f.total),ADS움직임합계:f.xAxis.find(a=>a.key===c.xKey).total,상대움직임합계:f.yAxis.find(a=>a.key===c.yKey).total,후미추돌표시건수:c.rearEndCount,보고번호:c.ids.join(';'),...summary}));
 }
 export function compactStructuredItems(summary,filter={}){
  return situationItems(summary,filter).map(x=>({...x,title:x.compactTitle||x.title}));

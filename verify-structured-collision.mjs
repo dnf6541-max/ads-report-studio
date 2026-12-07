@@ -6,7 +6,7 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import encoded from './data-base64.mjs';
 import {buildModel,analysisRows,CAR,csvExport,parseCSV} from './analysis.mjs';
-import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY,heatmapSelection,HEATMAP_STORAGE} from './structured-collision.mjs';
+import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY,heatmapSelection,HEATMAP_STORAGE,heatmapCellKeys,HEATMAP_TURN_KEY} from './structured-collision.mjs';
 import {figureCatalog,figureDataRows} from './supplement.mjs';
 import {insightSummary} from './extended.mjs';
 import {buildPptx} from './export-pptx.mjs';
@@ -209,7 +209,7 @@ test('heatmap visibility does not alter report inclusion, other figures or Other
 });
 
 test('heatmap exclusion settings are sanitized, stable across new categories and fully restorable',()=>{
- assert.deepEqual(heatmapSelection({heatmapExcludeX:['Stopped','Stopped',null,4],heatmapExcludeY:'Unknown',heatmapExcludeCells:[false,'x','x']}),{heatmapExcludeX:['Stopped'],heatmapExcludeY:[],heatmapExcludeCells:['x']});
+ assert.deepEqual(heatmapSelection({heatmapExcludeX:['Stopped','Stopped',null,4],heatmapExcludeY:'Unknown',heatmapExcludeCells:[false,'x','x']}),{heatmapExcludeX:['Stopped'],heatmapExcludeY:[],heatmapExcludeCells:['x'],heatmapMergeTurns:false});
  const s=structuredSummary(rows),h=movementHeatmap(s,{heatmapExcludeX:['no-longer-present'],heatmapExcludeCells:['stale']});assert.equal(h.visibleTotal,s.total);
  const excluded=movementHeatmap(s,{heatmapExcludeX:['Stopped']});assert.ok(excluded.visibleTotal<s.total);assert.equal(movementHeatmap(s,heatmapSelection()).visibleTotal,s.total);
  const newer=structuredSummary([...rows,{...record(['Rear'],['Front'],'New Movement','Backing'),id:'new-movement'}]);
@@ -218,7 +218,7 @@ test('heatmap exclusion settings are sanitized, stable across new categories and
 
 test('heatmap choices persist safely and corrupt or denied storage falls back to all displayed',()=>{
  const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},selection={heatmapExcludeX:[''],heatmapExcludeY:['Unknown'],heatmapExcludeCells:['["Stopped","Backing"]']};
- assert.equal(saveHeatmapSelection(storage,selection),true);assert.ok(values.has(HEATMAP_STORAGE));assert.deepEqual(readHeatmapSelection(storage),selection);
+ assert.equal(saveHeatmapSelection(storage,selection),true);assert.ok(values.has(HEATMAP_STORAGE));assert.deepEqual(readHeatmapSelection(storage),heatmapSelection(selection));
  values.set(HEATMAP_STORAGE,'malformed');assert.deepEqual(readHeatmapSelection(storage),heatmapSelection());
  const blocked={getItem(){throw Error('denied');},setItem(){throw Error('denied');}};assert.equal(saveHeatmapSelection(blocked,selection),false);assert.deepEqual(readHeatmapSelection(blocked),heatmapSelection());
 });
@@ -257,4 +257,45 @@ test('editable filtered PPTX excludes the selected combination from every notes 
  assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),666);
  const slides=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
  assert.ok(slides.some(t=>t.includes('제외')));assert.ok(slides.every(t=>t.includes('823건')));
+});
+
+test('optional left/right turn display matches independent raw counts and keeps U-turn separate',()=>{
+ const normal=s=>['Making Left Turn','Making Right Turn'].includes(s)?HEATMAP_TURN_KEY:['Passing','Changing Lanes'].includes(s)?'PassingOrChangingLanes':s||'';
+ for(const f of [{},{from:'2026-01',to:'2026-09'},{basis:'confirmed',from:'2026-01',to:'2026-09'},{company:'Waymo',roadway:['Intersection']}]){
+  const rs=analysisRows(model,f),carRows=rs.filter(r=>CAR.has(r.counterpart)),summary=structuredSummary(rs),h=movementHeatmap(summary,{...f,heatmapMergeTurns:true}),raw=movementHeatmap(summary),expected=new Map();
+  for(const r of carRows){const key=JSON.stringify([normal(r.raw['SV Pre-Crash Movement']),normal(r.raw['CP Pre-Crash Movement'])]);if(!expected.has(key))expected.set(key,[]);expected.get(key).push(r.id);}
+  for(const c of h.cells)assert.deepEqual([...c.ids].sort(),[...(expected.get(c.key)||[])].sort());
+  assert.equal(h.cells.reduce((n,c)=>n+c.count,0),carRows.length);assert.equal(h.visibleTotal,raw.visibleTotal);assert.equal(h.rearEndTotal,raw.rearEndTotal);assert.equal(new Set(h.cells.flatMap(c=>c.ids)).size,carRows.length);
+  for(const axis of ['xAxis','yAxis']){assert.equal(h[axis].find(a=>a.key==='Making U-Turn')?.total,raw[axis].find(a=>a.key==='Making U-Turn')?.total);assert.ok(h[axis].every(a=>!['Making Left Turn','Making Right Turn'].includes(a.key)));}
+  assert.ok(structuredAudit(rs,{...f,heatmapMergeTurns:true}).every(c=>c.ok));
+ }
+ assert.equal(JSON.stringify(pkg),before);
+});
+
+test('merging turns preserves partial axis and cell exclusions across both display modes',()=>{
+ const cases=[['Making Left Turn','Proceeding Straight'],['Making Right Turn','Proceeding Straight'],['Making Left Turn','Making Right Turn'],['Making Right Turn','Making Left Turn'],['Making U-Turn','Proceeding Straight']].map(([s,c],i)=>({...record(['Right'],['Front'],s,c),id:`turn-${i}`})),summary=structuredSummary(cases);
+ const selection={heatmapExcludeX:['Making Left Turn'],heatmapExcludeCells:[JSON.stringify(['Making Right Turn','Making Left Turn'])]},split=movementHeatmap(summary,selection),h=movementHeatmap(summary,{...selection,heatmapMergeTurns:true});
+ assert.equal(h.visibleTotal,2);assert.equal(h.excludedTotal,3);assert.deepEqual(h.cells.flatMap(c=>c.ids).sort(),split.cells.flatMap(c=>c.ids).sort());
+ const turn=h.cells.find(c=>c.xKey===HEATMAP_TURN_KEY&&c.yKey==='Proceeding Straight');assert.deepEqual(turn.ids,['turn-1']);assert.deepEqual(turn.xSources,['Making Right Turn']);
+ const keys=heatmapCellKeys(turn.key);assert.deepEqual(keys,[JSON.stringify(['Making Left Turn','Proceeding Straight']),JSON.stringify(['Making Right Turn','Proceeding Straight'])]);
+ const hidden=movementHeatmap(summary,{...selection,heatmapMergeTurns:true,heatmapExcludeCells:[...selection.heatmapExcludeCells,...keys]});assert.equal(hidden.visibleTotal,1);assert.equal(hidden.cells.find(c=>c.key===turn.key),undefined);assert.match(heatmapTable(hidden,{interactive:true}),/다시 표시: ADS 회전/);
+ const restored=movementHeatmap(summary,{...hidden.selection,heatmapExcludeCells:hidden.selection.heatmapExcludeCells.filter(k=>!keys.includes(k))});assert.equal(restored.visibleTotal,2);
+ assert.equal(heatmapCellKeys(JSON.stringify([HEATMAP_TURN_KEY,HEATMAP_TURN_KEY])).length,4);assert.deepEqual(heatmapCellKeys('invalid'),[]);
+});
+
+test('turn display preference persists without interpreting old settings as merged',()=>{
+ assert.equal(heatmapSelection({}).heatmapMergeTurns,false);assert.equal(heatmapSelection({heatmapMergeTurns:'true'}).heatmapMergeTurns,false);
+ const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};saveHeatmapSelection(storage,{heatmapMergeTurns:true,heatmapExcludeX:['Making Left Turn']});assert.equal(readHeatmapSelection(storage).heatmapMergeTurns,true);assert.deepEqual(readHeatmapSelection(storage).heatmapExcludeX,['Making Left Turn']);
+ const h=movementHeatmap(structuredSummary(rows),{heatmapMergeTurns:true}),html=heatmapOptions(h,true);assert.match(html,/name="heatmapMergeTurns" checked/);assert.match(html,/유턴은 별도 표시/);assert.match(html,/주차\(Parked\)/);assert.match(html,/정지\(Stopped\)/);assert.match(html,/Roadway Type/);
+});
+
+test('merged heatmap CSV and editable PPTX retain direction sources, IDs and total denominator',async()=>{
+ const f={from:'2026-01',to:'2026-09',heatmapMergeTurns:true},figure=figureCatalog(model,f).find(x=>x.kind==='heatmap'),csv=parseCSV(csvExport(figureDataRows(figure))).rows;
+ assert.equal(csv.reduce((n,c)=>n+Number(c.건수),0),823);assert.ok(csv.every(c=>Number(c.분모)===823));assert.match(figure.note,/회전은 좌·우회전 합계/);
+ const sourceById=new Map(analysisRows(model,f).map(r=>[r.id,r]));
+ for(const c of csv.filter(c=>Number(c.건수))){const rs=c.보고번호.split(';').map(id=>sourceById.get(id));assert.deepEqual(c.ADS움직임원값.split(';').sort(),[...new Set(rs.map(r=>r.raw['SV Pre-Crash Movement']||''))].sort());assert.deepEqual(c.상대움직임원값.split(';').sort(),[...new Set(rs.map(r=>r.raw['CP Pre-Crash Movement']||''))].sort());}
+ const pages=paginateCollisionFigure(figure);assert.equal(pages.flatMap(p=>p.cells).reduce((n,c)=>n+c.count,0),823);
+ const pptx=buildPptx(PptxGenJS,model,f,{scope:'figures',figureId:figure.id}),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true})),notes=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
+ assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),823);assert.ok(notes.every(t=>t.includes('좌·우회전 합계')));
+ assert.ok(notes.some(t=>t.includes('Making Left Turn')));assert.ok(notes.some(t=>t.includes('Making Right Turn')));
 });

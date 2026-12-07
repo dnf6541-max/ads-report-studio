@@ -12,16 +12,16 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261203.02';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261203.02';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.09';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.10';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
-import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.09';
-import {buildPptx} from './export-pptx.mjs?v=20261207.09';
+import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.10';
+import {buildPptx} from './export-pptx.mjs?v=20261207.10';
 
-import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.09';
-import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.09';
-import {movementHeatmap,REAR_END_NOTE,heatmapSelection} from './structured-collision.mjs?v=20261207.09';
-import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.09';
-import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.09';
+import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.10';
+import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.10';
+import {movementHeatmap,REAR_END_NOTE,heatmapSelection,heatmapCellKeys} from './structured-collision.mjs?v=20261207.10';
+import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.10';
+import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.10';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -249,8 +249,8 @@ document.addEventListener('click',async e=>{
   if(target.dataset.record){showRecord(target.dataset.record);return;}
   if(target.dataset.situation){showSituationRecords(target.dataset.situation);return;}
   if(target.dataset.heatCell){showMovementCell(target.dataset.heatCell);return;}
-  if(target.dataset.heatHide){const draft=heatmapSelection(state.filter);draft.heatmapExcludeCells.push(target.dataset.heatHide);$('#record-dialog').close();applyHeatmapSelection(draft);return;}
-  if(target.dataset.heatRestore){const draft=heatmapSelection(state.filter);draft.heatmapExcludeCells=draft.heatmapExcludeCells.filter(k=>k!==target.dataset.heatRestore);applyHeatmapSelection(draft);return;}
+  if(target.dataset.heatHide){const draft=heatmapSelection(state.filter);draft.heatmapExcludeCells.push(...heatmapCellKeys(target.dataset.heatHide));$('#record-dialog').close();applyHeatmapSelection(draft);return;}
+  if(target.dataset.heatRestore){const draft=heatmapSelection(state.filter);const restore=new Set(heatmapCellKeys(target.dataset.heatRestore));draft.heatmapExcludeCells=draft.heatmapExcludeCells.filter(k=>!restore.has(k));applyHeatmapSelection(draft);return;}
   const action=target.dataset.action;if(!action)return;
   if(action==='situation-list-csv'){download(csvExport(situationListRows(structuredSummary(selected()),state.filter).map(x=>({분석범위:selectionLabel(),...x}))),exportName('사고상황_전체목록')+'.csv','text/csv;charset=utf-8');}
   else if(action==='situation-report-csv'){const f=allFigures().find(x=>x.id==='collision-form');download(csvExport(figureDataRows(f)),exportName('사고상황_보고자료집계')+'.csv','text/csv;charset=utf-8');}
