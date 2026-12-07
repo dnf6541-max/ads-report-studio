@@ -1,4 +1,4 @@
-import {COLLISION_BASES,collisionBasis} from './structured-collision.mjs?v=20261207.05';
+import {COLLISION_BASES,collisionBasis} from './structured-collision.mjs?v=20261207.06';
 import {domesticFigures} from './domestic-data.mjs?v=20261125.27';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261125.27';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
@@ -9,7 +9,7 @@ import {contributionFigures} from './contribution.mjs?v=20261203.02';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
 import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261203.02';
 
-import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261207.05';
+import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261207.06';
 import {TIMING_CONTROL} from './review-data.mjs?v=20261124.10';
 import {environmentSummary,ROADWAY} from './environment.mjs?v=20261203.02';
 export const TIMING_REVIEW=TIMING_CONTROL.records;

@@ -1,0 +1,1693 @@
+{
+  "date": "2026-12-07",
+  "reason": "접촉부위만으로 전방추돌·후미추돌 명칭을 부여했던 오류 수정",
+  "scope": "2026-01~2026-09 보고된 검수 대상",
+  "reports": 978,
+  "cars": 823,
+  "singleContactPairs": 791,
+  "contactAndBothMovements": 754,
+  "frontRearTotal": 105,
+  "stoppedAdsBackingCounterpart": 47,
+  "frontRearSituations": [
+    {
+      "label": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)",
+      "count": 47
+    },
+    {
+      "label": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)",
+      "count": 11
+    },
+    {
+      "label": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)",
+      "count": 6
+    },
+    {
+      "label": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)",
+      "count": 6
+    },
+    {
+      "label": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "count": 5
+    },
+    {
+      "label": "양측 후진 중 접촉 (ADS 전면–상대 후면)",
+      "count": 5
+    },
+    {
+      "label": "직진 중 주차 상대차 접촉 (ADS 전면–상대 후면)",
+      "count": 4
+    },
+    {
+      "label": "통과·추월 중 주차 상대차 접촉 (ADS 전면–상대 후면)",
+      "count": 3
+    },
+    {
+      "label": "차로변경 중 상대차 직진 접촉 (ADS 전면–상대 후면)",
+      "count": 3
+    },
+    {
+      "label": "직진 중 상대차 우회전 접촉 (ADS 전면–상대 후면)",
+      "count": 2
+    },
+    {
+      "label": "직진 중 상대차 후진 충돌 (ADS 전면–상대 후면)",
+      "count": 2
+    },
+    {
+      "label": "차로·도로 이탈 중 주차 상대차 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "정지 중 상대차 우회전 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "양측 직진 중 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "주차 중 상대차 유턴 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "주차 중 상대차 주차 조작 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "우회전 중 상대차 직진 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "차로·도로 이탈 중 정지 상대차 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "정지 중 상대차 역주행 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "정지 중 상대차 주차 조작 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "직진 중 상대차 통과·추월 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    },
+    {
+      "label": "주차 조작 중 주차 상대차 접촉 (ADS 전면–상대 후면)",
+      "count": 1
+    }
+  ],
+  "checks": {
+    "frontRearPartition": true,
+    "situationChartTotal": true,
+    "noRearEndGuess": true,
+    "rawAndCohortUntouched": true
+  },
+  "affectedReports": [
+    {
+      "id": "30270-16646",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-16700",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear",
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16464",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16344",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Making Right Turn",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 우회전 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16579",
+      "version": "1",
+      "month": "2026-09",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16346",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-16575",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Left",
+        "Front",
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Left",
+        "Rear",
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16500",
+      "version": "1",
+      "month": "2026-09",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Lane / Road Departure",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "차로·도로 이탈 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16458",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Making Right Turn",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 우회전 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16453",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-16450",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Changing Lanes",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16202",
+      "version": "1",
+      "month": "2026-08",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Other, see Narrative",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "전면·후면 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16091",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16115",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Proceeding Straight",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "양측 직진 중 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15938",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15900",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Backing",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "양측 후진 중 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15836",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Changing Lanes",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30413-16218",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16020",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-16001",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15897",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15931",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Making U-Turn",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 유턴 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30410-15730",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Passing",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "통과·추월 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15889",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-15827",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Changing Lanes",
+      "counterpartMovement": "Proceeding Straight",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "차로변경 중 상대차 직진 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15666",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15653",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15507",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15661",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15580",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Changing Lanes",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15658",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15398",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15397",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Parking Maneuver",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 주차 조작 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15728",
+      "version": "1",
+      "month": "2026-07",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30410-15591",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Changing Lanes",
+      "counterpartMovement": "Proceeding Straight",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "차로변경 중 상대차 직진 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15639",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15552",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Backing",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "양측 후진 중 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15469",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-15481",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15097",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15261",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Other, see Narrative",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "전면·후면 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15262",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15289",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15285",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15191",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15302",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14987",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15256",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "13781-15400",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15296",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Making Right Turn",
+      "counterpartMovement": "Proceeding Straight",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "우회전 중 상대차 직진 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "13781-15342",
+      "version": "1",
+      "month": "2026-06",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Backing",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "양측 후진 중 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15070",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Lane / Road Departure",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "차로·도로 이탈 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15073",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-15020",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Other, see Narrative",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "전면·후면 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14891",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14849",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "31101-14909",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14934",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14896",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14940",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14844",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14928",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14890",
+      "version": "1",
+      "month": "2026-05",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Passing",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "통과·추월 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14850",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Backing",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "양측 후진 중 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14846",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Changing Lanes",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14810",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14803",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14707",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14620",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-14665",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Left",
+        "Front",
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Traveling Wrong Way",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 역주행 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14440",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14426",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Passing",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "통과·추월 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14350",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14334",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14310",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14513",
+      "version": "1",
+      "month": "2026-04",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Making Right Turn",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 우회전 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-14554",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14439",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14332",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Parking Maneuver",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 주차 조작 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14225",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14143",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Other, see Narrative",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "전면·후면 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14097",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14141",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14027",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14008",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14304",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13978",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13981",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30410-14238",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Changing Lanes",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "31101-14200",
+      "version": "1",
+      "month": "2026-03",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Passing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 통과·추월 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "31101-14166",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Changing Lanes",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 상대차 차로변경 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "31101-14150",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Changing Lanes",
+      "counterpartMovement": "Proceeding Straight",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "차로변경 중 상대차 직진 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "31101-14070",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "31101-14066",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Proceeding Straight",
+      "counterpartMovement": "Stopped",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13578",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Backing",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "양측 후진 중 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13859",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13848",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-14005",
+      "version": "1",
+      "month": "2026-02",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear Left"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Other, see Narrative",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "전면·후면 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13816",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parking Maneuver",
+      "counterpartMovement": "Parked",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 조작 중 주차 상대차 접촉 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13811",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13766",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13623",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13914",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear Right"
+      ],
+      "ADSMovement": "Parked",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "주차 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30270-13903",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Left"
+      ],
+      "counterpartContact": [
+        "Rear"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    },
+    {
+      "id": "30610-13662",
+      "version": "1",
+      "month": "2026-01",
+      "ADSContact": [
+        "Front Left",
+        "Front Right"
+      ],
+      "counterpartContact": [
+        "Rear",
+        "Rear Right"
+      ],
+      "ADSMovement": "Stopped",
+      "counterpartMovement": "Backing",
+      "contactClass": "전면·후면 접촉 (ADS 전면–상대 후면)",
+      "situation": "정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)"
+    }
+  ]
+}

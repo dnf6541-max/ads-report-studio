@@ -26,6 +26,25 @@ test('unknown, contradictory checks, multiple faces and upper/lower contacts rem
 test('specific movements are not invented from Other, missing or non-motorist codes',()=>{
  for(const move of ['Other, see Narrative','Unknown','','NM Waiting to Cross Roadway','Unexpected']){const c=structuredCollision(record(['Rear'],['Front'],'Stopped',move));assert.equal(c.single,true);assert.equal(c.complete,false);assert.equal(c.cpMovement.raw,move);}
 });
+test('stationary ADS hit by a reversing counterpart is not named a forward rear-end collision',()=>{
+ const reversing=structuredCollision(record(['Front'],['Rear'],'Stopped','Backing'));
+ const forward=structuredCollision(record(['Front'],['Rear'],'Proceeding Straight','Stopped'));
+ assert.equal(reversing.key,forward.key);
+ assert.equal(reversing.label,'정지 중 상대차 후진 충돌 (ADS 전면–상대 후면)');
+ assert.equal(forward.label,'직진 중 정지 상대차 접촉 (ADS 전면–상대 후면)');
+ assert.notEqual(reversing.title,forward.title);
+ const names=structuredSummary([record(['Front'],['Rear'],'Stopped','Backing'),record(['Front'],['Rear'],'Proceeding Straight','Stopped')]);
+ assert.equal(names.pairs.find(x=>x.key==='F_R').count,2);
+ assert.equal(names.movements.length,2);assert.ok(names.movements.every(x=>x.count===1));
+});
+test('lane changes and backing stay explicit; unknown movements retain contact-only labels',()=>{
+ for(const [sv,cp,sm,cm,words]of [[['Rear'],['Front'],'Proceeding Straight','Changing Lanes',/차로변경/],[['Rear'],['Front'],'Backing','Stopped',/후진/],[['Front'],['Rear'],'Parked','Backing',/주차 중 상대차 후진/]]){
+  const c=structuredCollision(record(sv,cp,sm,cm));assert.match(c.label,words);assert.doesNotMatch(c.label,/추돌/);
+ }
+ const unknown=structuredCollision(record(['Front'],['Rear'],'Stopped','Other, see Narrative'));
+ assert.equal(unknown.label,'전면·후면 접촉 (ADS 전면–상대 후면)');
+ assert.equal(unknown.complete,false);assert.doesNotMatch(unknown.label,/추돌|후진/);
+});
 test('classification never reads Narrative and is invariant across all 2489 automobile reports',()=>{
  for(const r of model.ads.filter(r=>CAR.has(r.counterpart))){const expected=structuredCollision(r),raw={...r.raw};Object.defineProperty(raw,'Narrative',{get(){throw Error('Narrative must not be read');}});const changed={...r,raw};Object.defineProperty(changed,'narrative',{get(){throw Error('Narrative must not be read');}});assert.deepEqual(structuredCollision(changed),expected);}
 });
