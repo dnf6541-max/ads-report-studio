@@ -1,5 +1,5 @@
 import {pct} from './analysis.mjs?v=20261203.02';
-import {HEATMAP_NOTE,REAR_END_NOTE,HEATMAP_STORAGE,heatmapSelection,heatmapSelectionNote,MOVEMENT_DEFINITIONS} from './structured-collision.mjs?v=20261207.11';
+import {HEATMAP_NOTE,REAR_END_NOTE,HEATMAP_STORAGE,heatmapSelection,heatmapSelectionNote,MOVEMENT_DEFINITIONS} from './structured-collision.mjs?v=20261207.12';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=n=>Number(n).toLocaleString('ko-KR');

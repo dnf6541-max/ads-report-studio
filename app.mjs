@@ -12,16 +12,16 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261203.02';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261203.02';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.11';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.12';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
-import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.11';
-import {buildPptx} from './export-pptx.mjs?v=20261207.11';
+import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.12';
+import {buildPptx} from './export-pptx.mjs?v=20261207.12';
 
-import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.11';
-import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.11';
-import {movementHeatmap,REAR_END_NOTE,heatmapSelection,heatmapCellKeys} from './structured-collision.mjs?v=20261207.11';
-import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.11';
-import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.11';
+import {otherSituationKeys,situationItems,situationListRows,reportSituationType,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.12';
+import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.12';
+import {movementHeatmap,REAR_END_NOTE,heatmapSelection,heatmapCellKeys} from './structured-collision.mjs?v=20261207.12';
+import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.12';
+import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.12';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,8 +110,8 @@ function overviewReport(rows){
   const lightN=a.lighting.reduce((n,x)=>n+x.count,0);
   const surface=surfaceSummary(rows),environment=environmentSummary(rows);
   const light=a.lighting.map(x=>({...x,label:LIGHTING[x.key],color:({Daylight:'#64b5a3','Dark - Lighted':'#287ea8','Dawn / Dusk':'#d6a655','Dark - Not Lighted':'#29465e'})[x.key]||'#a9bbc3'}));
-  const body=`<div class="report-columns"><div class="report-main overview-main">${section('01','충돌대상별 사고 구성',`전체 ${num(n)}건`)}${bars(a.counterparts,n)}<div class="split-bottom"><section class="${structured?'overview-situations-eight':''}">${section('02',structured?'자동차 사고 상황':'자동차 상대 대표 상황')} ${bars(mainTypes,car,{compact:true})}<p class="small-note">${structured?`분모: 자동차 상대 ${num(car)}건 · 접촉부위별 구분.<br>${esc(situationPage.note)}`:`분모: 자동차 상대 ${num(car)}건. 두 후미추돌 유형을 합산.<br>세부 8유형·연도별 집계는 아래 상세표에서 확인.`}</p></section><section>${section('03','발생환경')}<div class="stack-label"><b>장소</b><span>전체 ${num(n)}건</span></div>${stack(place.compact,n)}<div class="stack-label"><b>주·야간</b><span>신고 시각 기준</span></div>${stack(time,n)}<div class="stack-label"><b>기상</b><span>양식별 변수 연결</span></div>${stack(environment.weatherPattern.filter(x=>x.count),n)}<div class="stack-label"><b>도로조건</b><span>양식별 변수 연결</span></div>${stack(environment.roadPattern.filter(x=>x.count),n)}<p class="small-note">주간 06:00–17:59 / 야간 18:00–05:59.</p></section></div></div>${insightBlock('overview')}</div>`;
-  return slide('ADS 사고유형 및 충돌특성','충돌대상 · 사고 상황 · 발생환경을 같은 분석대상에서 확인',`${analysisBasis(state.filter).short} · N=${num(n)}`,body,'01');
+  const body=`<div class="report-columns"><div class="report-main overview-main">${section('01','충돌대상별 사고 구성',`전체 ${num(n)}건`)}${bars(a.counterparts,n)}<div class="split-bottom"><section class="${structured?'overview-situations-eight':''}">${section('02',structured?'자동차 사고 유형':'자동차 상대 대표 상황')} ${bars(mainTypes,car,{compact:true})}<p class="small-note">${structured?`분모: 자동차 상대 ${num(car)}건 · 직진·정지 후미추돌 합산.<br>${esc(situationPage.note)}`:`분모: 자동차 상대 ${num(car)}건. 두 후미추돌 유형을 합산.<br>세부 8유형·연도별 집계는 아래 상세표에서 확인.`}</p></section><section>${section('03','발생환경')}<div class="stack-label"><b>장소</b><span>전체 ${num(n)}건</span></div>${stack(place.compact,n)}<div class="stack-label"><b>주·야간</b><span>신고 시각 기준</span></div>${stack(time,n)}<div class="stack-label"><b>기상</b><span>양식별 변수 연결</span></div>${stack(environment.weatherPattern.filter(x=>x.count),n)}<div class="stack-label"><b>도로조건</b><span>양식별 변수 연결</span></div>${stack(environment.roadPattern.filter(x=>x.count),n)}<p class="small-note">주간 06:00–17:59 / 야간 18:00–05:59.</p></section></div></div>${insightBlock('overview')}</div>`;
+  return slide('ADS 사고유형 및 충돌특성','충돌대상 · 사고 유형 · 발생환경을 같은 분석대상에서 확인',`${analysisBasis(state.filter).short} · N=${num(n)}`,body,'01');
 }
 
 const caseTitles={'30412-6144':'교차로에서 긴급차량과 접촉','30270-15547':'정지 차량에 뒤차가 접근·접촉','30412-2588':'제동 뒤 자전거가 후부 접촉','30270-11713':'이륜차 접촉 후 후속 충격'};
@@ -252,8 +252,8 @@ document.addEventListener('click',async e=>{
   if(target.dataset.heatHide){const draft=heatmapSelection(state.filter);draft.heatmapExcludeCells.push(...heatmapCellKeys(target.dataset.heatHide));$('#record-dialog').close();applyHeatmapSelection(draft);return;}
   if(target.dataset.heatRestore){const draft=heatmapSelection(state.filter);const restore=new Set(heatmapCellKeys(target.dataset.heatRestore));draft.heatmapExcludeCells=draft.heatmapExcludeCells.filter(k=>!restore.has(k));applyHeatmapSelection(draft);return;}
   const action=target.dataset.action;if(!action)return;
-  if(action==='situation-list-csv'){download(csvExport(situationListRows(structuredSummary(selected()),state.filter).map(x=>({분석범위:selectionLabel(),...x}))),exportName('사고상황_전체목록')+'.csv','text/csv;charset=utf-8');}
-  else if(action==='situation-report-csv'){const f=allFigures().find(x=>x.id==='collision-form');download(csvExport(figureDataRows(f)),exportName('사고상황_보고자료집계')+'.csv','text/csv;charset=utf-8');}
+  if(action==='situation-list-csv'){download(csvExport(situationListRows(structuredSummary(selected()),state.filter).map(x=>({분석범위:selectionLabel(),...x}))),exportName('사고유형_세부목록')+'.csv','text/csv;charset=utf-8');}
+  else if(action==='situation-report-csv'){const f=allFigures().find(x=>x.id==='collision-form');download(csvExport(figureDataRows(f)),exportName('사고유형_보고자료집계')+'.csv','text/csv;charset=utf-8');}
   else if(action==='situation-pptx'){await exportPPTX({scope:'figures',figureId:'collision-form'});}
   else if(action==='heatmap-reset'){applyHeatmapSelection({});}
   else if(action==='movement-heatmap-csv'){const f=allFigures().find(x=>x.id==='collision-movement-heatmap');download(csvExport(figureDataRows(f)),exportName('ADS_상대차_움직임_히트맵')+'.csv','text/csv;charset=utf-8');}
@@ -471,18 +471,18 @@ function structuredRecordMarkup(r){
 function structuredSupport(rows){
  const s=structuredSummary(rows),comp=censusComparison(rows),examples=sample(s.details,12,20261207);
  const currentFigure=allFigures().find(f=>f.id==='collision-movements'),situationFigure=allFigures().find(f=>f.id==='collision-form');
- return `<section class="support-panel structured-collision"><h3>자동차 접촉부위·움직임 분류</h3><p>${esc(STRUCTURED_NOTE)}</p><div class="notice-strip">자동차 상대 ${num(s.total)}건 → 단일 접촉 조합 ${num(s.single)}건 · 이 중 양측 움직임도 구체적 ${num(s.complete)}건</div><h4>양측 움직임으로 구분한 사고 상황</h4><div class="detail-chart"><p>${esc(situationGroupingNote(s,state.filter))}</p><p>위 전체 목록에서 유형을 선택하고, 개별 그림의 이전·다음으로 전체 차트를 확인하세요.</p></div><h4>접촉부위 구성 · 움직임과 별도 집계</h4><div class="detail-chart">${bars([...s.pairs,...s.counts.filter(x=>!s.pairs.some(p=>p.key===x.key))].filter(x=>x.count),s.total)}</div><p class="data-help">좌·우 모서리는 해당 전면 또는 후면으로 묶되 원값을 보존합니다. 예: ADS 후면–상대 전면은 신고된 부위 조합이며, 차로변경·연쇄충돌에서도 나타날 수 있습니다. 실제 충돌 각도나 직접 후미추돌 여부를 자동 확정하지 않습니다.</p>
- ${currentFigure?`<h4>${esc(currentFigure.title)}</h4><p>전체 상황은 위 목록과 ‘전체 상황 PPTX’에서 확인할 수 있습니다.</p><p class="data-help">${esc(currentFigure.note)}</p>`:''}
+ return `<section class="support-panel structured-collision"><h3>자동차 접촉부위·움직임 분류</h3><p>${esc(STRUCTURED_NOTE)}</p><div class="notice-strip">자동차 상대 ${num(s.total)}건 → 단일 접촉 조합 ${num(s.single)}건 · 이 중 양측 움직임도 구체적 ${num(s.complete)}건</div><h4>양측 움직임으로 구분한 사고 유형</h4><div class="detail-chart"><p>${esc(situationGroupingNote(s,state.filter))}</p><p>위 전체 목록에서 유형을 선택하고, 개별 그림의 이전·다음으로 전체 차트를 확인하세요.</p></div><h4>접촉부위 구성 · 움직임과 별도 집계</h4><div class="detail-chart">${bars([...s.pairs,...s.counts.filter(x=>!s.pairs.some(p=>p.key===x.key))].filter(x=>x.count),s.total)}</div><p class="data-help">좌·우 모서리는 해당 전면 또는 후면으로 묶되 원값을 보존합니다. 예: ADS 후면–상대 전면은 신고된 부위 조합이며, 차로변경·연쇄충돌에서도 나타날 수 있습니다. 실제 충돌 각도나 직접 후미추돌 여부를 자동 확정하지 않습니다.</p>
+ ${currentFigure?`<h4>${esc(currentFigure.title)}</h4><p>전체 유형은 위 목록과 ‘전체 유형 PPTX’에서 확인할 수 있습니다.</p><p class="data-help">${esc(currentFigure.note)}</p>`:''}
  ${comp.matched.length?`<h4>앞선 전수대조 보류 사례와 비교</h4><p>2026.12.03 전수대조 501건 중 현재 선택 범위·원자료 버전과 일치하는 ${comp.matched.length}건을 비교합니다.</p>${simpleTable(['이전 대조 결과','이번 보고항목 기준','건수'],[['기존 보류','단일 접촉 조합 + 양측 움직임 구체적',comp.complete.length],['기존 보류','접촉 조합만 분류 가능 · 움직임 기타·불명 포함',comp.additional.length-comp.complete.length],['기존 보류','복수 부위·상하부·부위 불명 등으로 분리',comp.remaining.length],['기존 보류 합계','위 세 항목 합계',comp.held.length]])}<p class="data-help">기존 보류 ${comp.held.length}건 중 ${comp.additional.length}건이 접촉 조합으로 추가 분류됩니다. 기존 대조 판정을 수정한 것이 아니라 분류 기준을 바꾼 결과입니다. 기존 확인 건수와 이번 건수를 더하지 않습니다.</p>`:''}
  <div class="panel-actions"><button data-action="collision-csv">충돌 형태와 근거 CSV</button><a href="automation/reviews/2026-12-07-structured-collision/README.md" target="_blank" rel="noopener noreferrer">전체 검산·분류 기준</a><a href="collision-review-20261203.html" target="_blank" rel="noopener noreferrer">이전 원문 대조 이력</a></div>
- <details><summary>보고별 원값 표본 ${examples.length}건 · 고정 난수 20261207</summary>${simpleTable(['보고번호','사고 상황 (접촉부위)','ADS 움직임','상대차 움직임','양측 부위 원값'],examples.map(({r,c})=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(c.label),esc(c.svMovement.raw||'미기재'),esc(c.cpMovement.raw||'미기재'),esc(`ADS: ${c.sv.areas.join('/')} / 상대: ${c.cp.areas.join('/')}`)]))}<p class="data-help">선택 범위에서 추출한 확인용 표본입니다. 전체 보고별 분류와 원값은 CSV로 내려받을 수 있습니다.</p></details>
+ <details><summary>보고별 원값 표본 ${examples.length}건 · 고정 난수 20261207</summary>${simpleTable(['보고번호','세부 사고 유형 (접촉부위)','ADS 움직임','상대차 움직임','양측 부위 원값'],examples.map(({r,c})=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(c.label),esc(c.svMovement.raw||'미기재'),esc(c.cpMovement.raw||'미기재'),esc(`ADS: ${c.sv.areas.join('/')} / 상대: ${c.cp.areas.join('/')}`)]))}<p class="data-help">선택 범위에서 추출한 확인용 표본입니다. 전체 보고별 분류와 원값은 CSV로 내려받을 수 있습니다.</p></details>
  <details><summary>기존 8가지 대표 상황 · 원문 대조 기준 비교</summary>${scenarioSupport(rows)}</details></section>`;
 }
 
 
 function overviewPagination(){
  const p=overviewSituationPage(structuredSummary(selected()),state.filter);
- return `<div class="report-pagination"><b>요약 화면의 사고 상황 · 8개씩</b><span>${p.page+1}/${p.pageCount}쪽 · 전체 ${p.total}개 표시 항목</span><button data-action="overview-prev" ${p.page===0?'disabled':''}>이전 상황</button><button data-action="overview-next" ${p.page===p.pageCount-1?'disabled':''}>다음 상황</button><small>요약 페이지 저장은 현재 쪽 / 전체 유형은 아래 전체 상황 PPTX</small></div>`;
+ return `<div class="report-pagination"><b>요약 화면의 사고 유형 · 8개씩</b><span>${p.page+1}/${p.pageCount}쪽 · 전체 ${p.total}개 표시 항목</span><button data-action="overview-prev" ${p.page===0?'disabled':''}>이전 유형</button><button data-action="overview-next" ${p.page===p.pageCount-1?'disabled':''}>다음 유형</button><small>요약 페이지 저장은 현재 쪽 / 전체 유형은 아래 전체 유형 PPTX</small></div>`;
 }
 function figurePagination(f){
  const pages=paginateCollisionFigure(f),index=Math.min(state.figurePage,pages.length-1);if(pages.length===1)return '';
@@ -491,8 +491,8 @@ function figurePagination(f){
 function refreshFigure(){const f=chosenFigure();$('#figure-preview').innerHTML=figureMarkup(f);$('#figure-pagination').innerHTML=figurePagination(f);fitFigure();}
 function showSituationRecords(key){
  const x=structuredSummary(selected()).situations.find(x=>x.key===key);if(!x)return;
- const selectedOther=otherSituationKeys(state.filter).includes(key),d=$('#record-dialog'),ids=new Set(x.ids),rows=selected().filter(r=>ids.has(r.id));
- d.innerHTML=`<header class="dialog-header"><h2>${esc(x.title)} · ${x.count}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>${esc(x.contactLabel)} · ${esc(x.quality)}</p><p>보고자료: ${selectedOther?'기타 (사용자 선택)':esc(x.label)}</p>${simpleTable(['보고번호','발생월','보고 회사','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
+ const d=$('#record-dialog'),ids=new Set(x.ids),rows=selected().filter(r=>ids.has(r.id));
+ d.innerHTML=`<header class="dialog-header"><h2>${esc(x.title)} · ${x.count}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>${esc(x.contactLabel)} · ${esc(x.quality)}</p><p>보고자료: ${esc(reportSituationType(x,state.filter).label)}</p>${simpleTable(['보고번호','발생월','보고 회사','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
  d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
 }
 function applyHeatmapSelection(selection){
@@ -504,6 +504,6 @@ function applyHeatmapSelection(selection){
 function showMovementCell(key){
  const selectedRows=selected(),h=movementHeatmap(structuredSummary(selectedRows),state.filter),cell=h.cells.find(c=>c.key===key);if(!cell?.count)return;
  const ids=new Set(cell.ids),rows=selectedRows.filter(r=>ids.has(r.id)),s=structuredSummary(rows),d=$('#record-dialog');
- d.innerHTML=`<header class="dialog-header"><h2>ADS ${esc(cell.xLabel)} × 상대 ${esc(cell.yLabel)} · ${num(cell.count)}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>선택한 자동차 상대 ${num(h.total)}건 중 ${pct(cell.count,h.total)}%. 이 칸에는 여러 접촉부위 조합이 포함될 수 있습니다.</p><p>${esc(REAR_END_NOTE)} 이 칸의 해당 보고: ${num(cell.rearEndCount)}건.</p><div class="panel-actions"><button type="button" data-heat-hide="${esc(cell.key)}">이 조합을 히트맵에서 제외</button><small>히트맵 표시만 바뀌며 전체 사고 건수와 다른 분석은 유지됩니다.</small></div><h3>접촉부위별 사고 상황</h3>${simpleTable(['사고 상황 · 접촉부위','건수','이 칸 대비'],s.situations.map(x=>[esc(x.label),num(x.count),pct(x.count,cell.count)+'%']))}<h3>실제 보고 목록</h3>${simpleTable(['보고번호','발생월','보고 회사','사고 상황 · 접촉부위','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(structuredDataRow(r).사고상황표시),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
+ d.innerHTML=`<header class="dialog-header"><h2>ADS ${esc(cell.xLabel)} × 상대 ${esc(cell.yLabel)} · ${num(cell.count)}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>선택한 자동차 상대 ${num(h.total)}건 중 ${pct(cell.count,h.total)}%. 이 칸에는 여러 접촉부위 조합이 포함될 수 있습니다.</p><p>${esc(REAR_END_NOTE)} 이 칸의 해당 보고: ${num(cell.rearEndCount)}건.</p><div class="panel-actions"><button type="button" data-heat-hide="${esc(cell.key)}">이 조합을 히트맵에서 제외</button><small>히트맵 표시만 바뀌며 전체 사고 건수와 다른 분석은 유지됩니다.</small></div><h3>접촉부위별 세부 유형</h3>${simpleTable(['세부 사고 유형 · 접촉부위','건수','이 칸 대비'],s.situations.map(x=>[esc(x.label),num(x.count),pct(x.count,cell.count)+'%']))}<h3>실제 보고 목록</h3>${simpleTable(['보고번호','발생월','보고 회사','세부 사고 유형 · 접촉부위','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(structuredDataRow(r).사고상황표시),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
  d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
 }

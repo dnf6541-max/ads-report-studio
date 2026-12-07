@@ -3,8 +3,11 @@ import censusReference from './collision-census-reference.mjs?v=20261207.02';
 
 // Reported contact locations and pre-crash states only. Narrative is never an input.
 export const STRUCTURED_RULE_VERSION='2026-12-07.1';
-export const SITUATION_RULE_VERSION='2026-12-07.4';
+export const SITUATION_RULE_VERSION='2026-12-07.5';
 export const REAR_END_NOTE='후미추돌: ADS 정지·직진 + 상대차 직진 + ADS 후면–상대 전면의 단일 접촉 조합. ADS 차량 기준의 보고항목 표시명.';
+export const REAR_END_TYPE_KEY='rear_end_straight_stopped';
+export const REAR_END_MERGE_NOTE='정지 중·직진 중 후미추돌은 직진·정지 중 후미추돌로 합산. 상대차 직진과 ADS 후면–상대 전면이 함께 기재된 경우만 포함하며 세부 움직임은 보존.';
+const rearEndDetailKeys=new Set(['Stopped','Proceeding Straight'].map(s=>JSON.stringify(['R_F',s,'Proceeding Straight'])));
 export const HEATMAP_NOTE='가로축: ADS 사고 전 움직임 · 세로축: 상대차 사고 전 움직임. 접촉부위가 불명·복수인 보고도 포함하여 각 보고를 한 칸에 집계. % 분모는 선택한 자동차 상대 전체. 기타 선택과 무관하게 보고된 움직임을 집계하며, 미기재·미상·기타 신고값을 구분합니다.';
 export const MOVEMENT_DEFINITIONS={Merging:'합류(다른 도로에서): 다른 도로에서 현재 도로로 합쳐 들어오는 움직임.', 'Entering Traffic':'도로 진입(주차장 등에서): 주차장·건물 진출입로 등 도로가 아닌 공간에서 도로로 들어오는 움직임.',Parked:'주차(Parked): 사고 당시 주차 상태로 보고됨. 주차장에만 한정되지 않습니다.',Stopped:'정지(Stopped): 멈춰서 움직이지 않는 상태로 보고됨. 도로 위에만 한정되지 않으며, 장소는 Roadway Type에서 별도로 확인합니다.','Parking Maneuver':'주차 조작(Parking Maneuver): 전진·후진·평행주차 등 주차 공간으로 들어가는 움직임. 주차를 마친 Parked와 구분합니다.',LeftOrRightTurn:'회전: 좌회전과 우회전을 합친 표시 항목. 유턴은 별도로 유지하며 원자료의 회전 방향은 보존합니다.'};
 export const HEATMAP_STORAGE='ads-movement-heatmap-selection-v1';
@@ -36,7 +39,7 @@ export const PAIR_LABELS=Object.fromEntries(['F','S','R'].flatMap(s=>['F','S','R
 // Every display name is from the ADS vehicle's perspective, never the counterpart's.
 export const CONTACT_TITLES={F_F:'전면끼리 접촉',F_S:'전면·측면 접촉',F_R:'전면·후면 접촉',S_F:'측면·전면 접촉',S_S:'측면끼리 접촉',S_R:'측면·후면 접촉',R_F:'후면·전면 접촉',R_S:'후면·측면 접촉',R_R:'후면끼리 접촉'};
 export const CONTACT_CLASSES={...Object.fromEntries(Object.entries(PAIR_LABELS).map(([key,pair])=>[key,`${CONTACT_TITLES[key]} (${pair})`])),multiple:'복수 방향의 접촉부위',vertical:'상·하부 포함 접촉',insufficient:'한쪽 이상 접촉부위 불명',field_conflict:'부위 체크값 상충·미지원'};
-export const STRUCTURED_NOTE='사고 상황명은 ADS 상태와 상대차 움직임으로 구성하고 괄호에 양측 접촉부위를 표시합니다. 움직임·부위가 부족하면 접촉 정보만 보존. 같은 전면–후면 접촉도 상대차 후진·ADS 직진 등으로 구분하며 추돌로 일괄 치환하지 않습니다. 보고항목 기준이며 충돌 순서·각도·과실은 미확정. Narrative는 참고자료.';
+export const STRUCTURED_NOTE='사고 유형은 ADS 상태와 상대차 움직임으로 구분하고 괄호에 양측 접촉부위를 표시합니다. 직진·정지 중 후미추돌은 합산하되 세부 움직임은 보존합니다. 움직임·부위가 부족하면 접촉 정보만 보존. 같은 전면–후면 접촉도 상대차 후진·ADS 직진 등으로 구분하며 추돌로 일괄 치환하지 않습니다. 보고항목 기준이며 충돌 순서·각도·과실은 미확정. Narrative는 참고자료.';
 const vehicleMovements=new Set(Object.keys(MOVEMENT).filter(k=>!k.startsWith('NM ')&&!['Other, see Narrative','Unknown'].includes(k)));
 export function reportedContact(r,who){
  const prefix=`${who} Contact Area - `;
@@ -145,17 +148,31 @@ export function heatmapDataRows(f){
 export function compactStructuredItems(summary,filter={}){
  return situationItems(summary,filter).map(x=>({...x,title:x.compactTitle||x.title}));
 }
+// Display aggregation only. Raw detail keys remain stable for saved Other selections.
+export function reportSituationType(item,filter={}){
+ if(otherSituationKeys(filter).includes(item.key))return {key:USER_OTHER_KEY,title:USER_OTHER_LABEL,label:USER_OTHER_LABEL};
+ if(!rearEndDetailKeys.has(item.key))return item;
+ const title='직진·정지 중 후미추돌';
+ return {...item,key:REAR_END_TYPE_KEY,title,compactTitle:title,label:`${title} (${item.contactLabel})`,sv:'직진·정지'};
+}
 export function situationItems(summary,filter={}){
  const selected=new Set(otherSituationKeys(filter)),members=summary.situations.filter(x=>selected.has(x.key));
- return [...summary.situations.filter(x=>!selected.has(x.key)),...(members.length?[{key:USER_OTHER_KEY,label:USER_OTHER_LABEL,title:USER_OTHER_LABEL,count:members.reduce((n,x)=>n+x.count,0),members,ids:members.flatMap(x=>x.ids),quality:'사용자 표시 선택'}]:[])];
+ const groups=new Map();
+ for(const item of summary.situations.filter(x=>!selected.has(x.key))){
+  const type=reportSituationType(item);
+  if(!groups.has(type.key))groups.set(type.key,{...type,count:0,ids:[],members:[],svSources:[],cpSources:[]});
+  const group=groups.get(type.key);group.count+=item.count;group.ids.push(...item.ids);group.members.push(item);
+  group.svSources=[...new Set([...group.svSources,...item.svSources])];group.cpSources=[...new Set([...group.cpSources,...item.cpSources])];
+ }
+ return [...groups.values()].sort((a,b)=>b.count-a.count||a.key.localeCompare(b.key)).concat(members.length?[{key:USER_OTHER_KEY,label:USER_OTHER_LABEL,title:USER_OTHER_LABEL,count:members.reduce((n,x)=>n+x.count,0),members,ids:members.flatMap(x=>x.ids),quality:'사용자 표시 선택'}]:[]);
 }
 export function situationGroupingNote(summary,filter={}){
  const members=summary.situations.filter(x=>otherSituationKeys(filter).includes(x.key));
- return `${MOVEMENT_MERGE_NOTE} ${members.length?`${members.length}개 유형 ${members.reduce((n,x)=>n+x.count,0)}건을 사용자가 기타로 선택.`:'전체 유형을 개별 표시하며 자동으로 기타에 합산하지 않음.'} 분모는 자동차 상대 전체 ${summary.total}건.`;
+ return `${REAR_END_MERGE_NOTE} ${MOVEMENT_MERGE_NOTE} ${members.length?`${members.length}개 세부 유형 ${members.reduce((n,x)=>n+x.count,0)}건을 먼저 사용자 선택 기타로 분리한 뒤 나머지를 대표 유형으로 합산.`:'자동으로 기타에 합산하지 않음.'} 분모는 자동차 상대 전체 ${summary.total}건.`;
 }
 export function situationListRows(summary,filter={}){
  const other=new Set(otherSituationKeys(filter));
- return summary.situations.map(x=>({유형코드:x.key,사고상황:x.label,보고자료표시:other.has(x.key)?USER_OTHER_LABEL:x.label,기타선택:other.has(x.key)?'선택':'미선택',건수:x.count,분모:summary.total,구성비:pct(x.count,summary.total),정보상태:x.quality,ADS움직임원값:x.svSources.join(';'),상대움직임원값:x.cpSources.join(';'),보고번호:x.ids.join(';')}));
+ return summary.situations.map(x=>({유형코드:x.key,세부사고유형:x.label,대표유형코드:reportSituationType(x,filter).key,보고자료표시:reportSituationType(x,filter).label,기타선택:other.has(x.key)?'선택':'미선택',건수:x.count,분모:summary.total,구성비:pct(x.count,summary.total),정보상태:x.quality,ADS움직임원값:x.svSources.join(';'),상대움직임원값:x.cpSources.join(';'),보고번호:x.ids.join(';')}));
 }
 export function overviewSituationPage(summary,filter={}){
  const size=8,all=compactStructuredItems(summary,filter),pageCount=Math.max(1,Math.ceil(all.length/size)),page=Math.max(0,Math.min(pageCount-1,Math.trunc(Number(filter.collisionPage)||0)));
@@ -188,7 +205,7 @@ export function censusComparison(rows){
 export function structuredDataRow(r,filter={}){
  const c=structuredCollision(r),old=previousCensus(r);if(!c)return {};
  const item=situationFromCollision(c),other=otherSituationKeys(filter).includes(item.key);
- return {보고항목분류규칙:STRUCTURED_RULE_VERSION,사고상황표시규칙:SITUATION_RULE_VERSION,유형코드:item.key,보고자료분류:other?USER_OTHER_LABEL:item.label,기타선택:other?'선택':'미선택',움직임통합기준:MOVEMENT_MERGE_NOTE,보고접촉분류:c.contactClass,사고상황표시:item.label,쉬운유형명:item.title,접촉부위조합:item.contactLabel,접촉부위단일조합:c.single?'가능':'분리 보존',양측움직임기재:c.movementsKnown?'모두 구체적':'한쪽 이상 기타·불명',접촉움직임동시분류:c.complete?'가능':'제한 있음',ADS접촉원값:c.sv.areas.join(';'),상대접촉원값:c.cp.areas.join(';'),ADS움직임원값:c.svMovement.raw,상대움직임원값:c.cpMovement.raw,보고움직임조합:c.motionLabel,Narrative용도:'참고자료 · 보고항목 분류에 사용하지 않음',이전전수대조결과:old?({confirmed:'원문 대조 확인',conflict:'원문·변수 상충 보류',insufficient:'근거 부족 보류'})[old.status]:'해당 전수대조 범위 밖 또는 원문 변경',기존보류중추가분류:old&&old.status!=='confirmed'&&c.single?'접촉 조합 분류 가능':'',보고항목분류한계:STRUCTURED_NOTE};
+ return {보고항목분류규칙:STRUCTURED_RULE_VERSION,사고상황표시규칙:SITUATION_RULE_VERSION,유형코드:item.key,대표유형코드:reportSituationType(item,filter).key,보고자료분류:reportSituationType(item,filter).label,기타선택:other?'선택':'미선택',움직임통합기준:REAR_END_MERGE_NOTE+' '+MOVEMENT_MERGE_NOTE,보고접촉분류:c.contactClass,사고상황표시:item.label,쉬운유형명:item.title,접촉부위조합:item.contactLabel,접촉부위단일조합:c.single?'가능':'분리 보존',양측움직임기재:c.movementsKnown?'모두 구체적':'한쪽 이상 기타·불명',접촉움직임동시분류:c.complete?'가능':'제한 있음',ADS접촉원값:c.sv.areas.join(';'),상대접촉원값:c.cp.areas.join(';'),ADS움직임원값:c.svMovement.raw,상대움직임원값:c.cpMovement.raw,보고움직임조합:c.motionLabel,Narrative용도:'참고자료 · 보고항목 분류에 사용하지 않음',이전전수대조결과:old?({confirmed:'원문 대조 확인',conflict:'원문·변수 상충 보류',insufficient:'근거 부족 보류'})[old.status]:'해당 전수대조 범위 밖 또는 원문 변경',기존보류중추가분류:old&&old.status!=='confirmed'&&c.single?'접촉 조합 분류 가능':'',보고항목분류한계:STRUCTURED_NOTE};
 }
 export function structuredAnnual(rows){
  const s=structuredSummary(rows),years=[...new Set(s.details.map(x=>x.r.month?.slice(0,4)||'연도 불명'))].sort();
@@ -201,8 +218,8 @@ export function structuredFigures(rows,filter={}){
  const peak=[...heatmap.cells].filter(c=>c.count).sort((a,b)=>b.count-a.count)[0];
  const movements=barItems.map(x=>[x.label,x.sv||'선택한 유형 합산',x.cp||'전체 목록에서 확인',x.count,`${pct(x.count,s.total)}%`]);
  return [
- {id:'collision-form',tab:'overview',title:'자동차 사고 상황 · 양측 움직임과 접촉부위',kind:'bar',items:barItems,denominator:s.total,note:grouping,collisionBasis:'structured',groupingKeys:otherSituationKeys(filter),insight:`자동차 상대 ${s.total}건 · 단일 접촉 조합 ${s.single}건 (${pct(s.single,s.total)}%) · 양측 움직임도 구체적 ${s.complete}건. 전체 ${s.situations.length}개 유형을 ${barItems.length}개 표시 항목으로 제시합니다. 기타는 사용자 선택만 합산합니다.`},
- {id:'collision-movements',tab:'overview',title:'사고 상황과 양측 움직임 · 전체 목록',kind:'table',columns:['사고 상황 (접촉부위)','ADS 사고 전 상태','상대차 사고 전 상태','건수','전체 대비'],rows:movements,denominator:s.total,dense:true,note:grouping,collisionBasis:'structured',groupingKeys:otherSituationKeys(filter),insight:`전체 유형을 건수순으로 표시합니다. 정보가 부족한 사례도 신고된 움직임·접촉부위별로 보존합니다. 접촉 순서·각도·과실을 확정하지 않습니다.`},
+ {id:'collision-form',tab:'overview',title:'자동차 사고 유형 · 양측 움직임과 접촉부위',kind:'bar',items:barItems,denominator:s.total,note:grouping,collisionBasis:'structured',groupingKeys:otherSituationKeys(filter),insight:`자동차 상대 ${s.total}건 · 단일 접촉 조합 ${s.single}건 (${pct(s.single,s.total)}%) · 양측 움직임도 구체적 ${s.complete}건. 전체 ${s.situations.length}개 세부 유형을 ${barItems.length}개 대표 유형으로 제시합니다. 기타는 사용자 선택만 합산합니다.`},
+ {id:'collision-movements',tab:'overview',title:'자동차 사고 유형과 양측 움직임 · 전체 목록',kind:'table',columns:['사고 유형 (접촉부위)','ADS 사고 전 상태','상대차 사고 전 상태','건수','전체 대비'],rows:movements,denominator:s.total,dense:true,note:grouping,collisionBasis:'structured',groupingKeys:otherSituationKeys(filter),insight:`전체 유형을 건수순으로 표시합니다. 정보가 부족한 사례도 신고된 움직임·접촉부위별로 보존합니다. 접촉 순서·각도·과실을 확정하지 않습니다.`},
  {id:'collision-movement-heatmap',tab:'overview',title:'ADS·상대차량 움직임 히트맵',kind:'heatmap',...heatmap,denominator:s.total,note:heatmapSelectionNote(heatmap)+' '+HEATMAP_NOTE,collisionBasis:'structured',insight:peak?`표시 ${heatmap.visibleTotal}건 · 제외 ${heatmap.excludedTotal}건. 최다 조합: ADS ${peak.xLabel} × 상대 ${peak.yLabel}, ${peak.count}건 (전체 대비 ${pct(peak.count,s.total)}%). 표시된 후미추돌 ${heatmap.rearEndTotal}건.`:s.total?'표시할 보고가 없습니다. 히트맵 표시 항목 선택에서 제외를 해제해 주세요.':'선택한 범위에 자동차 상대 보고가 없습니다.'},
  {id:'collision-annual',tab:'overview',title:'자동차 접촉부위 조합 · 연도별 집계',kind:'table',columns:annual.columns,rows:annual.rows,denominator:s.total,dense:true,collisionBasis:'structured',note:'각 셀: 건수 (해당 연도 자동차 상대 보고 대비 %). 선택한 월·회사·장소·분석대상 기준을 적용. 복수·상하부·불명도 분모에 포함하며 부분연도는 연간 사고율로 비교하지 않음.',insight:`동일한 보고항목 기준으로 ${annual.byYear.length}개 연도의 자동차 상대 ${s.total}건을 비교합니다. 접촉 조합의 분포이며, 기존 원문 대조 유형과 합산하지 않습니다.`}
  ];
@@ -213,9 +230,13 @@ export function structuredAudit(rows,filter={}){
  check('보고항목 접촉분류 합계',s.counts.reduce((n,x)=>n+x.count,0),s.total);
  check('단일접촉·움직임부족·부위분리 합계',s.complete+s.movementMissing+s.remaining,s.total);
  check('접촉·움직임 조합 합계',s.movements.reduce((n,x)=>n+x.count,0),s.complete);
- check('전체 상황 목록 합계',s.situations.reduce((n,x)=>n+x.count,0),s.total);
+ check('세부 사고 유형 목록 합계',s.situations.reduce((n,x)=>n+x.count,0),s.total);
  check('사용자 기타 적용 후 전체 합계',situationItems(s,filter).reduce((n,x)=>n+x.count,0),s.total);
  check('사용자 기타 구성 합계',situationItems(s,filter).find(x=>x.key===USER_OTHER_KEY)?.count||0,s.situations.filter(x=>otherSituationKeys(filter).includes(x.key)).reduce((n,x)=>n+x.count,0));
+ const items=situationItems(s,filter),ids=items.flatMap(x=>x.ids).sort();
+ check('대표 유형의 보고번호 누락·중복 없음',JSON.stringify(ids)===JSON.stringify(s.details.map(x=>x.r.id).sort()),true);
+ const expectedRear=s.details.filter(({c})=>c.key==='R_F'&&['Stopped','Proceeding Straight'].includes(c.svMovement.raw)&&c.cpMovement.raw==='Proceeding Straight'&&!otherSituationKeys(filter).includes(situationFromCollision(c).key)).length;
+ check('직진·정지 후미추돌 통합 합계',items.find(x=>x.key===REAR_END_TYPE_KEY)?.count||0,expectedRear);
  const h=movementHeatmap(s);
  check('움직임 히트맵 전체 합계',h.cells.reduce((n,c)=>n+c.count,0),s.total);
  check('움직임 히트맵 ADS 축 합계',h.xAxis.reduce((n,a)=>n+a.total,0),s.total);

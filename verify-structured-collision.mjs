@@ -6,7 +6,7 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import encoded from './data-base64.mjs';
 import {buildModel,analysisRows,CAR,csvExport,parseCSV} from './analysis.mjs';
-import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY,heatmapSelection,HEATMAP_STORAGE,heatmapCellKeys,HEATMAP_TURN_KEY} from './structured-collision.mjs';
+import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY,heatmapSelection,HEATMAP_STORAGE,heatmapCellKeys,HEATMAP_TURN_KEY,REAR_END_TYPE_KEY} from './structured-collision.mjs';
 import {figureCatalog,figureDataRows} from './supplement.mjs';
 import {insightSummary} from './extended.mjs';
 import {buildPptx} from './export-pptx.mjs';
@@ -14,6 +14,45 @@ import {heatmapTable,heatColor,heatmapOptions,readHeatmapSelection,saveHeatmapSe
 const pkg=JSON.parse(zlib.gunzipSync(Buffer.from(encoded,'base64'))),before=JSON.stringify(pkg),model=await buildModel(pkg);
 const filter={basis:'reported',from:'2026-01',to:'2026-08'},rows=analysisRows(model,filter),cars=rows.filter(r=>CAR.has(r.counterpart));
 const record=(sv,cp,sm='Stopped',cm='Proceeding Straight')=>({id:'example',counterpart:'Passenger Car',raw:{...Object.fromEntries(sv.map(a=>[`SV Contact Area - ${a}`,'Y'])),...Object.fromEntries(cp.map(a=>[`CP Contact Area - ${a}`,'Y'])),'SV Pre-Crash Movement':sm,'CP Pre-Crash Movement':cm}});
+
+const independentRearEnd=r=>{
+ const marked=who=>Object.entries(r.raw).filter(([k,v])=>k.startsWith(`${who} Contact Area - `)&&String(v).trim().toUpperCase()==='Y').map(([k])=>k.slice(`${who} Contact Area - `.length));
+ const sv=marked('SV'),cp=marked('CP');
+ return CAR.has(r.counterpart)&&['Stopped','Proceeding Straight'].includes(r.raw['SV Pre-Crash Movement'])&&r.raw['CP Pre-Crash Movement']==='Proceeding Straight'&&sv.length>0&&cp.length>0&&sv.every(a=>['Rear Left','Rear','Rear Right'].includes(a))&&cp.every(a=>['Front Left','Front','Front Right'].includes(a));
+};
+test('combined rear-end type matches original contact flags and movements in every report and filtered scope',()=>{
+ for(const f of [{},{from:'2026-01',to:'2026-09'},{from:'2026-01',to:'2026-09',roadway:['Street','Intersection','Traffic Circle','Highway / Freeway']},{basis:'confirmed',from:'2026-01',to:'2026-09'},{company:'Waymo LLC',from:'2026-06',to:'2026-06',roadway:['Street']}]){
+  const rs=analysisRows(model,f),snapshot=JSON.stringify(rs),s=structuredSummary(rs),items=situationItems(s,f),expected=rs.filter(independentRearEnd),rear=items.find(x=>x.key===REAR_END_TYPE_KEY);
+  assert.deepEqual([...(rear?.ids||[])].sort(),expected.map(r=>r.id).sort());assert.equal(rear?.count||0,expected.length);
+  assert.deepEqual(items.flatMap(x=>x.ids).sort(),rs.filter(r=>CAR.has(r.counterpart)).map(r=>r.id).sort());assert.equal(items.reduce((n,x)=>n+x.count,0),s.total);
+  if(rear){assert.equal(rear.title,'직진·정지 중 후미추돌');assert.equal(rear.contactLabel,'ADS 후면–상대 전면');assert.equal(rear.members.reduce((n,x)=>n+x.count,0),rear.count);assert.deepEqual(rear.members.flatMap(x=>x.ids).sort(),expected.map(r=>r.id).sort());}
+  assert.equal(JSON.stringify(rs),snapshot);assert.ok(structuredAudit(rs,f).every(x=>x.ok));
+  if(f.roadway?.length===4){assert.equal(s.total,790);assert.equal(rear.count,202);assert.deepEqual(rear.members.map(x=>x.count).sort((a,b)=>a-b),[67,135]);}
+ }
+});
+test('saved Other choices may select either rear-end detail without losing or duplicating its counterpart',()=>{
+ const rs=analysisRows(model,{from:'2026-01',to:'2026-09'}),s=structuredSummary(rs),keys=['Stopped','Proceeding Straight'].map(m=>JSON.stringify(['R_F',m,'Proceeding Straight']));
+ for(const chosen of [[],[keys[0]],[keys[1]],keys]){
+  const f={collisionOtherKeys:chosen},items=situationItems(s,f),expectedOther=rs.filter(r=>independentRearEnd(r)&&chosen.includes(JSON.stringify(['R_F',r.raw['SV Pre-Crash Movement'],'Proceeding Straight'])));
+  assert.deepEqual([...(items.find(x=>x.key===USER_OTHER_KEY)?.ids||[])].sort(),expectedOther.map(r=>r.id).sort());
+  assert.equal(items.find(x=>x.key===REAR_END_TYPE_KEY)?.count||0,203-expectedOther.length);assert.deepEqual(items.flatMap(x=>x.ids).sort(),s.details.map(x=>x.r.id).sort());
+  const csv=situationListRows(s,f);for(const r of rs.filter(r=>CAR.has(r.counterpart))){const d=structuredDataRow(r,f),detail=csv.find(x=>x.유형코드===d.유형코드);assert.equal(detail.보고자료표시,d.보고자료분류);assert.equal(detail.대표유형코드,d.대표유형코드);}
+  assert.equal(movementHeatmap(s,f).rearEndTotal,203);
+ }
+});
+test('combined rear-end never absorbs parked, reversing, lane-changing, side or ambiguous contact reports',()=>{
+ const cases=[record(['Rear'],['Front']),record(['Rear'],['Front'],'Proceeding Straight'),record(['Rear'],['Front'],'Parked'),record(['Rear'],['Front'],'Backing'),record(['Rear'],['Front'],'Changing Lanes'),record(['Rear'],['Front'],'Stopped','Backing'),record(['Right'],['Front']),record(['Rear','Right'],['Front']),record(['Rear','Unknown'],['Front'])].map((r,i)=>({...r,id:`merge-${i}`}));
+ const items=situationItems(structuredSummary(cases)),rear=items.find(x=>x.key===REAR_END_TYPE_KEY);assert.deepEqual(rear.ids.sort(),['merge-0','merge-1']);assert.equal(items.length,8);assert.equal(items.reduce((n,x)=>n+x.count,0),9);
+});
+test('overview, insights, CSV and editable eight-item PPTX use the same combined rear-end total',async()=>{
+ const f={from:'2026-01',to:'2026-09',roadway:['Street','Intersection','Traffic Circle','Highway / Freeway']},rs=analysisRows(model,f),page=overviewSituationPage(structuredSummary(rs),f),figure=figureCatalog(model,f).find(x=>x.id==='collision-form'),insight=insightSummary(model,f);
+ assert.equal(page.items.length,8);assert.equal(page.items[0].count,202);assert.equal(page.items[0].title,'직진·정지 중 후미추돌');assert.equal(figure.items[0].count,202);assert.equal(figure.denominator,790);
+ assert.equal(insight.items[1][0],page.items[0].title);assert.match(insight.items[1][1],/202건 \(25\.6%\)/);assert.ok(!JSON.stringify(insight).includes('[object Object]'));
+ const csv=parseCSV(csvExport(figureDataRows(figure))).rows;assert.equal(Number(csv[0].건수),202);assert.equal(csv.reduce((n,x)=>n+Number(x.건수),0),790);
+ const pptx=buildPptx(PptxGenJS,model,f,{scope:'pages',tab:'overview'}),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true})),charts=Object.keys(zip.files).filter(x=>/^ppt\/charts\/chart\d+\.xml$/.test(x)),chart=await zip.file(charts[1]).async('string'),slide=await zip.file('ppt/slides/slide1.xml').async('string');
+ assert.match(slide,/자동차 사고 유형/);assert.match(chart,/직진·정지 중 후미추돌/);assert.match(chart,/ADS 후면–상대 전면/);
+ const nums=chart.match(/<c:numCache>([\s\S]*?)<\/c:numCache>/)[1];assert.match(nums,/<c:ptCount val="8"\/>/);assert.deepEqual([...nums.matchAll(/<c:v>(\d+)<\/c:v>/g)].map(m=>Number(m[1])),page.items.map(x=>x.count));
+});
 
 test('directional contact pairs retain ADS/counterpart roles and corner originals',()=>{
  for(const [sv,sf] of [['Front Left','F'],['Right','S'],['Rear Right','R']])for(const [cp,cf]of [['Front Right','F'],['Left','S'],['Rear Left','R']]){const c=structuredCollision(record([sv],[cp]));assert.equal(c.key,`${sf}_${cf}`);assert.equal(c.complete,true);assert.deepEqual(c.sv.areas,[sv]);}
@@ -84,7 +123,7 @@ test('record CSV preserves original flags, movements and prior conflict as refer
 test('editable PPTX overview and figure notes contain the new basis, exact totals and no legacy fallback',async()=>{
  for(const options of [{scope:'pages',tab:'overview'},{scope:'figures',figureId:'collision-form'},{scope:'figures',figureId:'collision-movements'},{scope:'figures',figureId:'collision-annual'}]){
  const pptx=buildPptx(PptxGenJS,model,filter,options),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true})),slide=await zip.file('ppt/slides/slide1.xml').async('string'),notes=await zip.file('ppt/notesSlides/notesSlide1.xml').async('string');
- assert.match(slide,/접촉부위/);assert.match(notes,/접촉부위·움직임 우선/);if(options.figureId==='collision-annual'){assert.match(slide,/814/);assert.match(notes,/340/);}else if(options.figureId==='collision-movements'){assert.match(slide,/814/);assert.match(notes,/136/);assert.match(notes,/자동으로 기타에 합산하지 않음/);}else{assert.match(notes,/783/);assert.match(notes,/746/);}assert.ok(!slide.includes('미확정·미검토'));assert.ok(!slide.includes('<p:pic>'));
+ assert.match(slide,/접촉부위/);assert.match(notes,/접촉부위·움직임 우선/);if(options.figureId==='collision-annual'){assert.match(slide,/814/);assert.match(notes,/340/);}else if(options.figureId==='collision-movements'){assert.match(slide,/814/);assert.match(notes,/203/);assert.match(notes,/자동으로 기타에 합산하지 않음/);}else{assert.match(notes,/783/);assert.match(notes,/746/);}assert.ok(!slide.includes('미확정·미검토'));assert.ok(!slide.includes('<p:pic>'));
  }
 });
 
@@ -96,12 +135,12 @@ test('Passing and Changing Lanes merge for both actors without changing raw valu
  const rawMatches=cars.filter(r=>r.raw['SV Pre-Crash Movement']==='Stopped'&&['Passing','Changing Lanes'].includes(r.raw['CP Pre-Crash Movement'])&&structuredCollision(r).key==='R_S');assert.equal(merged.count,58);assert.equal(merged.count,rawMatches.length);assert.deepEqual([...merged.ids].sort(),rawMatches.map(r=>r.id).sort());
 });
 test('every report appears in the full list, including limited information; no implicit other bucket',()=>{
- for(const rs of [rows,model.ads,[]]){const s=structuredSummary(rs),items=situationItems(s);assert.equal(items.length,s.situations.length);assert.equal(items.reduce((n,x)=>n+x.count,0),s.total);assert.ok(!items.some(x=>[USER_OTHER_KEY,'other_situations','limited_situation'].includes(x.key)));assert.deepEqual(items.flatMap(x=>x.ids).sort(),rs.filter(r=>CAR.has(r.counterpart)).map(r=>r.id).sort());assert.equal(items.filter(x=>!x.complete).reduce((n,x)=>n+x.count,0),s.total-s.complete);}
+ for(const rs of [rows,model.ads,[]]){const s=structuredSummary(rs),items=situationItems(s);assert.equal(items.length,s.situations.length-Math.max(0,s.situations.filter(x=>x.title.endsWith(' 중 후미추돌')).length-1));assert.equal(items.reduce((n,x)=>n+x.count,0),s.total);assert.ok(!items.some(x=>[USER_OTHER_KEY,'other_situations','limited_situation'].includes(x.key)));assert.deepEqual(items.flatMap(x=>x.ids).sort(),rs.filter(r=>CAR.has(r.counterpart)).map(r=>r.id).sort());assert.equal(items.filter(x=>!x.complete).reduce((n,x)=>n+x.count,0),s.total-s.complete);}
 });
 test('only explicit selections become Other, including all-selected, none-selected and stale keys',()=>{
  const s=structuredSummary(rows),selected=s.situations.filter((_,i)=>i%3===0),f={collisionOtherKeys:[...selected.map(x=>x.key),selected[0].key,'nonexistent-key']},items=situationItems(s,f),other=items.find(x=>x.key===USER_OTHER_KEY);
  assert.equal(other.count,selected.reduce((n,x)=>n+x.count,0));assert.equal(other.members.length,selected.length);assert.equal(items.reduce((n,x)=>n+x.count,0),s.total);assert.ok(items.filter(x=>x.key!==USER_OTHER_KEY).every(x=>!f.collisionOtherKeys.includes(x.key)));assert.ok(structuredAudit(rows,f).every(x=>x.ok));
- const all=situationItems(s,{collisionOtherKeys:s.situations.map(x=>x.key)});assert.equal(all.length,1);assert.equal(all[0].count,814);assert.equal(situationItems(s,{}).length,s.situations.length);assert.deepEqual(situationItems(s,{collisionOtherKeys:['stale']}),situationItems(s));
+ const all=situationItems(s,{collisionOtherKeys:s.situations.map(x=>x.key)});assert.equal(all.length,1);assert.equal(all[0].count,814);assert.equal(situationItems(s,{}).length,s.situations.length-1);assert.deepEqual(situationItems(s,{collisionOtherKeys:['stale']}),situationItems(s));
  const pendingCSV=situationListRows(s,f);assert.equal(pendingCSV.reduce((n,x)=>n+x.건수,0),814);assert.equal(pendingCSV.filter(x=>x.기타선택==='선택').reduce((n,x)=>n+x.건수,0),other.count);
 });
 test('selection is stable across filters and newly encountered types stay separate',()=>{
@@ -121,7 +160,7 @@ test('all PPTX pages and CSV contain the complete selected grouping, without los
   const notes=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
   const total=notes.reduce((n,text)=>n+[...text.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0);assert.equal(total,814);
   const csv=parseCSV(csvExport(figureDataRows(figure))).rows;assert.equal(csv.reduce((n,x)=>n+Number(x.건수),0),814);assert.ok(csv.every(x=>x.기타선택유형코드===JSON.stringify(f0.collisionOtherKeys||[])));
-  if(f0===f){assert.ok(notes.join('').includes('기타 (사용자 선택)'));assert.equal(figureDataRows(figure).filter(x=>(x.항목||x['사고 상황 (접촉부위)'])==='기타 (사용자 선택)').length,1);}
+  if(f0===f){assert.ok(notes.join('').includes('기타 (사용자 선택)'));assert.equal(figureDataRows(figure).filter(x=>(x.항목||x['사고 유형 (접촉부위)'])==='기타 (사용자 선택)').length,1);}
  }
 });
 

@@ -5,7 +5,7 @@ import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.02';
 import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261203.02';
 import {environmentSummary,environmentAudit,ROADWAY,COVERAGE} from './environment.mjs?v=20261203.02';
 import {CONTROL_REVIEW,CASE_REVIEW,COLLISION_REVIEW} from './review-data.mjs?v=20261124.10';
-import {collisionBasis,structuredSummary,structuredFigures,censusComparison,situationItems,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.11';
+import {collisionBasis,structuredSummary,structuredFigures,censusComparison,situationItems,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.12';
 export const CONTROL={on_board_transition:'차내 수동전환 확인',remote_direct:'원격 직접 제어 확인',manual_ongoing:'수동운행 · 전환 시점 불명',disengaged_stationary:'ADS 해제 후 정지',control_unclear:'해제·개입만 확인',unreviewed:'세부 검토 필요'};
 export const REASONS={external_traffic_hazard:'다른 이용자·장애물 대응',ads_behavior_system_issue:'ADS 행동·시스템 관련',odd_boundary:'ODD 이탈',planned_operational_manual_maneuver:'계획된 수동 조작',other_stated:'그 외 명시된 사유',not_specified:'전환 사유 미명시'};
 export const FORMS={rear_end:'후미추돌',side_impact:'측면충돌',sideswipe_scrape:'측면 스침·접촉',other_insufficient:'기타·복합·정보부족',unreviewed:'충돌 형태 미검토'};
@@ -48,9 +48,9 @@ export function insightSummary(model,filter={},tab='overview'){
  const note='보고된 사고의 구성과 경위입니다. 운행거리·노출량을 보정한 사고위험이나 법적 과실을 뜻하지 않습니다.';
  if(tab==='overview'){
   if(collisionBasis(filter)==='structured'){
-   const s=structuredSummary(rows),comparison=censusComparison(rows),top=s.movements.find(x=>x.count),other=situationItems(s,filter).find(x=>x.key===USER_OTHER_KEY);
+   const s=structuredSummary(rows),comparison=censusComparison(rows),reportTypes=situationItems(s,filter),top=reportTypes.find(x=>x.count&&x.complete),other=reportTypes.find(x=>x.key===USER_OTHER_KEY);
    return {title:'접촉부위·움직임에서 본 특징',note,items:[
-    ['보고항목으로 분류한 접촉 조합',`자동차 상대 ${num(s.total)}건 중 단일 접촉 조합 ${share(s.single,s.total)}. 양측 움직임도 구체적 ${num(s.complete)}건. ${other?`보고자료의 기타는 사용자 선택 ${other.members.length}개 유형 ${other.count}건입니다.`:`전체 ${s.situations.length}개 유형을 개별 표시합니다.`}`],
+    ['보고항목으로 분류한 접촉 조합',`자동차 상대 ${num(s.total)}건 중 단일 접촉 조합 ${share(s.single,s.total)}. 양측 움직임도 구체적 ${num(s.complete)}건. ${other?`보고자료의 기타는 사용자 선택 ${other.members.length}개 유형 ${other.count}건입니다.`:`${s.situations.length}개 세부 유형을 ${reportTypes.length}개 대표 유형으로 표시합니다.`}`],
     [top?.title||'접촉부위 정보 확인',top?`(${top.contactLabel}) ${share(top.count,s.total)}. 사고 전 움직임은 함께 확인합니다.${comparison.held.length?` 기존 보류 ${comparison.held.length}건 중 ${comparison.additional.length}건은 접촉 조합 분류가 가능합니다.`:''}`:'선택 범위에 단일 접촉 조합으로 분류할 보고가 없습니다.'],
     ['중상·사망은 누구와 충돌했나',high.rows.length?`${high.serious}건 중상 · ${high.fatal}건 사망. 신고된 상대는 ${types}입니다. 피해 당사자·충돌 순서는 사례 원문에서 별도 확인합니다.`:'선택 범위에 중상·사망 보고가 없습니다.']
    ]};
