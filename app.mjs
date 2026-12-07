@@ -12,12 +12,12 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261203.02';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261203.02';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.03';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.05';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
-import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.03';
-import {buildPptx} from './export-pptx.mjs?v=20261207.03';
+import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.05';
+import {buildPptx} from './export-pptx.mjs?v=20261207.05';
 
-import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.03';
+import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.05';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

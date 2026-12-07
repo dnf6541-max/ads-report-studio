@@ -11,7 +11,7 @@ const areaFaces={'Front Left':'F',Front:'F','Front Right':'F',Left:'S',Right:'S'
 export const PAIR_LABELS=Object.fromEntries(['F','S','R'].flatMap(s=>['F','S','R'].map(c=>[`${s}_${c}`,`ADS ${FACE_LABELS[s]}–상대 ${FACE_LABELS[c]}`])));
 // Plain display names only: keys, source fields and aggregation rules stay unchanged.
 // Every display name is from the ADS vehicle's perspective, never the counterpart's.
-export const CONTACT_TITLES={F_F:'전면충돌',F_S:'전면충돌',F_R:'전방추돌',S_F:'측면충돌',S_S:'측면충돌',S_R:'측면충돌',R_F:'후미추돌',R_S:'후미충돌',R_R:'후미충돌'};
+export const CONTACT_TITLES={F_F:'전면충돌',F_S:'전면충돌',F_R:'전방추돌',S_F:'측면충돌',S_S:'측면충돌',S_R:'측면충돌',R_F:'후미추돌',R_S:'후면·측면 접촉',R_R:'후면끼리 접촉'};
 export const CONTACT_CLASSES={...Object.fromEntries(Object.entries(PAIR_LABELS).map(([key,pair])=>[key,`${CONTACT_TITLES[key]} (${pair})`])),multiple:'복수 방향의 접촉부위',vertical:'상·하부 포함 접촉',insufficient:'한쪽 이상 접촉부위 불명',field_conflict:'부위 체크값 상충·미지원'};
 export const STRUCTURED_NOTE='유형명은 ADS 차량 기준이며 괄호에 ADS·상대차 접촉부위를 표시합니다. 양측 사고 전 움직임은 별도 표시. 접촉 순서·충돌 각도·과실을 확정하지 않으며 복수 부위가 다중충돌을 뜻하지 않음. SV/CP Contact Area·Pre-Crash Movement 기준, Narrative는 참고자료.';
 const vehicleMovements=new Set(Object.keys(MOVEMENT).filter(k=>!k.startsWith('NM ')&&!['Other, see Narrative','Unknown'].includes(k)));
