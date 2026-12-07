@@ -12,16 +12,16 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261203.02';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261203.02';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.08';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.09';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
-import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.08';
-import {buildPptx} from './export-pptx.mjs?v=20261207.08';
+import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.09';
+import {buildPptx} from './export-pptx.mjs?v=20261207.09';
 
-import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.08';
-import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.08';
-import {movementHeatmap,REAR_END_NOTE} from './structured-collision.mjs?v=20261207.08';
-import {heatmapTable,bindHeatmap} from './movement-heatmap.mjs?v=20261207.08';
-import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.08';
+import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.09';
+import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.09';
+import {movementHeatmap,REAR_END_NOTE,heatmapSelection} from './structured-collision.mjs?v=20261207.09';
+import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.09';
+import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.09';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,7 +29,7 @@ const num=n=>Number(n).toLocaleString('ko-KR');
 const COLORS=['#148b82','#277eae','#5aaac8','#d58a3b','#83949e','#b3c1c8'];
 const SEVCOL={none:'#148b82',minor:'#358ebc',moderate:'#df9f44',serious:'#cb6a40',fatal:'#ad4357',unknown:'#b4bfc8'};
 const NAV=[['overview','01','사고유형·발생환경'],['cases','02','중상·사망 사례'],['status','03','ADS 운행상태'],['vru','04','취약도로이용자'],['domestic','05','국내 사고현황'],['contribution','06','자율차 과실 가능 사례'],['audit','✓','검산·표본 검토'],['records','↗','사고별 원문'],['data','＋','데이터·분석 기준']];
-const state={tab:'overview',roadwayOpen:false,filter:{from:'',to:'',company:'',roadway:[],basis:'reported',contribution:'all',collisionBasis:'structured',collisionOtherKeys:[],collisionPage:0},situationQuery:'',heatmapMode:'count',figurePage:0,query:'',scope:'selected',page:1,seed:20261124,full:false,pkg:null,model:null,sources:null,busy:false,figureId:'',approvals:[],approvalActive:[],approvalStale:[]};
+const state={tab:'overview',roadwayOpen:false,filter:{from:'',to:'',company:'',roadway:[],basis:'reported',contribution:'all',collisionBasis:'structured',collisionOtherKeys:[],collisionPage:0,...heatmapSelection()},situationQuery:'',heatmapMode:'count',heatmapOpen:false,figurePage:0,query:'',scope:'selected',page:1,seed:20261124,full:false,pkg:null,model:null,sources:null,busy:false,figureId:'',approvals:[],approvalActive:[],approvalStale:[]};
 const GROUPING_STORAGE='ads-collision-other-v1';
 let resizeObserver,figureObserver,noticeTimer,renderFigures;
 const notify=(msg)=>{const el=$('#notice');el.textContent=msg;el.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>el.classList.remove('show'),5500);};
@@ -45,6 +45,7 @@ const NHTSA='https://www.nhtsa.gov/laws-regulations/standing-general-order-crash
 async function init(){
   try{
     try{state.filter.collisionOtherKeys=otherSituationKeys({collisionOtherKeys:JSON.parse(localStorage.getItem(GROUPING_STORAGE)||'[]')});}catch{}
+    try{Object.assign(state.filter,readHeatmapSelection(localStorage));}catch{}
     if(!globalThis.DecompressionStream)throw new Error('데이터 압축 해제를 지원하는 최신 Chrome, Edge, Safari 또는 Firefox를 사용하세요.');
     // Text-encoded gzip is byte-identical to the source package, and can also
     // be committed through GitHub's browser editor without a binary uploader.
@@ -78,7 +79,7 @@ function renderContent(){
   if(state.tab==='audit')return auditPage();
   if(state.tab==='records')return recordsPage();
   if(state.tab==='data')return dataPage();
-  return `${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?overviewPagination():''}<div class="report-stage ${state.full?'full':''}"><div class="slide-shell">${report(state.tab)}</div></div>${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?groupingPanel(structuredSummary(selected()),state.filter,state.situationQuery,state.heatmapMode):''}${figurePanel(state.tab)}${support(state.tab)}`;
+  return `${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?overviewPagination():''}<div class="report-stage ${state.full?'full':''}"><div class="slide-shell">${report(state.tab)}</div></div>${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?groupingPanel(structuredSummary(selected()),state.filter,state.situationQuery,state.heatmapMode,state.heatmapOpen):''}${figurePanel(state.tab)}${support(state.tab)}`;
 }
 function slide(title,subtitle,chip,body,page,foot=''){
   return `<article class="slide" aria-label="${esc(title)}"><header class="slide-header"><div><h2>${title}</h2><p class="slide-subtitle">${subtitle}</p></div><span class="slide-chip">${chip}</span></header><div class="slide-body">${body}</div><footer class="slide-footer"><div>${(foot?(page==='05'?foot:`${esc(analysisBasis(state.filter).label)} · ${foot}`):'')||`자료: NHTSA SGO ADS 제공 CSV 2개 · 최신 보고·중복 연결 및 사고 당시 작동상태 검수 기준.<br>범위: ${esc(selectionLabel())} · 차량별 사고보고 기준. 구성비로 사고위험·법적 과실을 판단하지 않음.`}</div><span class="page-no">${page}</span></footer></article>`;
@@ -234,7 +235,7 @@ function bind(){
   if($('#csv-upload'))$('#csv-upload').onchange=e=>importCSV([...e.target.files]);
   if($('#figure-select'))$('#figure-select').onchange=e=>{state.figureId=e.target.value;state.figurePage=0;refreshFigure();};
   bindGroupingPanel({summary:structuredSummary(selected()),filter:state.filter,onQuery:q=>{state.situationQuery=q;},onApply:keys=>{state.filter.collisionOtherKeys=otherSituationKeys({collisionOtherKeys:keys});state.filter.collisionPage=0;state.figurePage=0;let saved=true;try{localStorage.setItem(GROUPING_STORAGE,JSON.stringify(state.filter.collisionOtherKeys));}catch{saved=false;}const y=window.scrollY;render();window.scrollTo(0,y);notify(saved?'기타 선택을 저장하고 차트·내보내기에 반영했습니다.':'현재 화면에는 반영했으나 브라우저 저장에 실패했습니다.');}});
-  if($('#heatmap-mode'))bindHeatmap(movementHeatmap(structuredSummary(selected())),mode=>{state.heatmapMode=mode;});
+  if($('#heatmap-mode'))bindHeatmap(movementHeatmap(structuredSummary(selected()),state.filter),{onMode:mode=>{state.heatmapMode=mode;},onApply:applyHeatmapSelection,onToggle:open=>{state.heatmapOpen=open;}});
 }
 document.addEventListener('click',async e=>{
   if(!e.target.closest('#roadway-options')){const menu=$('#roadway-options');if(menu?.open){menu.open=false;state.roadwayOpen=false;}}
@@ -248,10 +249,13 @@ document.addEventListener('click',async e=>{
   if(target.dataset.record){showRecord(target.dataset.record);return;}
   if(target.dataset.situation){showSituationRecords(target.dataset.situation);return;}
   if(target.dataset.heatCell){showMovementCell(target.dataset.heatCell);return;}
+  if(target.dataset.heatHide){const draft=heatmapSelection(state.filter);draft.heatmapExcludeCells.push(target.dataset.heatHide);$('#record-dialog').close();applyHeatmapSelection(draft);return;}
+  if(target.dataset.heatRestore){const draft=heatmapSelection(state.filter);draft.heatmapExcludeCells=draft.heatmapExcludeCells.filter(k=>k!==target.dataset.heatRestore);applyHeatmapSelection(draft);return;}
   const action=target.dataset.action;if(!action)return;
   if(action==='situation-list-csv'){download(csvExport(situationListRows(structuredSummary(selected()),state.filter).map(x=>({분석범위:selectionLabel(),...x}))),exportName('사고상황_전체목록')+'.csv','text/csv;charset=utf-8');}
   else if(action==='situation-report-csv'){const f=allFigures().find(x=>x.id==='collision-form');download(csvExport(figureDataRows(f)),exportName('사고상황_보고자료집계')+'.csv','text/csv;charset=utf-8');}
   else if(action==='situation-pptx'){await exportPPTX({scope:'figures',figureId:'collision-form'});}
+  else if(action==='heatmap-reset'){applyHeatmapSelection({});}
   else if(action==='movement-heatmap-csv'){const f=allFigures().find(x=>x.id==='collision-movement-heatmap');download(csvExport(figureDataRows(f)),exportName('ADS_상대차_움직임_히트맵')+'.csv','text/csv;charset=utf-8');}
   else if(action==='movement-heatmap-pptx'){await exportPPTX({scope:'figures',figureId:'collision-movement-heatmap'});}
   else if(action==='overview-prev'||action==='overview-next'){const p=overviewSituationPage(structuredSummary(selected()),state.filter);state.filter.collisionPage=Math.max(0,Math.min(p.pageCount-1,p.page+(action==='overview-next'?1:-1)));const y=window.scrollY;render();window.scrollTo(0,y);}
@@ -260,7 +264,7 @@ document.addEventListener('click',async e=>{
   else if(action==='approval-export'){download(JSON.stringify({schemaVersion:1,history:state.approvals},null,2),'ADS_사용자승인이력.json','application/json');}
   else if(action==='data'){state.tab='data';render();}
   else if(action==='reset-roadway'){state.filter.roadway=[];state.roadwayOpen=true;state.page=1;render();$('#roadway-options summary').focus();}
-  else if(action==='reset-filter'){state.roadwayOpen=false;state.filter={from:'',to:'',company:'',roadway:[],basis:'reported',contribution:'all',collisionBasis:'structured',collisionOtherKeys:state.filter.collisionOtherKeys,collisionPage:0};state.figurePage=0;state.page=1;render();}
+  else if(action==='reset-filter'){state.roadwayOpen=false;state.filter={from:'',to:'',company:'',roadway:[],basis:'reported',contribution:'all',collisionBasis:'structured',collisionOtherKeys:state.filter.collisionOtherKeys,collisionPage:0,...heatmapSelection(state.filter)};state.figurePage=0;state.page=1;render();}
   else if(action==='zoom'){state.full=!state.full;render();}
   else if(action==='pdf-one'||action==='pdf-all')await exportPDF(action==='pdf-all');
   else if(action==='png-one'||action==='png-all')await exportPNG(action==='png-all'?'all':'one');
@@ -491,9 +495,15 @@ function showSituationRecords(key){
  d.innerHTML=`<header class="dialog-header"><h2>${esc(x.title)} · ${x.count}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>${esc(x.contactLabel)} · ${esc(x.quality)}</p><p>보고자료: ${selectedOther?'기타 (사용자 선택)':esc(x.label)}</p>${simpleTable(['보고번호','발생월','보고 회사','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
  d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
 }
+function applyHeatmapSelection(selection){
+ Object.assign(state.filter,heatmapSelection(selection));state.figurePage=0;state.heatmapOpen=true;
+ let saved=false;try{saved=saveHeatmapSelection(localStorage,state.filter);}catch{}
+ const y=window.scrollY;render();window.scrollTo(0,y);
+ notify(saved?'히트맵 표시 선택을 저장했습니다. 히트맵 CSV·PPTX에도 반영됩니다.':'현재 히트맵에는 반영했으나 브라우저 저장에 실패했습니다.');
+}
 function showMovementCell(key){
- const selectedRows=selected(),h=movementHeatmap(structuredSummary(selectedRows)),cell=h.cells.find(c=>c.key===key);if(!cell?.count)return;
+ const selectedRows=selected(),h=movementHeatmap(structuredSummary(selectedRows),state.filter),cell=h.cells.find(c=>c.key===key);if(!cell?.count)return;
  const ids=new Set(cell.ids),rows=selectedRows.filter(r=>ids.has(r.id)),s=structuredSummary(rows),d=$('#record-dialog');
- d.innerHTML=`<header class="dialog-header"><h2>ADS ${esc(cell.xLabel)} × 상대 ${esc(cell.yLabel)} · ${num(cell.count)}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>선택한 자동차 상대 ${num(h.total)}건 중 ${pct(cell.count,h.total)}%. 이 칸에는 여러 접촉부위 조합이 포함될 수 있습니다.</p><p>${esc(REAR_END_NOTE)} 이 칸의 해당 보고: ${num(cell.rearEndCount)}건.</p><h3>접촉부위별 사고 상황</h3>${simpleTable(['사고 상황 · 접촉부위','건수','이 칸 대비'],s.situations.map(x=>[esc(x.label),num(x.count),pct(x.count,cell.count)+'%']))}<h3>실제 보고 목록</h3>${simpleTable(['보고번호','발생월','보고 회사','사고 상황 · 접촉부위','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(structuredDataRow(r).사고상황표시),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
+ d.innerHTML=`<header class="dialog-header"><h2>ADS ${esc(cell.xLabel)} × 상대 ${esc(cell.yLabel)} · ${num(cell.count)}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>선택한 자동차 상대 ${num(h.total)}건 중 ${pct(cell.count,h.total)}%. 이 칸에는 여러 접촉부위 조합이 포함될 수 있습니다.</p><p>${esc(REAR_END_NOTE)} 이 칸의 해당 보고: ${num(cell.rearEndCount)}건.</p><div class="panel-actions"><button type="button" data-heat-hide="${esc(cell.key)}">이 조합을 히트맵에서 제외</button><small>히트맵 표시만 바뀌며 전체 사고 건수와 다른 분석은 유지됩니다.</small></div><h3>접촉부위별 사고 상황</h3>${simpleTable(['사고 상황 · 접촉부위','건수','이 칸 대비'],s.situations.map(x=>[esc(x.label),num(x.count),pct(x.count,cell.count)+'%']))}<h3>실제 보고 목록</h3>${simpleTable(['보고번호','발생월','보고 회사','사고 상황 · 접촉부위','ADS 움직임 원값','상대 움직임 원값'],rows.map(r=>[`<button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button>`,esc(r.month),esc(r.company),esc(structuredDataRow(r).사고상황표시),esc(value(r.raw,'SV Pre-Crash Movement')),esc(value(r.raw,'CP Pre-Crash Movement'))]))}</div>`;
  d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
 }

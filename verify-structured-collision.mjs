@@ -6,11 +6,11 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import encoded from './data-base64.mjs';
 import {buildModel,analysisRows,CAR,csvExport,parseCSV} from './analysis.mjs';
-import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY} from './structured-collision.mjs';
+import {collisionBasis,structuredCollision,structuredSummary,structuredDataRow,compactStructuredItems,censusComparison,previousCensus,structuredAudit,structuredAnnual,situationItems,situationListRows,overviewSituationPage,paginateCollisionFigure,movementHeatmap,situationFromCollision,USER_OTHER_KEY,heatmapSelection,HEATMAP_STORAGE} from './structured-collision.mjs';
 import {figureCatalog,figureDataRows} from './supplement.mjs';
 import {insightSummary} from './extended.mjs';
 import {buildPptx} from './export-pptx.mjs';
-import {heatmapTable,heatColor} from './movement-heatmap.mjs';
+import {heatmapTable,heatColor,heatmapOptions,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs';
 const pkg=JSON.parse(zlib.gunzipSync(Buffer.from(encoded,'base64'))),before=JSON.stringify(pkg),model=await buildModel(pkg);
 const filter={basis:'reported',from:'2026-01',to:'2026-08'},rows=analysisRows(model,filter),cars=rows.filter(r=>CAR.has(r.counterpart));
 const record=(sv,cp,sm='Stopped',cm='Proceeding Straight')=>({id:'example',counterpart:'Passenger Car',raw:{...Object.fromEntries(sv.map(a=>[`SV Contact Area - ${a}`,'Y'])),...Object.fromEntries(cp.map(a=>[`CP Contact Area - ${a}`,'Y'])),'SV Pre-Crash Movement':sm,'CP Pre-Crash Movement':cm}});
@@ -185,4 +185,76 @@ test('editable heatmap PPTX carries every cell and the same CSV data across cont
  for(const path of files){const xml=await zip.file(path).async('string');assert.match(xml,/<a:tbl>/);assert.ok(!xml.includes('<p:pic>'));assert.match(xml,/ADS 움직임/);assert.ok(!/<a:ext [^>]*(?:cx|cy)="-/.test(xml));}
  const notes=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
  assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),823);assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;후미추돌표시건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),203);
+});
+
+test('heatmap exclusions match an independent raw-field cross-tab without double subtraction',()=>{
+ const exclusions={heatmapExcludeX:['Parked'],heatmapExcludeY:['Other, see Narrative','Unknown',''],heatmapExcludeCells:[JSON.stringify(['Stopped','Proceeding Straight']),JSON.stringify(['Parked','Unknown'])]};
+ const normal=s=>['Passing','Changing Lanes'].includes(s)?'PassingOrChangingLanes':String(s||'').trim();
+ for(const f of [{from:'2026-01',to:'2026-09'},{basis:'confirmed',from:'2026-01',to:'2026-09'},{company:'Waymo LLC',roadway:['Street','Intersection']},{from:'2040-01'}]){
+  const rr=analysisRows(model,f).filter(r=>CAR.has(r.counterpart)),s=structuredSummary(rr),h=movementHeatmap(s,exclusions);
+  const expected=rr.filter(r=>{const x=normal(r.raw['SV Pre-Crash Movement']),y=normal(r.raw['CP Pre-Crash Movement']);return !exclusions.heatmapExcludeX.includes(x)&&!exclusions.heatmapExcludeY.includes(y)&&!exclusions.heatmapExcludeCells.includes(JSON.stringify([x,y]));});
+  assert.equal(h.total,rr.length);assert.equal(h.visibleTotal,expected.length);assert.equal(h.excludedTotal,rr.length-expected.length);
+  assert.deepEqual(h.cells.flatMap(c=>c.ids).sort(),expected.map(r=>r.id).sort());
+  assert.equal(h.xAxis.reduce((n,a)=>n+a.total,0),expected.length);assert.equal(h.yAxis.reduce((n,a)=>n+a.total,0),expected.length);
+  assert.ok(h.cells.every(c=>c.count===c.ids.length));assert.ok(structuredAudit(rr,exclusions).every(c=>c.ok));
+ }
+});
+
+test('heatmap visibility does not alter report inclusion, other figures or Other grouping',()=>{
+ const base={from:'2026-01',to:'2026-09'},ss=structuredSummary(analysisRows(model,base)),f={...base,collisionOtherKeys:ss.situations.slice(0,2).map(s=>s.key)},beforeFigures=figureCatalog(model,f);
+ const selectedFilter={...f,heatmapExcludeX:['Stopped'],heatmapExcludeY:['Proceeding Straight']},afterFigures=figureCatalog(model,selectedFilter);
+ assert.deepEqual(analysisRows(model,f).map(r=>r.id),analysisRows(model,selectedFilter).map(r=>r.id));
+ assert.deepEqual(afterFigures.filter(f=>f.kind!=='heatmap'),beforeFigures.filter(f=>f.kind!=='heatmap'));
+ assert.equal(afterFigures.find(f=>f.kind==='heatmap').denominator,823);assert.equal(JSON.stringify(pkg),before);
+});
+
+test('heatmap exclusion settings are sanitized, stable across new categories and fully restorable',()=>{
+ assert.deepEqual(heatmapSelection({heatmapExcludeX:['Stopped','Stopped',null,4],heatmapExcludeY:'Unknown',heatmapExcludeCells:[false,'x','x']}),{heatmapExcludeX:['Stopped'],heatmapExcludeY:[],heatmapExcludeCells:['x']});
+ const s=structuredSummary(rows),h=movementHeatmap(s,{heatmapExcludeX:['no-longer-present'],heatmapExcludeCells:['stale']});assert.equal(h.visibleTotal,s.total);
+ const excluded=movementHeatmap(s,{heatmapExcludeX:['Stopped']});assert.ok(excluded.visibleTotal<s.total);assert.equal(movementHeatmap(s,heatmapSelection()).visibleTotal,s.total);
+ const newer=structuredSummary([...rows,{...record(['Rear'],['Front'],'New Movement','Backing'),id:'new-movement'}]);
+ assert.ok(movementHeatmap(newer,{heatmapExcludeX:['Stopped']}).cells.some(c=>c.ids.includes('new-movement')));
+});
+
+test('heatmap choices persist safely and corrupt or denied storage falls back to all displayed',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},selection={heatmapExcludeX:[''],heatmapExcludeY:['Unknown'],heatmapExcludeCells:['["Stopped","Backing"]']};
+ assert.equal(saveHeatmapSelection(storage,selection),true);assert.ok(values.has(HEATMAP_STORAGE));assert.deepEqual(readHeatmapSelection(storage),selection);
+ values.set(HEATMAP_STORAGE,'malformed');assert.deepEqual(readHeatmapSelection(storage),heatmapSelection());
+ const blocked={getItem(){throw Error('denied');},setItem(){throw Error('denied');}};assert.equal(saveHeatmapSelection(blocked,selection),false);assert.deepEqual(readHeatmapSelection(blocked),heatmapSelection());
+});
+
+test('hidden cells are visibly distinct from zero and picker explains the two entry movements',()=>{
+ const key=JSON.stringify(['Stopped','Proceeding Straight']),h=movementHeatmap(structuredSummary(rows),{heatmapExcludeCells:[key],heatmapExcludeX:['Parked']});
+ const html=heatmapTable(h,{interactive:true,totals:true}),picker=heatmapOptions(h,true);
+ assert.match(html,/data-heat-restore=/);assert.match(html,/제외됨/);assert.match(html,/클릭해 복원/);assert.match(html,/ADS 표시 합계/);
+ assert.equal((html.match(/data-heat-cell=/g)||[]).length,h.cells.length);
+ assert.match(picker,/합류\(다른 도로에서\)/);assert.match(picker,/도로 진입\(주차장 등에서\)/);assert.match(picker,/히트맵 선택 적용/);assert.match(picker,/히트맵 전체 복원/);
+ assert.match(picker,/<input [^>]+value="Parked" >/);assert.match(picker,/<input [^>]+value="Stopped" checked>/);
+});
+
+test('CSV and split heatmap pages preserve visible cell IDs, full denominator and exclusion metadata',()=>{
+ const f={from:'2026-01',to:'2026-09',heatmapExcludeX:['Parked'],heatmapExcludeY:['Unknown'],heatmapExcludeCells:[JSON.stringify(['Stopped','Proceeding Straight'])]},figure=figureCatalog(model,f).find(x=>x.kind==='heatmap'),pages=paginateCollisionFigure(figure);
+ const csv=parseCSV(csvExport(figureDataRows(figure))).rows;
+ assert.equal(csv.reduce((n,c)=>n+Number(c.건수),0),figure.visibleTotal);assert.ok(csv.every(c=>Number(c.분모)===823&&Number(c.히트맵제외건수)===823-figure.visibleTotal));
+ assert.ok(csv.every(c=>!Object.values(c).includes('undefined')));assert.ok(csv.every(c=>c.ADS움직임코드!=='Parked'&&c.상대움직임코드!=='Unknown'));
+ assert.equal(pages.flatMap(p=>p.cells).reduce((n,c)=>n+c.count,0),figure.visibleTotal);assert.ok(pages.every(p=>p.denominator===823&&p.maxCount===figure.maxCount&&p.note.includes('제외')));
+ assert.deepEqual([...new Set(csv.flatMap(c=>c.보고번호.split(';').filter(Boolean)))].sort(),figure.cells.flatMap(c=>c.ids).sort());
+});
+
+test('empty axis selections export an explicit empty view instead of restoring excluded records',async()=>{
+ const base={from:'2026-01',to:'2026-09'},s=structuredSummary(analysisRows(model,base)),h=movementHeatmap(s),f={...base,heatmapExcludeX:h.xAxis.map(a=>a.key)},figure=figureCatalog(model,f).find(x=>x.kind==='heatmap');
+ assert.equal(figure.visibleTotal,0);assert.equal(figure.excludedTotal,823);assert.equal(figure.total,823);assert.equal(figure.cells.length,0);assert.equal(figure.xAxis.length,0);
+ assert.match(heatmapTable(figure),/표시할 움직임 항목이 없습니다/);assert.ok(!figure.insight.includes('최다 조합'));
+ const data=figureDataRows(figure);assert.equal(data.length,1);assert.equal(data[0].항목,'표시 항목 없음');assert.equal(data[0].보고번호,'');assert.equal(data[0].히트맵제외건수,823);
+ const pptx=buildPptx(PptxGenJS,model,f,{scope:'figures',figureId:figure.id}),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true}));
+ assert.match(await zip.file('ppt/slides/slide1.xml').async('string'),/표시할 움직임 항목이 없습니다/);
+});
+
+test('editable filtered PPTX excludes the selected combination from every notes data total',async()=>{
+ const f={from:'2026-01',to:'2026-09',heatmapExcludeCells:[JSON.stringify(['Stopped','Proceeding Straight'])]},figure=figureCatalog(model,f).find(x=>x.kind==='heatmap');assert.equal(figure.visibleTotal,666);assert.equal(figure.excludedTotal,157);
+ const pptx=buildPptx(PptxGenJS,model,f,{scope:'figures',figureId:figure.id}),zip=await JSZip.loadAsync(await pptx.write({outputType:'uint8array',compression:true}));
+ const notes=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
+ assert.equal(notes.reduce((n,t)=>n+[...t.matchAll(/&quot;건수&quot;:(\d+)/g)].reduce((a,m)=>a+Number(m[1]),0),0),666);
+ const slides=await Promise.all(Object.keys(zip.files).filter(x=>/^ppt\/slides\/slide\d+\.xml$/.test(x)).map(x=>zip.file(x).async('string')));
+ assert.ok(slides.some(t=>t.includes('제외')));assert.ok(slides.every(t=>t.includes('823건')));
 });

@@ -1,5 +1,5 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.08';
-import {heatColor} from './movement-heatmap.mjs?v=20261207.08';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.09';
+import {heatColor} from './movement-heatmap.mjs?v=20261207.09';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -9,9 +9,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.08';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.09';
 
-import {insightSummary} from './extended.mjs?v=20261207.08';
+import {insightSummary} from './extended.mjs?v=20261207.09';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -48,12 +48,12 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    s.addTable(data,{x,y,w,h,...(colW?{colW}:{}),fontFace:font,fontSize:fs,border:{type:'solid',pt:.55,color:C.line},margin:[4,6,4,6],rowH:h/data.length,color:C.navy,fill:C.white,autoPage:false,breakLine:false,vertAnchor:'middle',bold:false});
  }
  function heatmap(s,f){
-   if(!f.total){empty(s);return;}
+   if(!f.total||!f.xAxis.length||!f.yAxis.length){txt(s,f.total?'표시할 움직임 항목이 없습니다.':'해당 범위에 자동차 상대 보고가 없습니다.',.8,2.5,14,.6,24,{bold:true});txt(s,f.total?'히트맵 표시 항목 선택에서 체크하거나 전체 복원을 눌러 주세요.':'기간·회사·장소 조건을 확인해 주세요.',.8,3.3,14,.7,16);return;}
    const cells=new Map(f.cells.map(c=>[c.key,c])),header=t=>({text:t,options:{bold:true,color:C.navy,fill:C.wash}});
-   const data=[[header('상대차량 ↓\nADS →'),...f.xAxis.map(x=>header(x.label))],...f.yAxis.map(y=>[header(y.label),...f.xAxis.map(x=>{const c=cells.get(JSON.stringify([x.key,y.key])),color=heatColor(c.count,f.maxCount);return {text:`${c.count}\n${pct(c.count,f.total)}%`,options:{fill:color.fill,color:color.text,bold:c.count>0}};})])];
+   const data=[[header('상대차량 ↓\nADS →'),...f.xAxis.map(x=>header(x.label))],...f.yAxis.map(y=>[header(y.label),...f.xAxis.map(x=>{const c=cells.get(JSON.stringify([x.key,y.key]));if(!c)return {text:'제외',options:{fill:'F1F1F1',color:C.muted}};const color=heatColor(c.count,f.maxCount);return {text:`${c.count}\n${pct(c.count,f.total)}%`,options:{fill:color.fill,color:color.text,bold:c.count>0}};})])];
    txt(s,'가로(X): ADS 움직임 · 세로(Y): 상대차량 움직임',.8,2.25,14.3,.3,15,{bold:true});
    s.addTable(data,{x:.8,y:2.65,w:14.4,h:4.55,colW:[2.4,...f.xAxis.map(()=>12/f.xAxis.length)],rowH:4.55/data.length,fontFace:font,fontSize:13,align:'center',vertAnchor:'middle',border:{type:'solid',pt:1,color:'FFFFFF'},margin:3,autoPage:false});
-   txt(s,`각 칸: 건수 / 전체 ${f.total}건 대비 % · 색상: 0–${f.maxCount}건 · 모든 쪽에 같은 색 범위 적용`,.8,7.4,14.3,.3,12,{color:C.muted});
+   txt(s,`표시 ${f.visibleTotal??f.total}건 · 제외 ${f.excludedTotal||0}건 · 각 칸: 건수 / 전체 ${f.total}건 대비 % · 색상: 0–${f.maxCount}건 (모든 쪽 동일)`,.8,7.4,14.3,.3,12,{color:C.muted});
  }
  function insights(s,title,items,note) {
    line(s,11.35,1.5,11.35,8.25);txt(s,title,11.63,1.62,3.85,.43,23,{bold:true});
@@ -154,7 +154,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    else if(f.kind==='stat'){txt(s,f.value,1,2.1,14,1.5,66,{bold:true,color:C.teal,align:'center'});txt(s,f.description,2,4.1,12,1.3,29,{align:'center'});}
    else if(f.kind==='case'&&f.analysis){const c=f.analysis;nativeScene(s,f.record,.65,2.15,7.4,4.2);txt(s,`보고 ${f.record.id} · ${SEVERITY[f.record.severity]}`,8.35,1.95,6.8,.4,17,{bold:true});txt(s,'보고된 사고 순서',8.35,2.5,6.8,.35,20,{bold:true,color:C.blue});txt(s,c.facts.map((t,i)=>`${i+1}. ${t}`).join('\n'),8.35,2.99,6.8,1.72,16,{fit:'shrink'});txt(s,'차량·환경 측면의 확인할 문제 가능성',8.35,4.95,6.8,.35,18,{bold:true,color:C.blue});txt(s,[...c.vehicleHypotheses,...c.environmentHypotheses].map(t=>'• '+t).join('\n'),8.35,5.45,6.8,2.15,14,{fit:'shrink'});txt(s,c.limits,.8,6.65,7.2,.95,12,{color:C.muted,fit:'shrink'});}
    else if(f.kind==='case'){nativeScene(s,f.record,.8,2.55,6.4,4.5);txt(s,`${f.record.company} · ${f.record.month} · 보고 ${f.record.id}`,7.5,1.95,7.4,.55,18,{bold:true});txt(s,'사고 상황',7.5,2.83,7.2,.4,22,{bold:true,color:C.blue});txt(s,f.case.summary,7.5,3.45,7.2,1.65,f.case.summary.length>110?18:21);txt(s,'확인할 점',7.5,5.35,7.2,.4,21,{bold:true,color:C.blue});txt(s,f.case.caution,7.5,5.95,7.2,1.25,18,{color:C.muted});}
-   txt(s,f.note||'',.8,7.88,14.4,.52,f.id==='state-severity'?10.5:12,{color:C.muted});notes(s,[f]);
+   txt(s,f.kind==='heatmap'?'가로축 ADS · 세로축 상대차. 제외는 히트맵에만 적용하며 전체 분모를 유지합니다. 제외한 칸은 0건과 구분합니다. 선택 내역·집계 기준·원문 보고번호는 발표자 노트에 수록합니다.':f.note||'',.8,7.88,14.4,.52,f.id==='state-severity'?10.5:12,{color:C.muted});notes(s,[f]);
  }
  function analysisDetailPage(f,index){
   const c=f.analysis,s=base(`${f.record.id} · 확인 자료와 개선 방향`,'사례별 검토 초안 · 차량·환경 가설은 추가 자료로 확인',index,`${SEVERITY[f.record.severity]}`);
