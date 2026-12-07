@@ -12,16 +12,16 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261203.02';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261203.02';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.10';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261207.11';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
-import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.10';
-import {buildPptx} from './export-pptx.mjs?v=20261207.10';
+import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.11';
+import {buildPptx} from './export-pptx.mjs?v=20261207.11';
 
-import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.10';
-import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.10';
-import {movementHeatmap,REAR_END_NOTE,heatmapSelection,heatmapCellKeys} from './structured-collision.mjs?v=20261207.10';
-import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.10';
-import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.10';
+import {otherSituationKeys,situationItems,situationListRows,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.11';
+import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.11';
+import {movementHeatmap,REAR_END_NOTE,heatmapSelection,heatmapCellKeys} from './structured-collision.mjs?v=20261207.11';
+import {heatmapTable,bindHeatmap,readHeatmapSelection,saveHeatmapSelection} from './movement-heatmap.mjs?v=20261207.11';
+import {COLLISION_BASES,collisionBasis,structuredCollision,structuredSummary,compactStructuredItems,structuredDataRow,structuredAudit,censusComparison,previousCensus,STRUCTURED_NOTE} from './structured-collision.mjs?v=20261207.11';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,7 +110,7 @@ function overviewReport(rows){
   const lightN=a.lighting.reduce((n,x)=>n+x.count,0);
   const surface=surfaceSummary(rows),environment=environmentSummary(rows);
   const light=a.lighting.map(x=>({...x,label:LIGHTING[x.key],color:({Daylight:'#64b5a3','Dark - Lighted':'#287ea8','Dawn / Dusk':'#d6a655','Dark - Not Lighted':'#29465e'})[x.key]||'#a9bbc3'}));
-  const body=`<div class="report-columns"><div class="report-main overview-main">${section('01','충돌대상별 사고 구성',`전체 ${num(n)}건`)}${bars(a.counterparts,n)}<div class="split-bottom"><section>${section('02',structured?'자동차 사고 상황':'자동차 상대 대표 상황')} ${bars(mainTypes,car,{compact:true})}<p class="small-note">${structured?`분모: 자동차 상대 ${num(car)}건 · 단일 조합 ${num(s.single)}건.<br>${esc(situationPage.note)}`:`분모: 자동차 상대 ${num(car)}건. 두 후미추돌 유형을 합산.<br>세부 8유형·연도별 집계는 아래 상세표에서 확인.`}</p></section><section>${section('03','발생환경')}<div class="stack-label"><b>장소</b><span>전체 ${num(n)}건</span></div>${stack(place.compact,n)}<div class="stack-label"><b>주·야간</b><span>신고 시각 기준</span></div>${stack(time,n)}<div class="stack-label"><b>기상</b><span>양식별 변수 연결</span></div>${stack(environment.weatherPattern.filter(x=>x.count),n)}<div class="stack-label"><b>도로조건</b><span>양식별 변수 연결</span></div>${stack(environment.roadPattern.filter(x=>x.count),n)}<p class="small-note">주간 06:00–17:59 / 야간 18:00–05:59.</p></section></div></div>${insightBlock('overview')}</div>`;
+  const body=`<div class="report-columns"><div class="report-main overview-main">${section('01','충돌대상별 사고 구성',`전체 ${num(n)}건`)}${bars(a.counterparts,n)}<div class="split-bottom"><section class="${structured?'overview-situations-eight':''}">${section('02',structured?'자동차 사고 상황':'자동차 상대 대표 상황')} ${bars(mainTypes,car,{compact:true})}<p class="small-note">${structured?`분모: 자동차 상대 ${num(car)}건 · 접촉부위별 구분.<br>${esc(situationPage.note)}`:`분모: 자동차 상대 ${num(car)}건. 두 후미추돌 유형을 합산.<br>세부 8유형·연도별 집계는 아래 상세표에서 확인.`}</p></section><section>${section('03','발생환경')}<div class="stack-label"><b>장소</b><span>전체 ${num(n)}건</span></div>${stack(place.compact,n)}<div class="stack-label"><b>주·야간</b><span>신고 시각 기준</span></div>${stack(time,n)}<div class="stack-label"><b>기상</b><span>양식별 변수 연결</span></div>${stack(environment.weatherPattern.filter(x=>x.count),n)}<div class="stack-label"><b>도로조건</b><span>양식별 변수 연결</span></div>${stack(environment.roadPattern.filter(x=>x.count),n)}<p class="small-note">주간 06:00–17:59 / 야간 18:00–05:59.</p></section></div></div>${insightBlock('overview')}</div>`;
   return slide('ADS 사고유형 및 충돌특성','충돌대상 · 사고 상황 · 발생환경을 같은 분석대상에서 확인',`${analysisBasis(state.filter).short} · N=${num(n)}`,body,'01');
 }
 
@@ -482,7 +482,7 @@ function structuredSupport(rows){
 
 function overviewPagination(){
  const p=overviewSituationPage(structuredSummary(selected()),state.filter);
- return `<div class="report-pagination"><b>요약 화면의 사고 상황</b><span>${p.page+1}/${p.pageCount}쪽 · 전체 ${p.total}개 표시 항목</span><button data-action="overview-prev" ${p.page===0?'disabled':''}>이전 상황</button><button data-action="overview-next" ${p.page===p.pageCount-1?'disabled':''}>다음 상황</button><small>요약 페이지 저장은 현재 쪽 / 전체 유형은 아래 전체 상황 PPTX</small></div>`;
+ return `<div class="report-pagination"><b>요약 화면의 사고 상황 · 8개씩</b><span>${p.page+1}/${p.pageCount}쪽 · 전체 ${p.total}개 표시 항목</span><button data-action="overview-prev" ${p.page===0?'disabled':''}>이전 상황</button><button data-action="overview-next" ${p.page===p.pageCount-1?'disabled':''}>다음 상황</button><small>요약 페이지 저장은 현재 쪽 / 전체 유형은 아래 전체 상황 PPTX</small></div>`;
 }
 function figurePagination(f){
  const pages=paginateCollisionFigure(f),index=Math.min(state.figurePage,pages.length-1);if(pages.length===1)return '';

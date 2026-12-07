@@ -1,5 +1,5 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.10';
-import {heatColor} from './movement-heatmap.mjs?v=20261207.10';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure} from './structured-collision.mjs?v=20261207.11';
+import {heatColor} from './movement-heatmap.mjs?v=20261207.11';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -9,9 +9,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.10';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.11';
 
-import {insightSummary} from './extended.mjs?v=20261207.10';
+import {insightSummary} from './extended.mjs?v=20261207.11';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -107,7 +107,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
      section(s,'02',structured?'자동차 사고 상황':'자동차 상대 대표 상황',.55,4.95,4.95);
      const rear=a.scenarios.filter(x=>['01','02'].includes(x.key)).reduce((n,x)=>n+x.count,0),lead=[{label:'정지·주행·감속 후미추돌',count:rear},...['03','04','05'].map(k=>a.scenarios.find(x=>x.key===k))];lead.push({label:'그 외 대조 확인',count:a.scenarios.filter(x=>['06','07','08','R'].includes(x.key)).reduce((n,x)=>n+x.count,0)},{label:'미확정·미검토',count:a.scenarios.filter(x=>['C','I','U'].includes(x.key)).reduce((n,x)=>n+x.count,0)});
      if(structured)lead.splice(0,lead.length,...overviewSituationPage(cs,filter).items);
-     bar(s,{items:lead,denominator:a.cars.length},.5,5.47,5.1,2.12,10);txt(s,structured?`자동차 상대 ${fmt(cs.total)}건 · 단일 조합 ${fmt(cs.single)}건\n${overviewSituationPage(cs,filter).note}`:`분모: 자동차 상대 ${fmt(a.cars.length)}건\n세부 8유형은 개별 그림과 CSV에서 확인`,.6,7.75,4.9,.43,10,{color:C.muted});
+     bar(s,{items:lead,denominator:a.cars.length},.5,structured?5.43:5.47,5.1,structured?2.62:2.12,structured?9:10);txt(s,structured?`자동차 상대 ${fmt(cs.total)}건 · 접촉부위별 구분\n${overviewSituationPage(cs,filter).note}`:`분모: 자동차 상대 ${fmt(a.cars.length)}건\n세부 8유형은 개별 그림과 CSV에서 확인`,.6,structured?8.08:7.75,4.9,structured?.3:.43,structured?8:10,{color:C.muted});
      section(s,'03','발생환경',5.85,4.95,5.2);
      const place=placeSummary(rows).compact;
      const env=[['장소',place,rows.length],['주·야간',byId.get('day-night').items,rows.length],['기상',byId.get('weather-overview').items,rows.length],['도로조건',byId.get('road-overview').items,rows.length]];

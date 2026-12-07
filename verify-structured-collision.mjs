@@ -111,7 +111,7 @@ test('selection is stable across filters and newly encountered types stay separa
 });
 test('pagination covers every item exactly once without changing denominators or totals',()=>{
  for(const id of ['collision-form','collision-movements']){const f=figureCatalog(model,filter).find(x=>x.id===id),pages=paginateCollisionFigure(f),field=f.kind==='bar'?'items':'rows';assert.ok(pages.length>1);assert.deepEqual(pages.flatMap(p=>p[field]),f[field]);assert.ok(pages.every(p=>p.denominator===814));assert.ok(pages.every(p=>p[field].length<10));}
- const s=structuredSummary(rows),pages=Array.from({length:overviewSituationPage(s).pageCount},(_,collisionPage)=>overviewSituationPage(s,{collisionPage}));assert.equal(pages.flatMap(p=>p.items).reduce((n,x)=>n+x.count,0),814);assert.equal(overviewSituationPage(s,{collisionPage:9999}).page,pages.length-1);
+ const s=structuredSummary(rows),pages=Array.from({length:overviewSituationPage(s).pageCount},(_,collisionPage)=>overviewSituationPage(s,{collisionPage}));assert.equal(pages[0].items.length,8);assert.ok(pages.every(p=>p.items.length<=8));assert.deepEqual(pages.flatMap(p=>p.items),compactStructuredItems(s));assert.equal(pages.flatMap(p=>p.items).reduce((n,x)=>n+x.count,0),814);assert.equal(overviewSituationPage(s,{collisionPage:9999}).page,pages.length-1);
 });
 test('all PPTX pages and CSV contain the complete selected grouping, without loss or duplication',async()=>{
  const s=structuredSummary(rows),selected=s.situations.slice(7).map(x=>x.key),f={...filter,collisionOtherKeys:selected};

@@ -158,8 +158,8 @@ export function situationListRows(summary,filter={}){
  return summary.situations.map(x=>({유형코드:x.key,사고상황:x.label,보고자료표시:other.has(x.key)?USER_OTHER_LABEL:x.label,기타선택:other.has(x.key)?'선택':'미선택',건수:x.count,분모:summary.total,구성비:pct(x.count,summary.total),정보상태:x.quality,ADS움직임원값:x.svSources.join(';'),상대움직임원값:x.cpSources.join(';'),보고번호:x.ids.join(';')}));
 }
 export function overviewSituationPage(summary,filter={}){
- const all=compactStructuredItems(summary,filter),pageCount=Math.max(1,Math.ceil(all.length/5)),page=Math.max(0,Math.min(pageCount-1,Math.trunc(Number(filter.collisionPage)||0)));
- return {items:all.slice(page*5,page*5+5),page,pageCount,total:all.length,note:`유형 ${all.length}개 · ${page+1}/${pageCount}쪽 · 전체 목록/전체 상황 PPTX에서 모두 확인`};
+ const size=8,all=compactStructuredItems(summary,filter),pageCount=Math.max(1,Math.ceil(all.length/size)),page=Math.max(0,Math.min(pageCount-1,Math.trunc(Number(filter.collisionPage)||0)));
+ return {items:all.slice(page*size,page*size+size),page,pageCount,total:all.length,note:`유형 ${all.length}개 · ${page+1}/${pageCount}쪽 · 한 번에 ${size}개 표시 · 전체 목록에서 모두 확인`};
 }
 export function paginateCollisionFigure(f){
  if(f.kind==='heatmap'){
