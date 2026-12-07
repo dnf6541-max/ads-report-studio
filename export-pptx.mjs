@@ -1,4 +1,4 @@
-import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems} from './structured-collision.mjs?v=20261207.02';
+import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems} from './structured-collision.mjs?v=20261207.03';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
@@ -8,9 +8,9 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.02';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.03';
 
-import {insightSummary} from './extended.mjs?v=20261207.02';
+import {insightSummary} from './extended.mjs?v=20261207.03';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -33,7 +33,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  const empty=(s,x=.6,y=2,w=10.3,h=4)=>{txt(s,'선택 범위에 확인된 사고가 없습니다',x,y,w,.5,24,{bold:true});txt(s,'기간·회사를 변경해 주세요. 자료가 없을 때 예시 수치를 채우지 않습니다.',x,y+.8,w,h-.8,16,{color:C.muted});};
  function bar(s,f,x,y,w,h,fs=13) {
    if(!f||!f.items.length||!f.items.some(v=>v.count)){txt(s,'해당 자료 없음',x,y+.2,w,.4,fs,{color:C.muted});return;}
-   const labels=f.items.map(d=>`${d.label||d.key}${f.denominator!=null?` (${pct(d.count,f.denominator)}%)`:''}`);
+   const labels=f.items.map(d=>`${d.contactLabel?`${d.title}\n(${d.contactLabel})`:d.label||d.key}${f.denominator!=null?` (${pct(d.count,f.denominator)}%)`:''}`);
    s.addChart(pptx.ChartType.bar,[{name:'보고 건수',labels,values:f.items.map(d=>d.count)}],{x,y,w,h,barDir:'bar',barGrouping:'clustered',barGapWidthPct:48,catAxisLabelFontFace:font,catAxisLabelFontSize:fs,catAxisLabelColor:C.navy,catAxisLineShow:false,catAxisMajorTickMark:'none',catAxisMinorTickMark:'none',catAxisLabelPos:'low',catAxisLabelFrequency:'1',catAxisOrientation:'maxMin',valAxisHidden:true,valAxisLineShow:false,valGridLine:{style:'none'},catGridLine:{style:'none'},showLegend:false,showValue:true,dataLabelPosition:'outEnd',dataLabelFormatCode:'0"건"',dataLabelFontSize:fs-1,dataLabelColor:C.navy,showTitle:false,chartColors:palette,chartArea:{fill:{color:C.white},border:{color:C.white,pt:0}},plotArea:{fill:{color:C.white},border:{color:C.white,pt:0}},showBorder:false,showCatName:false,lang:'ko-KR',showMarker:false});
  }
  function stack(s,items,total,x,y,w,h=.32,fs=10) {
@@ -42,7 +42,8 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  }
  function table(s,f,x,y,w,h,fs=13) {
    const data=[f.columns.map(t=>({text:String(t),options:{bold:true,color:C.navy,fill:C.wash}})),...f.rows.map(r=>r.map(t=>({text:String(t),options:{color:C.navy}})))];
-   s.addTable(data,{x,y,w,h,fontFace:font,fontSize:fs,border:{type:'solid',pt:.55,color:C.line},margin:[4,6,4,6],rowH:h/data.length,color:C.navy,fill:C.white,autoPage:false,breakLine:false,vertAnchor:'middle',bold:false});
+   const colW=f.id==='collision-annual'&&f.columns.length>1?[Math.min(4,w*.45),...Array(f.columns.length-1).fill((w-Math.min(4,w*.45))/(f.columns.length-1))]:undefined;
+   s.addTable(data,{x,y,w,h,...(colW?{colW}:{}),fontFace:font,fontSize:fs,border:{type:'solid',pt:.55,color:C.line},margin:[4,6,4,6],rowH:h/data.length,color:C.navy,fill:C.white,autoPage:false,breakLine:false,vertAnchor:'middle',bold:false});
  }
  function insights(s,title,items,note) {
    line(s,11.35,1.5,11.35,8.25);txt(s,title,11.63,1.62,3.85,.43,23,{bold:true});

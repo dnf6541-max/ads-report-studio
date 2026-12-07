@@ -56,3 +56,7 @@ Narrative는 참고자료로 두고 최신 보고의 양측 접촉부위와 사�
 재현: 저장소 루트에서 `node --test verify-structured-collision.mjs`, `node automation/verify-current.mjs`, `python automation/reviews/2026-12-07-structured-collision/verify-independent.py`.
 
 검토 파일: `summary.json`(범위·합계), `results.json`(501건별 분류), `target-501.csv`(원값·이전결과), `sample-checks.json`(14건), `independent-verification.json`(별도 계산), `verification.json`(합계·원자료 일치).
+
+## 화면 유형명 보완
+
+2026.12.07 화면과 CSV·PPTX에 ADS 차량 기준의 쉬운 유형명을 앞에 덧붙였다. 예: 전방추돌 (ADS 전면–상대 후면), 후미추돌 (ADS 후면–상대 전면), 측면충돌 (ADS 측면–상대 전면). 두 차량의 역할은 괄호에 항상 보존한다. 이는 접촉부위 요약 표시이며, 후진·차로변경·회전 등은 양측 움직임 항목에서 확인한다. 실제 충돌 순서나 과실에 대한 새 판정이 아니다. 분류 키·보고 원값·건수와 위 전수 검산 결과는 그대로 유지된다.
