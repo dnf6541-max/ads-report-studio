@@ -1,5 +1,5 @@
 import {DOMESTIC,domesticFigures,domesticAudit} from './domestic-data.mjs?v=20261125.27';
-import {REVIEW_ID,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261215.1';
+import {REVIEW_ID,reviewFigure,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261215.1';
 import {VEHICLE_SUMMARY_ID,VEHICLE_SUMMARY_TYPES,vehicleCollisionSummary,vehicleSummaryPanel,vehicleSummaryEvidence,vehicleSummaryAudit} from './vehicle-collision-summary.mjs?v=20261207.14';
 import {APPROVAL_KEY,createApproval,applyApprovals} from './manual-review.mjs?v=20261203.02';
 import {reportCases} from './case-analysis.mjs?v=20261125.27';
@@ -232,6 +232,26 @@ function showRecord(id){
   d.querySelector('.dialog-content').insertAdjacentHTML('beforeend',approvalForm(r));bindApprovalForm(r,d);d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
 }
 
+// Only this panel and its export figure depend on the review cohort.
+// Keep unrelated filters, pending group selections and open panels intact.
+function changeReviewCohort(e){
+  const filter={...state.filter,vehicleReview:e.currentTarget.value};
+  const rows=analysisRows(state.model,filter);
+  const panel=$('#vehicle-review'),open=panel.querySelector('details')?.open;
+  const figure=reviewFigure(rows,filter);
+  const markup=reviewedPanel(rows,filter);
+  const figures=allFigures().map(f=>f.id===REVIEW_ID?{...f,...figure}:f);
+  state.filter.vehicleReview=filter.vehicleReview;
+  renderFigures=figures;
+  panel.outerHTML=markup;
+  if(open)$('#vehicle-review details').open=true;
+  $('#vr-cohort').onchange=changeReviewCohort;
+  $('#vr-cohort').focus({preventScroll:true});
+  const option=$('#figure-select option[value="'+REVIEW_ID+'"]');
+  if(option)option.textContent=figure.title;
+  if(state.figureId===REVIEW_ID){state.figurePage=0;refreshFigure();}
+}
+
 function bind(){
   $('#filters').onsubmit=e=>{e.preventDefault();if(state.busy)return;const data=new FormData(e.currentTarget),f={...Object.fromEntries(data),roadway:data.getAll('roadway')};if(f.from&&f.to&&f.from>f.to)return notify('시작월이 종료월보다 늦습니다.');state.filter={...state.filter,...f};state.roadwayOpen=$('#roadway-options').open;state.page=1;state.filter.collisionPage=0;state.figurePage=0;render();};
   $('#filters select[name="basis"]').onchange=()=>$('#filters').requestSubmit();
@@ -239,12 +259,7 @@ function bind(){
   $('#roadway-options').ontoggle=e=>{state.roadwayOpen=e.currentTarget.open;};
   $('#roadway-options').onkeydown=e=>{if(e.key==='Escape'){e.currentTarget.open=false;state.roadwayOpen=false;e.currentTarget.querySelector('summary').focus();}};
   $$('#roadway-options input[name="roadway"]').forEach(input=>{input.onchange=()=>{const id=input.id;$('#filters').requestSubmit();document.getElementById(id)?.focus({preventScroll:true});};});
-  if($('#vr-cohort'))$('#vr-cohort').onchange=e=>{
-    const oldY=$('#vehicle-review').getBoundingClientRect().top;
-    state.filter.vehicleReview=e.target.value;state.figurePage=0;render();
-    window.scrollBy(0,$('#vehicle-review').getBoundingClientRect().top-oldY);
-    $('#vr-cohort').focus({preventScroll:true});
-  };
+  if($('#vr-cohort'))$('#vr-cohort').onchange=changeReviewCohort;
   if($('#contribution-scope'))$('#contribution-scope').onchange=e=>{state.filter.contribution=e.target.value;render();};
   if($('#record-search'))$('#record-search').oninput=e=>{state.query=e.target.value;state.page=1;$('#records-result').innerHTML=recordsResult();};
   if($('#record-scope'))$('#record-scope').onchange=e=>{state.scope=e.target.value;state.page=1;$('#records-result').innerHTML=recordsResult();};
