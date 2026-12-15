@@ -9,7 +9,7 @@ import {contributionSummary,contributionInsights,compactContributionItems} from 
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261203.02';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
 import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261207.14';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261215.1';
 
 import {insightSummary} from './extended.mjs?v=20261207.13';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
@@ -44,7 +44,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  function table(s,f,x,y,w,h,fs=13) {
    const data=[f.columns.map(t=>({text:String(t),options:{bold:true,color:C.navy,fill:C.wash}})),...f.rows.map(r=>r.map(t=>({text:String(t),options:{color:C.navy}})))];
    const firstW=f.id==='collision-movements'?w*.5:Math.min(5,w*.45);
-   const colW=['collision-annual','collision-movements'].includes(f.id)&&f.columns.length>1?[firstW,...Array(f.columns.length-1).fill((w-firstW)/(f.columns.length-1))]:undefined;
+   const colW=f.id==='vehicle-review-7'?[w*.41,w*.29,w*.15,w*.15]:['collision-annual','collision-movements'].includes(f.id)&&f.columns.length>1?[firstW,...Array(f.columns.length-1).fill((w-firstW)/(f.columns.length-1))]:undefined;
    s.addTable(data,{x,y,w,h,...(colW?{colW}:{}),fontFace:font,fontSize:fs,border:{type:'solid',pt:.55,color:C.line},margin:[4,6,4,6],rowH:h/data.length,color:C.navy,fill:C.white,autoPage:false,breakLine:false,vertAnchor:'middle',bold:false});
  }
  function heatmap(s,f){
