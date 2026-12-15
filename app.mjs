@@ -1,5 +1,5 @@
 import {DOMESTIC,domesticFigures,domesticAudit} from './domestic-data.mjs?v=20261125.27';
-import {REVIEW_ID,reviewFigure,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261215.1';
+import {REVIEW_ID,reviewFigure,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261215.3';
 import {VEHICLE_SUMMARY_ID,VEHICLE_SUMMARY_TYPES,vehicleCollisionSummary,vehicleSummaryPanel,vehicleSummaryEvidence,vehicleSummaryAudit} from './vehicle-collision-summary.mjs?v=20261207.14';
 import {APPROVAL_KEY,createApproval,applyApprovals} from './manual-review.mjs?v=20261203.02';
 import {reportCases} from './case-analysis.mjs?v=20261125.27';
@@ -14,10 +14,10 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261203.02';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261203.02';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261215.1';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261215.3';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
 import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261207.13';
-import {buildPptx} from './export-pptx.mjs?v=20261215.1';
+import {buildPptx} from './export-pptx.mjs?v=20261215.3';
 
 import {otherSituationKeys,situationItems,situationListRows,reportSituationType,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
 import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.13';
@@ -299,7 +299,7 @@ document.addEventListener('click',async e=>{
   else if(action==='review-totals'||action==='review-evidence'){
     const summary=reviewedSummary(selected(),state.filter),raw=action==='review-evidence';
     const rows=raw?reviewEvidence(summary,true):figureDataRows(allFigures().find(x=>x.id===REVIEW_ID));
-    download(csvExport(rows.map(r=>({분석범위:selectionLabel(),...r}))),exportName('차대차_7유형_'+(raw?'원자료':'요약')+'_'+summary.total+'건')+'.csv','text/csv;charset=utf-8');
+    download(csvExport(rows.map(r=>({분석범위:selectionLabel(),...r}))),exportName('차대차_8유형_'+(raw?'원자료':'요약')+'_'+summary.total+'건')+'.csv','text/csv;charset=utf-8');
   }
   else if(action==='vehicle-summary-pptx'){await exportPPTX({scope:'figures',figureId:VEHICLE_SUMMARY_ID});}
   else if(action==='vehicle-summary-csv'){const f=allFigures().find(x=>x.id===VEHICLE_SUMMARY_ID);download(csvExport(figureDataRows(f)),exportName('차대차_유형_요약')+'.csv','text/csv;charset=utf-8');}
