@@ -1,0 +1,228 @@
+{
+  "status": "rejected_unpublished_draft",
+  "id": "30270-16650",
+  "raw": {
+    "Report ID": "30270-16650",
+    "Report Version": "1",
+    "Report Type": "5-Day",
+    "Reporting Entity": "Waymo LLC",
+    "Operating Entity": "Waymo LLC",
+    "Incident Date": "SEP-2026",
+    "Incident Time (24:00)": "12:45",
+    "Incident Time - Unknown": " ",
+    "Same Incident ID": "e323ad117f0ef61",
+    "Same Vehicle ID": "f0e157f57c55a5e",
+    "Automation System Engaged?": "ADS",
+    "Engagement Status": "Verified Engaged",
+    "Driver / Operator Type": "None",
+    "Crash With": "First Responder Vehicle",
+    "Highest Injury Severity Alleged": "Property Damage. No Injured Reported",
+    "SV Pre-Crash Movement": "Stopped",
+    "CP Pre-Crash Movement": "Making Right Turn",
+    "SV Precrash Speed (MPH)": "0",
+    "Roadway Type": "Street",
+    "Roadway Surface": "",
+    "Roadway-Wet Surface Condition": " ",
+    "Roadway-No Unusual Conditions": "Y",
+    "Lighting": "",
+    "State": "CA",
+    "City": "San Francisco",
+    "Make": "JAGUAR",
+    "Model": "I-PACE",
+    "Narrative": "On September [XXX], 2026 at 12:45 PM PDT a Waymo Autonomous Vehicle (\"Waymo AV\") operating in San Francisco, California was in a collision involving a motorcycle on [XXX] at [XXX].\n\nThe Waymo AV was traveling southwestbound in the rightmost lane on [XXX] and proceeding straight at a green traffic light at the T-intersection with [XXX]. As the Waymo AV approached the exit of the T-intersection, it began to slow. While the Waymo AV was slowing, a law enforcement motorcyclist, initially stopped facing southeast on [XXX] at a red light at the intersection, initiated a right turn onto [XXX], behind the Waymo AV. The Waymo AV came to a stop, partially in the intersection and partially in the crosswalk across [XXX], and the law enforcement motorcyclist continued turning right onto [XXX], and the front of the motorcycle made contact with the rear right side of the stationary Waymo AV. At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode. The Waymo AV sustained damage.\n\nWaymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away. Waymo may supplement or correct its reporting with additional information as it may become available.",
+    "SV Contact Area - Front Left": " ",
+    "SV Contact Area - Front": " ",
+    "SV Contact Area - Front Right": " ",
+    "SV Contact Area - Left": " ",
+    "SV Contact Area - Right": " ",
+    "SV Contact Area - Rear Left": "Y",
+    "SV Contact Area - Rear": " ",
+    "SV Contact Area - Rear Right": " ",
+    "SV Contact Area - Top": " ",
+    "SV Contact Area - Bottom": " ",
+    "SV Contact Area - Unknown": " ",
+    "CP Contact Area - Front Left": " ",
+    "CP Contact Area - Front": " ",
+    "CP Contact Area - Front Right": "Y",
+    "CP Contact Area - Left": " ",
+    "CP Contact Area - Right": " ",
+    "CP Contact Area - Rear Left": " ",
+    "CP Contact Area - Rear": " ",
+    "CP Contact Area - Rear Right": " ",
+    "CP Contact Area - Top": " ",
+    "CP Contact Area - Bottom": " ",
+    "CP Contact Area - Unknown": " ",
+    "Latitude": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Latitude - Unknown": " ",
+    "Longitude": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Longitude - Unknown": " ",
+    "Address": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Address - Unknown": " ",
+    "City - Unknown": " ",
+    "Zip Code": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Zip Code - Unknown": " ",
+    "Roadway Description": "",
+    "Roadway-Degraded Surface": " ",
+    "Roadway-Missing/Degraded Marking": " ",
+    "Roadway-Other-See Narrative": " ",
+    "Roadway-Traffic Incident": " ",
+    "Roadway-Unknown": " ",
+    "Roadway-Work Zone": " ",
+    "Weather - Clear": " ",
+    "Weather - Snow": " ",
+    "Weather - Cloudy": " ",
+    "Weather - Partly Cloudy": "Y",
+    "Weather - Fog/Smoke": "",
+    "Weather - Fog/Smoke/Haze": " ",
+    "Weather - Rain": " ",
+    "Weather - Severe Wind": " ",
+    "Weather - Dust Storm": " ",
+    "Weather - Severe Hurricane": " ",
+    "Weather - Structure-Indoor": " ",
+    "Weather - Unk - See Narrative": " ",
+    "Weather - Unknown": "",
+    "Weather - Other": "",
+    "Weather - Other Text": "",
+    "Within ODD?": "Yes",
+    "Within ODD? - CBI": " ",
+    "Data Availability - EDR": " ",
+    "Data Availability - Police Rpt": " ",
+    "Data Availability - Telematics": "Y",
+    "Data Availability - Complaints": " ",
+    "Data Availability - Video": "Y",
+    "Data Availability - Other": "Y",
+    "Data Availability - No Data": " ",
+    "Data Availability - Unknown": " "
+  },
+  "draft": {
+    "decision": "include",
+    "reason": "Narrative가 충돌 당시 Level 4 ADS의 자율 모드 작동을 명시하므로 포함한다. 구조화 필드의 ADS·Verified Engaged·운영자 None만으로 판단한 것이 아니다. SV의 Stopped·0 MPH와 CP의 Making Right Turn은 서술의 충돌 시점 움직임과 부합한다. 접촉 부위의 좌우 상충은 ADS 작동 여부와 별도로 유지한다. 인적 인수나 원격 직접 운전은 보고되지 않아 제어 전환 세부분류는 적용하지 않는다.",
+    "evidence": [
+      "At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode."
+    ],
+    "scenario": {
+      "status": "not_applicable",
+      "code": "",
+      "reasonKo": "상대가 법집행기관 이륜차로 명시되어 자동차 대상 시나리오 코드 01–08/R는 적용하지 않는다. 별도로 접촉 부위에는 상충이 있다. SV 접촉 표시는 Rear Left=Y인데 Narrative는 오른쪽 뒤를 명시한다. CP의 Front Right=Y는 Narrative의 앞부분이라는 표현과 양립하지만, 서술만으로 오른쪽 앞까지 확인되지는 않는다.",
+      "evidence": [
+        "a law enforcement motorcyclist, initially stopped facing southeast on [XXX] at a red light at the intersection, initiated a right turn onto [XXX], behind the Waymo AV.",
+        "the front of the motorcycle made contact with the rear right side of the stationary Waymo AV."
+      ]
+    },
+    "control": {
+      "controlCategory": "unreviewed",
+      "controlDetail": "other",
+      "controlEvidence": [
+        "At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode."
+      ],
+      "reasonCategories": [
+        "not_specified"
+      ]
+    },
+    "contribution": {
+      "tier": "none",
+      "typeLabelKo": "기여 후보 미선정",
+      "summaryKo": "AV가 교차로 출구 부근에서 감속하고 교차로·횡단보도에 걸쳐 정지한 사실은 보고되지만, ADS 오류나 차량 하드웨어 고장은 명시되지 않았다. 우회전하던 이륜차가 정지 AV에 접촉했다는 사실만으로 시스템 문제 또는 기동·접촉 기여 후보를 선정하지 않는다.",
+      "evidence": [
+        "As the Waymo AV approached the exit of the T-intersection, it began to slow.",
+        "The Waymo AV came to a stop, partially in the intersection and partially in the crosswalk across [XXX], and the law enforcement motorcyclist continued turning right onto [XXX], and the front of the motorcycle made contact with the rear right side of the stationary Waymo AV."
+      ],
+      "uncertaintyKo": "후보 미선정은 무과실이나 ADS의 무기여 판정이 아니다. 감속·정지 이유, 정지 위치의 선택 근거, 상대 이륜차에 대한 인지·예측 및 실제 접촉 부위는 추가 확인이 필요하다."
+    },
+    "detail": {
+      "evidence": [
+        "The Waymo AV was traveling southwestbound in the rightmost lane on [XXX] and proceeding straight at a green traffic light at the T-intersection with [XXX].",
+        "As the Waymo AV approached the exit of the T-intersection, it began to slow.",
+        "While the Waymo AV was slowing, a law enforcement motorcyclist, initially stopped facing southeast on [XXX] at a red light at the intersection, initiated a right turn onto [XXX], behind the Waymo AV.",
+        "The Waymo AV came to a stop, partially in the intersection and partially in the crosswalk across [XXX], and the law enforcement motorcyclist continued turning right onto [XXX], and the front of the motorcycle made contact with the rear right side of the stationary Waymo AV.",
+        "At the time of the impact, the Waymo AV's Level 4 ADS was engaged in autonomous mode.",
+        "The Waymo AV sustained damage.",
+        "Waymo is reporting this crash under Request No. 1 of Standing General Order 2021-01 because a vehicle involved was towed away.",
+        "Waymo may supplement or correct its reporting with additional information as it may become available."
+      ],
+      "facts": [
+        "AV는 남서쪽 방향 최우측 차로에서 녹색 신호에 T자 교차로를 직진하다 출구 부근에서 감속했다.",
+        "법집행기관 이륜차는 처음에는 남동쪽을 향해 적색 신호에 정지해 있었고, AV가 감속하는 동안 AV 뒤로 우회전을 시작했다.",
+        "AV는 교차로와 횡단보도에 일부 걸친 상태로 정지했다. 이륜차는 우회전을 계속했고, 그 앞부분이 정지한 AV의 뒤쪽에 접촉했다.",
+        "충돌 당시 ADS는 자율 모드로 작동 중이었다. 구조화된 충돌 전 움직임은 SV 정지, CP 우회전이며 SV 속도는 0 MPH로 기재되어 있다.",
+        "양측 접촉 플래그에서 Y로 표시된 부위는 SV Rear Left와 CP Front Right뿐이다. SV의 왼쪽 뒤 표시는 Narrative의 오른쪽 뒤와 상충한다. CP의 오른쪽 앞 표시는 서술의 앞부분과 범위상 양립한다. 다른 항목의 공란을 접촉 부재의 확정으로 해석하지 않는다.",
+        "AV 손상이 보고되었다. 관련 차량의 견인이 SGO 보고 사유로 제시되지만, 어느 차량이 어떤 이유로 견인되었는지는 특정되지 않았다.",
+        "감속·정지의 이유는 설명되지 않았으며, 보고자는 추가 정보에 따라 내용을 보완하거나 정정할 수 있다고 밝혔다."
+      ],
+      "vehicleHypotheses": [
+        "AV가 출구 부근에서 감속·정지를 선택한 입력과 목적은 무엇이며, 당시 인지·예측·계획 결과와 실제 제동 명령이 일치했는가?",
+        "후방에서 우회전하는 이륜차를 언제 인식했고, 그 예상 경로와 AV 정지 위치의 관계를 위험 평가에 어떻게 반영했는가?"
+      ],
+      "environmentHypotheses": [
+        "실제 우회전 경로와 AV 정지 위치 사이의 여유 공간은 어느 정도였으며, 차로·횡단보도 배치가 두 차량의 공간 중첩에 관련되었는가?",
+        "회전 중인 이륜차에서 AV의 감속·정지를 확인할 수 있었는가? 시야 제한의 존재 여부는 영상과 현장 확인으로 검증할 수 있는가?"
+      ],
+      "dataNeeded": [
+        {
+          "question": "AV가 감속하고 교차로·횡단보도에 걸쳐 정지한 이유는 무엇인가?",
+          "material": "보고된 텔레매틱스·영상과, 추가 확보가 필요한 동기화된 ADS 인지·예측·계획 로그 및 제동 명령 기록. 신호 인식, 정지 목표 위치와 실제 정지 위치를 대조한다."
+        },
+        {
+          "question": "AV의 실제 접촉 부위는 왼쪽 뒤인가, 오른쪽 뒤인가? 이륜차의 세부 접촉 부위는 어디인가?",
+          "material": "충돌 전후 영상, 양측 차량 손상 사진, 접촉 흔적 기록 및 접촉 플래그 입력 원자료. Narrative와 구조화 필드의 좌우 불일치를 확인한다."
+        },
+        {
+          "question": "감속 시작, 이륜차 우회전 시작, AV 완전 정지와 접촉의 시간 간격 및 상대 움직임은 어떠했는가?",
+          "material": "시간 동기화된 전후방 영상과 차량 운동 기록. 가능한 경우 교차로 영상·신호 운영 기록을 확보하되, 현재 확보 여부는 확인이 필요하다."
+        },
+        {
+          "question": "정지 위치와 우회전 경로의 실제 공간 관계 및 시야 조건은 어떠했는가?",
+          "material": "비식별화된 실측 현장도, 차로·횡단보도 경계, 차량 정지 위치와 회전 궤적을 확인할 수 있는 영상. [XXX]로 가려진 위치나 도로 형상을 추정해 채우지 않는다."
+        },
+        {
+          "question": "견인된 차량은 어느 차량이며, 견인 사유가 사고 원인과 관련되는가?",
+          "material": "견인 기록, 양측 손상 조사와 정비 진단 자료. 사고 전 결함, 충돌로 생긴 손상 및 운행 복귀를 위한 수리 권고를 구분한다."
+        }
+      ],
+      "improvements": {
+        "vehicle": [
+          "교차로 출구에서의 감속·정지 판단을 후방 이륜차의 우회전 경로와 함께 재현하여, 인지·예측 및 정지 위치 선택의 개선 필요성을 검토한다.",
+          "전방 신호와 통행 안전을 유지하는 범위에서 교차로·횡단보도 점유 및 후방 접근 위험을 함께 점검하는 회귀시험을 마련한다. 현재 자료만으로 정지 대신 통과하도록 변경할 근거는 없다."
+        ],
+        "environment": [
+          "현장 실측으로 우회전 경로, 횡단보도 경계와 시야를 확인하고, 문제가 확인되는 경우에 한해 유도 표시나 시야 확보 조치의 필요성을 관계기관과 검토한다."
+        ],
+        "operation": [
+          "영상·손상 사진과 양측 접촉 플래그를 대조하는 보고 검증 절차를 적용하고, SV 후부 좌우 불일치를 정정하거나 미해결 상태로 명시한다.",
+          "교차로·횡단보도에 걸친 정지와 후방 이륜차 우회전이 겹치는 사례의 기록 보존·재현 검토를 강화한다.",
+          "견인 대상과 사유를 확인하여 사고 원인 분석과 수리·운행 복귀 판단을 분리한다."
+        ]
+      },
+      "limits": "5-Day 최초 보고이며 추가 보완·정정 가능성이 명시되어 있다. 충돌 시 ADS 작동은 확인되지만, 정지 이유·정밀 궤적·충돌각과 접촉 부위의 좌우는 확정할 수 없다. 적색 신호에 정지했다가 우회전했다는 서술만으로 신호위반이나 긴급출동 상태를 판단하지 않는다. 법적 과실을 배분하지 않으며, 제시한 개선안의 사고 예방 효과도 입증된 것으로 보지 않는다.",
+      "scene": {
+        "setting": "intersection",
+        "motion": "stopped",
+        "targetKind": "vehicle",
+        "targetLabel": "법집행기관 이륜차",
+        "relation": "behind",
+        "stages": [
+          "AV가 남서쪽 방향 최우측 차로에서 녹색 신호에 T자 교차로를 직진했다.",
+          "AV가 출구 부근에서 감속하는 동안, 남동쪽을 향해 적색 신호에 정지해 있던 이륜차가 AV 뒤로 우회전을 시작했다.",
+          "AV가 교차로·횡단보도에 걸쳐 정지한 뒤에도 이륜차는 우회전을 계속했고, 앞부분이 AV 뒤쪽에 접촉했다. 뒤쪽 접촉 부위의 좌우는 서술과 플래그가 상충한다."
+        ],
+        "caption": "직진 후 감속·정지한 AV 뒤로 이륜차가 우회전하며 접촉한 관계를 나타낸다. 실측 배치나 충돌각을 뜻하지 않으며, AV 후부의 좌우 접촉 위치는 미확정이다.",
+        "geometryUnknown": [
+          "[XXX]로 가려진 도로명과 정확한 교차로 배치",
+          "차로·횡단보도 경계에 대한 AV 정지 위치의 실측값",
+          "이륜차의 회전 반경, 두 차량의 간격과 충돌각",
+          "Narrative의 오른쪽 뒤와 SV 접촉 플래그의 왼쪽 뒤 중 실제 접촉 부위"
+        ],
+        "evidence": [
+          "The Waymo AV was traveling southwestbound in the rightmost lane on [XXX] and proceeding straight at a green traffic light at the T-intersection with [XXX].",
+          "While the Waymo AV was slowing, a law enforcement motorcyclist, initially stopped facing southeast on [XXX] at a red light at the intersection, initiated a right turn onto [XXX], behind the Waymo AV.",
+          "The Waymo AV came to a stop, partially in the intersection and partially in the crosswalk across [XXX], and the law enforcement motorcyclist continued turning right onto [XXX], and the front of the motorcycle made contact with the rear right side of the stationary Waymo AV."
+        ],
+        "roadConfirmed": true,
+        "waterFilled": false
+      }
+    }
+  },
+  "errors": [
+    "automobile scenario omitted"
+  ]
+}
