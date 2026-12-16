@@ -1,5 +1,5 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
-import {REVIEW_ID,reviewFigure,reviewSummaryCSV} from './vehicle-review.mjs?v=20261215.3';
+import {REVIEW_ID,reviewFigure,reviewSummaryCSV} from './vehicle-review.mjs?v=20261216.1';
 import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261207.14';
 import {domesticFigures} from './domestic-data.mjs?v=20261125.27';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261125.27';
@@ -80,7 +80,7 @@ export function figureCatalog(model,filter={}) {
  ];
  const byId=new Map(rows.map(r=>[r.id,r]));
  for(const c of reportCases(rows,model.pkg.cases))if(byId.has(c.id)){const r=byId.get(c.id);figs.push({id:'case-'+r.id,tab:'cases',kind:'case',title:c.category,record:r,case:c,note:`보고 ${r.id} / 경위 v${r.narrativeVersion}. 원문을 요약한 개략도이며 법적 과실 판정이 아님.`});}
- return [...figs,...scenarioFigures(rows),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(rows,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:f.id===REVIEW_ID?'후진 신고 우선 8유형':f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(filter).key,basisLabel:f.tab==='domestic'?'국내 공식 발표자료':analysisBasis(filter).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
+ return [...figs,...scenarioFigures(rows),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(rows,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:f.id===REVIEW_ID?'후진 신고와 사고 경위 대조 8유형':f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(filter).key,basisLabel:f.tab==='domestic'?'국내 공식 발표자료':analysisBasis(filter).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
 }
 function figureDataRowsCore(f) {
  if(f.id===REVIEW_ID)return reviewSummaryCSV(f);
