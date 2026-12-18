@@ -4,7 +4,7 @@ import {diffLatest,eligibleSingleton,reservationAvailable,requestUpperBound} fro
 import {validateDraft,toReview} from './review-contract.mjs';
 import {buildModel,canonical,sha256,selectFields} from '../analysis.mjs';
 import {scenarioEvidence} from '../scenario-review.mjs';
-import {caseAnalysis,reportCases} from '../case-analysis.mjs';
+import {caseAnalysis,caseAnalysisMarkup,reportCases} from '../case-analysis.mjs';
 import {controlEvidence} from '../extended.mjs';
 const raw={'Report ID':'TEST-1','Report Version':'1','Report Type':'Monthly','Automation System Engaged?':'ADS','Incident Date':'OCT-2026','Reporting Entity':'Test','Crash With':'Passenger Car','SV Pre-Crash Movement':'Stopped','CP Pre-Crash Movement':'Proceeding Straight','SV Contact Area - Rear':'Y','CP Contact Area - Front':'Y','Roadway Type':'Street',Narrative:'The ADS was stopped. Another car struck its rear. ADS remained engaged at impact.'};
 const quote=raw.Narrative;
@@ -38,6 +38,7 @@ test('validated new review integrates into counts, scenario and scene, then expi
  const g=await toReview(draft(),raw,verify,'test','run');assert.deepEqual(validateDraft(draft(),raw),[]);
  const pkg={reviews:[g],sources:[{era:'current',name:'test',sha256:'new',headers:Object.keys(raw),rows:[raw]}],baselineHashes:{current:'old'},cases:[]};
  const model=await buildModel(pkg);assert.equal(model.ads.length,1);assert.equal(model.impact.length,1);assert.equal(model.impact[0].scenario,'01');assert.equal(scenarioEvidence(model.impact[0]).reviewMethod,'two_pass_llm_full_narrative_contact_review');assert.ok(caseAnalysis(model.impact[0]));
+ assert.match(caseAnalysisMarkup(model.impact[0]),/보고된 사고 순서/);
  const changed={...pkg,sources:[{...pkg.sources[0],rows:[{...raw,'Roadway Type':'Intersection'}]}]};const m2=await buildModel(changed);assert.equal(m2.impact.length,0);assert.equal(m2.pending.length,1);
 });
 test('manual transition and remote operation retain distinct categories',async()=>{

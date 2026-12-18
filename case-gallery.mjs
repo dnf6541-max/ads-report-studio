@@ -1,4 +1,4 @@
-import {caseAnalysis,caseAnalysisMarkup} from './case-analysis.mjs?v=20261218.2';
+import {caseAnalysis,caseAnalysisMarkup} from './case-analysis.mjs?v=20261218.3';
 import {sceneSVG,locationInfo} from './scenes.mjs?v=20261218.2';
 import {SEVERITY} from './analysis.mjs?v=20261203.02';
 import {placeSummary} from './environment.mjs?v=20261203.02';
