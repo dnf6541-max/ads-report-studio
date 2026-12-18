@@ -30,6 +30,12 @@
       "calls": 73,
       "unknownCharge": false,
       "finishedAt": "2026-12-15T02:13:02.281Z"
+    },
+    {
+      "runId": "50195038272",
+      "createdAt": "2026-12-18T00:44:50.480Z",
+      "reservedUSD": 20,
+      "settled": false
     }
   ]
 }
