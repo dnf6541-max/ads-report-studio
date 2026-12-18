@@ -1,0 +1,222 @@
+{
+  "status": "rejected_unpublished_draft",
+  "id": "13781-14043",
+  "raw": {
+    "Report ID": "13781-14043",
+    "Report Version": "2",
+    "Report Type": "Update",
+    "Reporting Entity": "Tesla, Inc.",
+    "Operating Entity": "Tesla Inc",
+    "Incident Date": "JAN-2026",
+    "Incident Time (24:00)": "03:44",
+    "Incident Time - Unknown": " ",
+    "Same Incident ID": "503e75cb2d53661",
+    "Same Vehicle ID": "f6664db32ecb9cb",
+    "Automation System Engaged?": "ADS",
+    "Engagement Status": "Verified Engaged",
+    "Driver / Operator Type": "None",
+    "Crash With": "Other Fixed Object",
+    "Highest Injury Severity Alleged": "Property Damage. No Injured Reported",
+    "SV Pre-Crash Movement": "Lane / Road Departure",
+    "CP Pre-Crash Movement": "",
+    "SV Precrash Speed (MPH)": "9",
+    "Roadway Type": "Street",
+    "Roadway Surface": "",
+    "Roadway-Wet Surface Condition": " ",
+    "Roadway-No Unusual Conditions": " ",
+    "Lighting": "",
+    "State": "TX",
+    "City": "Austin",
+    "Make": "TESLA",
+    "Model": "Model Y",
+    "Narrative": "Summary: This updated report does not report a new incident or make any material changes to the factual record. It only removes confidential or personally identifying information to make the incident narrative publicly available. The Tesla ADS was proceeding straight on a street and the safety monitor requested support to assist with vehicle navigation. The teleoperatorÂ took over vehicle control when the ADS was stopped and proceeded straight on the street. The Tesla vehicle made contact with a temporary barricade for a construction site at approximately 9MPH, scraping the front-left fender and tire. Safety monitor was present and no passengers were inside the vehicle.",
+    "SV Contact Area - Front Left": " ",
+    "SV Contact Area - Front": " ",
+    "SV Contact Area - Front Right": " ",
+    "SV Contact Area - Left": "Y",
+    "SV Contact Area - Right": " ",
+    "SV Contact Area - Rear Left": " ",
+    "SV Contact Area - Rear": " ",
+    "SV Contact Area - Rear Right": " ",
+    "SV Contact Area - Top": " ",
+    "SV Contact Area - Bottom": "Y",
+    "SV Contact Area - Unknown": " ",
+    "CP Contact Area - Front Left": "",
+    "CP Contact Area - Front": "",
+    "CP Contact Area - Front Right": "",
+    "CP Contact Area - Left": "",
+    "CP Contact Area - Right": "",
+    "CP Contact Area - Rear Left": "",
+    "CP Contact Area - Rear": "",
+    "CP Contact Area - Rear Right": "",
+    "CP Contact Area - Top": "",
+    "CP Contact Area - Bottom": "",
+    "CP Contact Area - Unknown": "",
+    "Latitude": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Latitude - Unknown": " ",
+    "Longitude": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Longitude - Unknown": " ",
+    "Address": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Address - Unknown": " ",
+    "City - Unknown": " ",
+    "Zip Code": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Zip Code - Unknown": " ",
+    "Roadway Description": "",
+    "Roadway-Degraded Surface": " ",
+    "Roadway-Missing/Degraded Marking": " ",
+    "Roadway-Other-See Narrative": " ",
+    "Roadway-Traffic Incident": " ",
+    "Roadway-Unknown": " ",
+    "Roadway-Work Zone": "Y",
+    "Weather - Clear": "Y",
+    "Weather - Snow": " ",
+    "Weather - Cloudy": " ",
+    "Weather - Partly Cloudy": " ",
+    "Weather - Fog/Smoke": "",
+    "Weather - Fog/Smoke/Haze": " ",
+    "Weather - Rain": " ",
+    "Weather - Severe Wind": " ",
+    "Weather - Dust Storm": " ",
+    "Weather - Severe Hurricane": " ",
+    "Weather - Structure-Indoor": " ",
+    "Weather - Unk - See Narrative": " ",
+    "Weather - Unknown": "",
+    "Weather - Other": "",
+    "Weather - Other Text": "",
+    "Within ODD?": "Yes",
+    "Within ODD? - CBI": " ",
+    "Data Availability - EDR": " ",
+    "Data Availability - Police Rpt": " ",
+    "Data Availability - Telematics": " ",
+    "Data Availability - Complaints": " ",
+    "Data Availability - Video": "Y",
+    "Data Availability - Other": "Y",
+    "Data Availability - No Data": " ",
+    "Data Availability - Unknown": " "
+  },
+  "draft": {
+    "decision": "non_ads",
+    "reason": "Narrative는 ADS 직진·항법 지원 요청, ADS 정지 중 원격 조작자의 제어 인수와 직진, 바리케이드 접촉 순으로 서술한다. 단순 원격 지원이 아니라 충돌 전 직접 제어 인수가 명시되어 있으므로 충돌 시 ADS 운행 사건에서 제외한다. Automation System Engaged?=ADS와 Engagement Status=Verified Engaged만으로 충돌 시점의 제어를 확정하지 않으며, Driver / Operator Type=None도 실제 제어 주체를 나타내는 근거로 사용하지 않는다.",
+    "evidence": [
+      "The Tesla ADS was proceeding straight on a street and the safety monitor requested support to assist with vehicle navigation.",
+      "The teleoperator\u0017took over vehicle control when the ADS was stopped and proceeded straight on the street.",
+      "The Tesla vehicle made contact with a temporary barricade for a construction site at approximately 9MPH, scraping the front-left fender and tire."
+    ],
+    "scenario": {
+      "status": "not_applicable",
+      "code": "",
+      "reasonKo": "충돌 상대는 자동차가 아니라 공사 현장의 임시 바리케이드이므로 자동차 시나리오 01–08/R을 적용하지 않는다. CP 사전운동과 접촉 플래그의 공란을 자동차의 운동이나 접촉 위치로 보완하지 않는다.",
+      "evidence": [
+        "The Tesla vehicle made contact with a temporary barricade for a construction site at approximately 9MPH, scraping the front-left fender and tire."
+      ]
+    },
+    "control": {
+      "controlCategory": "remote_direct",
+      "controlDetail": "remote_human_driving",
+      "controlEvidence": [
+        "The Tesla ADS was proceeding straight on a street and the safety monitor requested support to assist with vehicle navigation.",
+        "took over vehicle control when the ADS was stopped and proceeded straight on the street."
+      ],
+      "reasonCategories": [
+        "other_stated"
+      ]
+    },
+    "contribution": {
+      "tier": "maneuver_contact_candidate",
+      "typeLabelKo": "고정물 접촉 기동 검토 후보(원격 운전)",
+      "summaryKo": "원격 조작자가 제어를 인수한 뒤 직진하다 임시 바리케이드에 접촉한 사례로, 경로와 차체 여유 공간을 확인할 광의의 기동 검토 후보로만 표시한다. 명시적으로 보고된 ADS 오류나 차량 하드웨어 고장은 없다.",
+      "evidence": [
+        "took over vehicle control when the ADS was stopped and proceeded straight on the street.",
+        "The Tesla vehicle made contact with a temporary barricade for a construction site at approximately 9MPH, scraping the front-left fender and tire."
+      ],
+      "uncertaintyKo": "이 후보 표시는 ADS의 사고 기여나 법적 과실을 뜻하지 않는다. 항법 지원 요청만으로 ADS 오류를 추정할 수 없으며, 접촉 기전과 인수 이전 ADS 운행의 영향도 확인되지 않았다."
+    },
+    "detail": {
+      "evidence": [
+        "The Tesla ADS was proceeding straight on a street and the safety monitor requested support to assist with vehicle navigation.",
+        "took over vehicle control when the ADS was stopped and proceeded straight on the street.",
+        "The Tesla vehicle made contact with a temporary barricade for a construction site at approximately 9MPH, scraping the front-left fender and tire.",
+        "Safety monitor was present and no passengers were inside the vehicle."
+      ],
+      "facts": [
+        "ADS가 도로를 직진하던 중 안전 모니터가 차량 항법 지원을 요청했다. 요청의 구체적인 계기는 서술되지 않았다.",
+        "ADS가 정지한 상태에서 원격 조작자가 차량 제어를 인수한 뒤 직진했고, 이후 약 9 mph에서 공사용 임시 바리케이드에 접촉했다.",
+        "Narrative에 보고된 손상은 앞왼쪽 펜더와 타이어의 긁힘이다.",
+        "SV 사전운동 필드는 Lane / Road Departure이지만 Narrative는 직진을 서술한다. 직진 서술만으로 도로 경계 통과 여부나 이탈 경로를 확정할 수 없다.",
+        "SV 접촉 플래그는 Left와 Bottom에 Y가 있으며 Front Left를 포함한 나머지는 공란이다. CP 사전운동과 접촉 플래그는 모두 공란이다. Bottom 표시를 별도의 하부 충돌이나 손상으로 확대 해석하지 않는다.",
+        "안전 모니터가 있었고 승객은 없었다. Driver / Operator Type=None는 인력 유형 표기이므로 이를 모니터 부재나 충돌 시 ADS 제어의 증거로 해석하지 않는다."
+      ],
+      "vehicleHypotheses": [
+        "원격 운전에서 실행한 경로와 차체·타이어의 점유 범위가 바리케이드와의 통과 여유를 충분히 반영하지 못했을 가능성이 있는가?",
+        "원격 화면의 시야·거리 표현 또는 제어 입력 전달 지연이 접촉 판단에 영향을 주었는가? 관련 기록 없이는 시스템 문제로 판단할 수 없다."
+      ],
+      "environmentHypotheses": [
+        "임시 바리케이드의 실제 배치나 돌출부가 차량의 통과 여유를 제한했는가?",
+        "현장 조명과 바리케이드의 표지·대비가 원격 화면에서의 식별에 영향을 주었는가? 조명과 시인성 상태는 제공 자료로 확인되지 않는다."
+      ],
+      "dataNeeded": [
+        {
+          "question": "원격 제어 인수와 접촉의 정확한 시각 및 당시 제어 상태는 무엇인가?",
+          "material": "ADS 상태, 제어 권한 전환, 원격 조작 명령, 입력 전달 지연 및 접촉 시각을 대조할 수 있는 동기화 로그."
+        },
+        {
+          "question": "항법 지원 요청의 구체적인 사유와 인수 당시 차량의 정지 위치·방향은 무엇인가?",
+          "material": "지원 요청·응답 기록, ADS 정지 전후 주행 기록, 원격 조작 화면 기록. 위치 자료는 비식별화된 형태로 확인."
+        },
+        {
+          "question": "직진 서술, Lane / Road Departure 표시 및 바리케이드 접촉은 실제로 어떻게 연결되는가?",
+          "material": "보고서에서 존재가 표시된 영상 원본, 차량 궤적, 도로 경계와 공사구간 배치 자료, 바리케이드 치수·배치 및 현장 시인성 자료."
+        },
+        {
+          "question": "앞왼쪽 펜더·타이어 긁힘과 Left·Bottom 접촉 플래그는 어떻게 대응하는가?",
+          "material": "차량과 바리케이드의 접촉 흔적 사진, 타이어·하부 점검 기록 및 접촉 플래그 작성 근거."
+        }
+      ],
+      "improvements": {
+        "vehicle": [
+          "원격 운전 화면에서 앞왼쪽 펜더·타이어를 포함한 차량 외곽과 고정물 사이의 여유를 확인할 수 있도록 시야 제공 및 근접 경고 기능을 검토한다.",
+          "저속 원격 운전 중 고정물 근접 시 속도 제한·정지 보조의 적용 조건과 원격 입력 지연 감시 기능을 시험·검토한다."
+        ],
+        "environment": [
+          "공사구간의 바리케이드 배치와 실제 통과 공간을 점검하고, 차량 통행 경로와의 분리 방안을 검토한다.",
+          "현장 조건을 확인한 뒤 바리케이드 표지·반사재·조명과 돌출부 식별성 개선 필요성을 검토한다."
+        ],
+        "operation": [
+          "항법 지원 요청, ADS 정지, 원격 제어 인수·종료를 구분해 기록하고, 실제 제어 권한을 명확히 확인하는 절차를 마련한다.",
+          "공사구간에서 원격 화면으로 통과 여유를 확인할 수 없다면 정지를 유지하고, 경로 확인 후 보수적인 저속 운행을 적용하는 절차를 검토한다."
+        ]
+      },
+      "limits": "서술은 충돌 전 원격 직접 제어를 지지하지만, 동기화 로그·영상·현장 배치가 제공되지 않아 접촉 기전과 도로 이탈·Bottom 표기의 의미는 확정할 수 없다. 비공개 위치를 복원하지 않으며 법적 과실이나 기여율을 판단하지 않는다. 개선안은 검토 제안이지 원인 확정이나 입증된 예방 효과가 아니다.",
+      "scene": {
+        "setting": "road",
+        "motion": "straight",
+        "targetKind": "barrier",
+        "targetLabel": "공사 현장 임시 바리케이드",
+        "relation": "unknown",
+        "stages": [
+          "ADS로 도로를 직진하던 중 안전 모니터가 항법 지원을 요청했다.",
+          "ADS가 정지한 상태에서 원격 조작자가 제어를 인수하여 직진했다.",
+          "약 9 mph에서 임시 바리케이드에 접촉하여 앞왼쪽 펜더와 타이어가 긁혔다."
+        ],
+        "caption": "ADS 직진 및 지원 요청 후 정지 상태에서 원격 제어로 전환했고, 이후 직진 중 공사용 임시 바리케이드에 접촉했다. 실제 배치와 축척은 확인되지 않는다.",
+        "geometryUnknown": [
+          "바리케이드의 차로 내·외 위치와 차량에 대한 상대 배치",
+          "도로 경계와 실제 이탈 경로",
+          "바리케이드의 높이·돌출 형상 및 접촉각",
+          "앞왼쪽 펜더·타이어 긁힘과 Bottom 플래그의 대응 관계"
+        ],
+        "evidence": [
+          "The Tesla ADS was proceeding straight on a street and the safety monitor requested support to assist with vehicle navigation.",
+          "took over vehicle control when the ADS was stopped and proceeded straight on the street.",
+          "The Tesla vehicle made contact with a temporary barricade for a construction site at approximately 9MPH, scraping the front-left fender and tire."
+        ],
+        "roadConfirmed": true,
+        "waterFilled": false
+      }
+    }
+  },
+  "errors": [
+    "decision evidence is missing or not literal",
+    "candidate evidence missing or not ADS at impact"
+  ]
+}

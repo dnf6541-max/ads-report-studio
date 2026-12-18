@@ -1,0 +1,224 @@
+{
+  "status": "rejected_unpublished_draft",
+  "id": "13781-15395",
+  "raw": {
+    "Report ID": "13781-15395",
+    "Report Version": "1",
+    "Report Type": "Monthly",
+    "Reporting Entity": "Tesla, Inc.",
+    "Operating Entity": "Tesla Inc",
+    "Incident Date": "MAY-2026",
+    "Incident Time (24:00)": "14:26",
+    "Incident Time - Unknown": " ",
+    "Same Incident ID": "3da0161f8dfa6a8",
+    "Same Vehicle ID": "0f42040356df48b",
+    "Automation System Engaged?": "ADS",
+    "Engagement Status": "Verified Engaged",
+    "Driver / Operator Type": "Remote (Commercial / Test)",
+    "Crash With": "Pole / Tree",
+    "Highest Injury Severity Alleged": "Property Damage. No Injured Reported",
+    "SV Pre-Crash Movement": "Proceeding Straight",
+    "CP Pre-Crash Movement": "",
+    "SV Precrash Speed (MPH)": "2",
+    "Roadway Type": "Street",
+    "Roadway Surface": "",
+    "Roadway-Wet Surface Condition": " ",
+    "Roadway-No Unusual Conditions": "Y",
+    "Lighting": "",
+    "State": "TX",
+    "City": "Houston",
+    "Make": "TESLA",
+    "Model": "Model Y",
+    "Narrative": "Summary: The Tesla ADS was stopped on a dead end residential road. While the ADS was being supported remotely out of the dead end road, the vehicle entered a grassy slope. As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump. The ADS did not have any passenger present in the vehicle",
+    "SV Contact Area - Front Left": " ",
+    "SV Contact Area - Front": " ",
+    "SV Contact Area - Front Right": "Y",
+    "SV Contact Area - Left": " ",
+    "SV Contact Area - Right": " ",
+    "SV Contact Area - Rear Left": " ",
+    "SV Contact Area - Rear": " ",
+    "SV Contact Area - Rear Right": " ",
+    "SV Contact Area - Top": " ",
+    "SV Contact Area - Bottom": " ",
+    "SV Contact Area - Unknown": " ",
+    "CP Contact Area - Front Left": "",
+    "CP Contact Area - Front": "",
+    "CP Contact Area - Front Right": "",
+    "CP Contact Area - Left": "",
+    "CP Contact Area - Right": "",
+    "CP Contact Area - Rear Left": "",
+    "CP Contact Area - Rear": "",
+    "CP Contact Area - Rear Right": "",
+    "CP Contact Area - Top": "",
+    "CP Contact Area - Bottom": "",
+    "CP Contact Area - Unknown": "",
+    "Latitude": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Latitude - Unknown": " ",
+    "Longitude": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Longitude - Unknown": " ",
+    "Address": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Address - Unknown": " ",
+    "City - Unknown": " ",
+    "Zip Code": "[MAY CONTAIN PERSONALLY IDENTIFIABLE INFORMATION]",
+    "Zip Code - Unknown": " ",
+    "Roadway Description": "",
+    "Roadway-Degraded Surface": " ",
+    "Roadway-Missing/Degraded Marking": " ",
+    "Roadway-Other-See Narrative": " ",
+    "Roadway-Traffic Incident": " ",
+    "Roadway-Unknown": " ",
+    "Roadway-Work Zone": " ",
+    "Weather - Clear": "Y",
+    "Weather - Snow": " ",
+    "Weather - Cloudy": " ",
+    "Weather - Partly Cloudy": " ",
+    "Weather - Fog/Smoke": "",
+    "Weather - Fog/Smoke/Haze": " ",
+    "Weather - Rain": " ",
+    "Weather - Severe Wind": " ",
+    "Weather - Dust Storm": " ",
+    "Weather - Severe Hurricane": " ",
+    "Weather - Structure-Indoor": " ",
+    "Weather - Unk - See Narrative": " ",
+    "Weather - Unknown": "",
+    "Weather - Other": "",
+    "Weather - Other Text": "",
+    "Within ODD?": "Yes",
+    "Within ODD? - CBI": " ",
+    "Data Availability - EDR": " ",
+    "Data Availability - Police Rpt": " ",
+    "Data Availability - Telematics": " ",
+    "Data Availability - Complaints": " ",
+    "Data Availability - Video": "Y",
+    "Data Availability - Other": "Y",
+    "Data Availability - No Data": " ",
+    "Data Availability - Unknown": " "
+  },
+  "draft": {
+    "decision": "insufficient",
+    "reason": "구조화 항목에는 ADS·Verified Engaged와 원격 운영자 유형이 기재되어 있다. 그러나 서술은 원격 지원을 받으며 막다른 도로에서 벗어나는 과정과 회수 중 접촉을 설명할 뿐, 접촉 순간 ADS가 조향·가감속을 수행했는지 원격 담당자가 직접 운전했는지 명시하지 않는다. 원격 지원을 직접 원격 운전으로 간주할 수도 없어, 충돌 시 ADS 제어 여부는 근거 부족으로 판정한다.",
+    "evidence": [
+      "While the ADS was being supported remotely out of the dead end road, the vehicle entered a grassy slope.",
+      "As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump."
+    ],
+    "scenario": {
+      "status": "not_applicable",
+      "code": "",
+      "reasonKo": "접촉 상대는 자동차가 아니라 숨겨진 나무 그루터기이므로 자동차 간 시나리오는 적용하지 않는다. SV 접촉 표시는 전방 우측만 Y이며, CP 이동 및 접촉 부위 항목은 모두 공란이다.",
+      "evidence": [
+        "As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump."
+      ]
+    },
+    "control": {
+      "controlCategory": "control_unclear",
+      "controlDetail": "other",
+      "controlEvidence": [
+        "The Tesla ADS was stopped on a dead end residential road.",
+        "While the ADS was being supported remotely out of the dead end road, the vehicle entered a grassy slope.",
+        "As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump."
+      ],
+      "reasonCategories": [
+        "other_stated"
+      ]
+    },
+    "contribution": {
+      "tier": "maneuver_contact_candidate",
+      "typeLabelKo": "고정물 접촉 기동 검토 후보",
+      "summaryKo": "잔디 경사면 진입 후 회수 중 숨겨진 나무 그루터기와 접촉한 사건으로, 장애물 확인과 기동·통과 여유를 검토할 후보에 해당한다. 서술에는 명시적인 ADS 이상이나 차량 하드웨어 고장이 보고되어 있지 않다.",
+      "evidence": [
+        "While the ADS was being supported remotely out of the dead end road, the vehicle entered a grassy slope.",
+        "As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump."
+      ],
+      "uncertaintyKo": "충돌 시 제어 주체, 그루터기의 탐지·표시 여부, 계획 경로와 실제 이동 경로가 확인되지 않았다. 후보 지정은 ADS의 원인 기여나 결함을 확정하는 판단이 아니다."
+    },
+    "detail": {
+      "evidence": [
+        "The Tesla ADS was stopped on a dead end residential road.",
+        "While the ADS was being supported remotely out of the dead end road, the vehicle entered a grassy slope.",
+        "As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump.",
+        "The ADS did not have any passenger present in the vehicle"
+      ],
+      "facts": [
+        "서술의 순서는 막다른 주택가 도로에서 정지, 원격 지원 중 잔디 경사면 진입, 회수 지속 중 숨겨진 그루터기 접촉이다. 최초의 정지를 충돌 순간의 정지로 해석하지 않는다.",
+        "구조화 항목의 SV 충돌 전 이동은 직진, 속도는 2 mph이다. 초기 정지 후 이동한 서술과 반드시 모순되는 것은 아니다.",
+        "SV 접촉 부위는 전방 우측만 Y로 표시되어 있다. 다른 SV 접촉 부위 표시는 공란이며, CP 이동 및 접촉 부위 항목도 모두 공란이다.",
+        "운영자 유형은 Remote (Commercial / Test)이다. 이 항목과 원격 지원 서술만으로 접촉 순간 직접 원격 운전 여부를 확정할 수 없다.",
+        "서술에는 차량 내 승객이 없었다고 되어 있다. 구조화 상해 항목은 재산 피해·보고된 부상자 없음으로 기재되어 있다.",
+        "Within ODD?는 Yes로 기재되어 있으나, 잔디 경사면 회수의 구체적인 허용 조건은 제공되지 않았다."
+      ],
+      "vehicleHypotheses": [
+        "숨겨진 그루터기가 차량 센서나 원격 지원 화면에서 식별되지 않았거나, 이동 경로의 장애물로 충분히 반영되지 않았는가?",
+        "경사면 진입에 따른 차체 자세와 실제 접촉 범위가 회수 경로의 통과 여유 판단에 충분히 반영되었는가?"
+      ],
+      "environmentHypotheses": [
+        "그루터기의 가림 상태와 잔디 경사면의 지형이 장애물 확인이나 통과 공간 판단을 어렵게 했는가?",
+        "막다른 도로에서 이용 가능한 회수 공간과 잔디 경사면의 경계가 명확하게 확인될 수 있었는가?"
+      ],
+      "dataNeeded": [
+        {
+          "question": "접촉 순간 조향·가감속·변속 명령은 ADS가 생성했는가, 원격 담당자가 직접 입력했는가?",
+          "material": "접촉 시각과 동기화된 ADS 활성·해제 및 제어권 전환 기록, 구동 명령의 출처, 원격 지원·조작 기록과 해당 기능의 권한 설명."
+        },
+        {
+          "question": "최초 정지부터 경사면 진입과 접촉까지 실제 이동 방향과 경로는 어떠했는가?",
+          "material": "가용으로 표시된 영상의 원본, 확보 가능한 속도·조향·변속 기록, 기타 자료의 종류와 내용. 기록 간 시각 동기화 확인."
+        },
+        {
+          "question": "그루터기의 형태·가림 상태와 SV 전방 우측 접촉 표시는 어떻게 대응하는가?",
+          "material": "현장 사진과 지형·장애물 실측, 차량 손상 사진 및 접촉 흔적, 접촉 당시 차체 자세를 확인할 수 있는 자료."
+        },
+        {
+          "question": "접촉 전 장애물과 경사면 정보가 ADS 및 원격 담당자에게 어떻게 제시되고 처리되었는가?",
+          "material": "확보 가능한 인지·경로 계획 기록, 원격 화면과 통신 지연 기록, 경고·정지 요청 이력."
+        },
+        {
+          "question": "막다른 도로에서의 회수 절차는 잔디 경사면 진입과 제어권 확인을 어떻게 규정했는가?",
+          "material": "당시 적용된 회수 절차, 원격 지원과 직접 원격 운전의 구분 기준, ODD 세부 조건 및 해당 회수 작업 기록."
+        }
+      ],
+      "improvements": {
+        "vehicle": [
+          "가려진 고정물과 경사면을 포함한 저속 회수 조건에서 장애물 인지, 차체 통과 여유, 정지 판단을 검증한다.",
+          "ADS 명령과 원격 지원·조작 명령의 출처 및 제어권 전환 시각을 구분해 기록할 수 있는지 점검한다."
+        ],
+        "environment": [
+          "막다른 도로와 인접 잔디 경사면의 장애물·가림 상태를 현장 확인하고, 그루터기 표시 및 회수 가능 구역의 명확화 필요성을 검토한다."
+        ],
+        "operation": [
+          "회수 시작 전 원격 지원과 직접 원격 운전을 구분하고, 실제 제어 주체와 권한 전환 상태를 확인하는 절차를 적용한다.",
+          "회수 경로의 장애물과 통과 여유를 확인하지 못하면 이동을 중단하고 추가 영상 또는 현장 확인을 요청하는 기준을 마련한다."
+        ]
+      },
+      "limits": "제공된 서술과 구조화 항목만으로 검토했다. 영상 및 기타 자료는 가용으로 표시되어 있으나 실제 내용은 제공되지 않았다. 인지 실패, 제어 오류, 하드웨어 결함, 법적 책임 또는 개선 조치의 예방 효과를 확정할 수 없다. 개선안은 검증 제안이지 사고 원인 판정이나 부품 수리 권고가 아니다. 가려진 주소·좌표는 추정하지 않았다.",
+      "scene": {
+        "setting": "road",
+        "motion": "straight",
+        "targetKind": "object",
+        "targetLabel": "숨겨진 나무 그루터기",
+        "relation": "unknown",
+        "stages": [
+          "막다른 주택가 도로에서 차량이 정지해 있었다.",
+          "도로에서 벗어나기 위한 원격 지원 중 차량이 잔디 경사면으로 진입했다.",
+          "원격 지원 담당자의 회수 작업이 계속되는 동안 숨겨진 나무 그루터기와 접촉했다."
+        ],
+        "caption": "도로 정지에서 잔디 경사면 진입, 그루터기 접촉으로 이어진 순서를 나타낸다. 직진 표시는 구조화된 충돌 전 이동 항목을 따른 것이며 회수 경로 전체의 형상을 뜻하지 않는다. 그루터기의 상대 방향과 도로 경계는 확인되지 않았다.",
+        "geometryUnknown": [
+          "도로와 잔디 경사면의 정확한 경계 및 접촉 지점",
+          "회수 과정의 구간별 이동 방향과 조향 이력",
+          "차량과 그루터기의 상대 방향·거리 및 접촉 각도",
+          "경사면 기울기와 그루터기의 높이·형상·가림 방식"
+        ],
+        "evidence": [
+          "The Tesla ADS was stopped on a dead end residential road.",
+          "While the ADS was being supported remotely out of the dead end road, the vehicle entered a grassy slope.",
+          "As the remote assistance operator continued to recover the vehicle, they made contact with a hidden tree stump."
+        ],
+        "roadConfirmed": true,
+        "waterFilled": false
+      }
+    }
+  },
+  "errors": [
+    "candidate evidence missing or not ADS at impact"
+  ]
+}

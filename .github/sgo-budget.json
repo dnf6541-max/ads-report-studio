@@ -35,7 +35,11 @@
       "runId": "50195038272",
       "createdAt": "2026-12-18T00:44:50.480Z",
       "reservedUSD": 20,
-      "settled": false
+      "settled": true,
+      "actualUSD": 18.6644,
+      "calls": 69,
+      "unknownCharge": false,
+      "finishedAt": "2026-12-18T02:11:29.150Z"
     }
   ]
 }
