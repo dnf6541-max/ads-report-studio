@@ -51,7 +51,7 @@ async function init(){
     if(!globalThis.DecompressionStream)throw new Error('데이터 압축 해제를 지원하는 최신 Chrome, Edge, Safari 또는 Firefox를 사용하세요.');
     // Text-encoded gzip is byte-identical to the source package, and can also
     // be committed through GitHub's browser editor without a binary uploader.
-    const {default:encoded}=await import('./data-base64.mjs?v=888104b9e43d8d03');
+    const {default:encoded}=await import('./data-base64.mjs?v=06b7a06c260c7eaa');
     const packed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
     state.pkg=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     state.pkg.domestic=DOMESTIC;state.sources=state.pkg.sources;try{state.approvals=JSON.parse(localStorage.getItem(APPROVAL_KEY)||'[]');if(!Array.isArray(state.approvals))state.approvals=[];}catch{state.approvals=[];}await rebuildApproved();try{const saved=JSON.parse(localStorage.getItem('ads-scene-overrides-v1')||'{}');state.pkg.sceneOverrides=Object.fromEntries(Object.entries(saved).filter(([id,v])=>state.model.records.some(r=>r.id===id&&r.narrativeVersion===v.narrativeVersion&&v.sourceFingerprint===sourceFingerprint(r))));}catch{}render();
