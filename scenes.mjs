@@ -1,5 +1,5 @@
 import legacySceneSources from './scene-source-data.mjs?v=20261125.27';
-import {caseAnalysis,sourceFingerprint} from './case-analysis.mjs?v=20261125.27';
+import {caseAnalysis,sourceFingerprint} from './case-analysis.mjs?v=20261218.2';
 import {reconstructionSVG} from './reconstruction-diagram.mjs?v=20261125.27';
 import {contactScene,contactDiagramSVG} from './contact-diagram.mjs?v=20261203.02';
 /* Editable scenario geometry. Coordinates describe the drawing, never GPS. */

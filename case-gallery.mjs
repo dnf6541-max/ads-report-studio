@@ -1,5 +1,5 @@
-import {caseAnalysis,caseAnalysisMarkup} from './case-analysis.mjs?v=20261125.27';
-import {sceneSVG,locationInfo} from './scenes.mjs?v=20261203.02';
+import {caseAnalysis,caseAnalysisMarkup} from './case-analysis.mjs?v=20261218.2';
+import {sceneSVG,locationInfo} from './scenes.mjs?v=20261218.2';
 import {SEVERITY} from './analysis.mjs?v=20261203.02';
 import {placeSummary} from './environment.mjs?v=20261203.02';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

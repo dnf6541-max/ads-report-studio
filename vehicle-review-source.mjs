@@ -2,7 +2,7 @@
 // reports, pending approvals and locally uploaded data in the main report.
 import {analysisRows,buildModel,sha256} from './analysis.mjs?v=20261203.02';
 import {reviews} from './vehicle-review-data.mjs?v=20261215.1';
-import {sourceFingerprint} from './case-analysis.mjs?v=20261125.27';
+import {sourceFingerprint} from './case-analysis.mjs?v=20261218.2';
 
 export const SOURCE_DATE='2026-12-15';
 const expected='18612236de5e6d332a5b3da91d0eea3da39b590a936eadd52063d22aeb836f64';

@@ -95,7 +95,7 @@ async function main(){
    const {default:enc}=await import('../data-base64.mjs');
    const pkg=JSON.parse(zlib.gunzipSync(Buffer.from(enc,'base64'))),old=await buildModel(pkg);
    const sources=await Promise.all(config.sources.map(s=>publicCSV(s,pkg)));
-   const next={...pkg,sources},model=await buildModel(next),delta=diffLatest(old,model);report.delta=delta;report.sourceHashes=Object.fromEntries(sources.map(s=>[s.era,s.sha256]));
+   const next={...pkg,reviewIncidentIds:{...pkg.reviewIncidentIds},sources},model=await buildModel(next),delta=diffLatest(old,model);report.delta=delta;report.sourceHashes=Object.fromEntries(sources.map(s=>[s.era,s.sha256]));
    if(delta.removed.length)throw new Error('Reports disappeared from official source; publication held for withdrawal/source review');
    const queue=[...new Map(model.pending.map(r=>[r.id,r])).values()].sort((a,b)=>Number(['fatal','serious'].includes(b.severity))-Number(['fatal','serious'].includes(a.severity))||a.id.localeCompare(b.id));
    const requested=new Set([...delta.added,...delta.changed,...queue.map(r=>r.id)]);
@@ -108,7 +108,9 @@ async function main(){
      const errors=validateDraft(d,r.raw);if(errors.length){const diagnosticPath=`automation/runs/${runId}-${r.id}-rejected.json`;await save(diagnosticPath,{status:'rejected_unpublished_draft',id:r.id,raw:r.raw,draft:d,errors});report.held.push({id:r.id,reason:errors.join('; '),diagnosticPath});continue;}
      const check=await callLLM({report:r.raw,proposed:d},reviewSchema,instructions+'\nPerform a separate critical verification of the proposed analysis against the complete source. Accept only if EVERY factual assertion, control chronology, scenario/contact comparison, candidate tier, and diagram is supported or explicitly uncertain. An exact quote alone is not enough if interpretation is wrong. Return accepted false with issues when unsupported. Quote source evidence. Do not rewrite the draft.');
      if(!check.accepted||check.issues.length){report.held.push({id:r.id,reason:'Second-pass issues',issues:check.issues});continue;}
-     const g=await toReview(d,r.raw,check,config.model,runId);next.reviews=next.reviews.filter(x=>!x.members.includes(r.id));next.reviews.push(g);report.accepted.push(r.id);
+     const g=await toReview(d,r.raw,check,config.model,runId);next.reviews=next.reviews.filter(x=>!x.members.includes(r.id));next.reviews.push(g);
+     next.reviewIncidentIds[r.id]=r.raw['Same Incident ID']??'';
+     report.accepted.push(r.id);
      console.log(JSON.stringify({event:'review_accepted',id:r.id,accepted:report.accepted.length,held:report.held.length}));
     }catch(e){report.held.push({id:r.id,reason:e.message});if(e.message==='RUN_BUDGET_REACHED'||unknownCharge||/^OpenAI HTTP/.test(e.message))break;}
    }
@@ -117,6 +119,7 @@ async function main(){
    const acceptedRows=final.records.filter(r=>report.accepted.includes(r.id));
    const random=sample(acceptedRows,Math.min(8,acceptedRows.length),Number(new Date().toISOString().slice(0,10).replaceAll('-','')));
    report.sampleChecks=random.map(r=>({id:r.id,version:r.version,narrativeVersion:r.narrativeVersion,narrative:r.narrative,raw:r.raw,decision:r.decision,scenario:r.scenario,analysis:r.autoReview,check:'Two-pass AI review and exact-source validation; not an independent human audit'}));
+   report.incidentIdOnly=final.records.filter(r=>r.incidentIdCarried).map(r=>r.id);
    report.checks=checks;report.remaining=final.pending.map(r=>r.id);report.counts={raw:final.rawCount,latest:final.latest.size,reported:final.ads.length,confirmed:final.impact.length,pending:final.pending.length};
    report.status=requested.size?'updated':'no_change';next.lastAutomaticUpdate={...report,usage:undefined,sampleChecks:undefined,checks:undefined};
    // Actual content/version changes, not source download timestamps, determine API and package updates.

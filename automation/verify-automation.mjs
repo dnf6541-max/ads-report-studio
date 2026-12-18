@@ -60,3 +60,64 @@ test('Narrative whitespace normalization preserves literal words and still rejec
  const d=draft();d.evidence=[quote.replace('stopped','moving')];
  assert.ok(validateDraft(d,r).some(x=>x.includes('not literal')));
 });
+
+async function reviewedPackage(rows,groups=rows.map(r=>[r['Report ID']])) {
+ const byId=new Map(rows.map(r=>[r['Report ID'],r]));
+ const reviews=await Promise.all(groups.map(async members=>{
+   const id=members[0],fingerprints={};
+   for(const member of members)fingerprints[member]=await sha256(canonical(byId.get(member)));
+   return {id,members,fingerprints,narrativeVersion:'1',narrativeFingerprint:fingerprints[id],decision:'include'};
+ }));
+ return {reviews,reviewIncidentIds:Object.fromEntries(rows.map(r=>[r['Report ID'],r['Same Incident ID']])),
+    sources:[{name:'test',era:'current',rows,headers:Object.keys(rows[0])}],cases:[]};
+}
+const incidentRow=(id='TEST-1',key='old',vehicle='truck')=>({...raw,'Report ID':id,'Same Incident ID':key,'Same Vehicle ID':vehicle});
+function refresh(pkg,rows){
+ return buildModel(pkg,[{...pkg.sources[0],rows}]);
+}
+test('only a one-to-one incident relabel preserves the signed review, current CSV and future rotations',async()=>{
+ const original=incidentRow(),pkg=await reviewedPackage([original]);
+ for(const key of ['next','newer']){
+  const row=incidentRow('TEST-1',key);
+  const m=await refresh(pkg,[row]);
+  assert.equal(m.ads.length,1);assert.equal(m.pending.length,0);
+  assert.equal(m.ads[0].incidentIdCarried,true);assert.equal(m.impact[0].reviewRawFingerprint,pkg.reviews[0].fingerprints['TEST-1']);
+  assert.equal(m.ads[0].raw['Same Incident ID'],key);assert.equal(m.ads[0].evidenceRaw['Same Incident ID'],key);
+  assert.equal(pkg.reviewIncidentIds['TEST-1'],'old');
+ }
+ assert.equal((await buildModel(pkg)).ads[0].incidentIdCarried,false);
+ const unbound={...pkg,reviewIncidentIds:undefined};
+ assert.equal((await refresh(unbound,[incidentRow('TEST-1','next')])).pending.length,1);
+});
+test('a relabel cannot hide a changed report, vehicle, movement, contact, Narrative, version or missing key',async()=>{
+ const pkg=await reviewedPackage([incidentRow()]);
+ for(const edit of [{Narrative:'different evidence'},{'Same Vehicle ID':'other'},{'Report Version':'2'},
+    {'SV Pre-Crash Movement':'Parking'},{'CP Contact Area - Front':'N'},{'Highest Injury Severity Alleged':'Unknown'},
+    {'Same Incident ID':' '},{'Same Incident ID':'Unknown'},{'Roadway Type':'Intersection'}]){
+  const m=await refresh(pkg,[{...incidentRow('TEST-1','new'),...edit}]);
+  assert.equal(m.ads.length,0);assert.equal(m.pending.length,1);
+ }
+ const approval={...pkg,reviews:[{...pkg.reviews[0],userApproval:{id:'TEST-1'}}]};
+ assert.equal((await refresh(approval,[incidentRow('TEST-1','new')])).pending.length,1);
+});
+test('a linked pair remains one report; split, merge and newly linked reports are held',async()=>{
+ const a=incidentRow('a'),b=incidentRow('b'),nextA=incidentRow('a','new'),nextB=incidentRow('b','new');
+ const pair=await reviewedPackage([a,b],[['a','b']]);
+ const kept=await refresh(pair,[nextB,nextA]);
+ assert.equal(kept.ads.length,1);assert.deepEqual(kept.ads[0].members,['a','b']);assert.equal(kept.pending.length,0);
+ for(const rows of [[nextA,incidentRow('b','different')],[nextA,b],[nextA,{...nextB,Narrative:'edited'}],[nextA,nextB,incidentRow('c','new')]]){
+  const m=await refresh(pair,rows);assert.equal(m.ads.length,0);assert.equal(m.pending.length,rows.length);
+ }
+ const separate=await reviewedPackage([a,incidentRow('b','other')]);
+ assert.equal((await refresh(separate,[nextA,nextB])).pending.length,2);
+ assert.equal((await refresh(separate,[a,b])).pending.length,2);
+});
+test('a distinct evidence version must match in full after rekeying',async()=>{
+ const latest={...incidentRow(),'Report Version':'2',Narrative:'current'},older=incidentRow();
+ const pkg=await reviewedPackage([latest]);pkg.reviews[0].narrativeFingerprint=await sha256(canonical(older));
+ const next={...latest,'Same Incident ID':'new'},evidence={...older,'Same Incident ID':'new'};
+ assert.equal((await refresh(pkg,[next,evidence])).ads.length,1);
+ for(const rows of [[next],[next,{...evidence,Narrative:'edited'}]]){
+   const m=await refresh(pkg,rows);assert.equal(m.ads.length,0);assert.equal(m.pending.length,1);
+ }
+});

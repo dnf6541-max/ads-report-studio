@@ -1,13 +1,13 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
-import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261218.1';
+import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261218.2';
 import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261207.14';
 import {domesticFigures} from './domestic-data.mjs?v=20261125.27';
-import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261125.27';
+import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,placeGroup,placeAnnual,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
 import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.02';
 import {figureInsight} from './figure-insights.mjs?v=20261203.02';
-import {contributionFigures} from './contribution.mjs?v=20261203.02';
+import {contributionFigures} from './contribution.mjs?v=20261218.2';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
 import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261203.02';
 

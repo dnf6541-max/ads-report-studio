@@ -1,4 +1,4 @@
-import {caseAnalysis,caseAnalysisStatus} from './case-analysis.mjs?v=20261125.27';
+import {caseAnalysis,caseAnalysisStatus} from './case-analysis.mjs?v=20261218.2';
 import data from './contribution-data.mjs?v=20261124.10';
 import {countBy,pct,SEVERITY,COUNTERPART} from './analysis.mjs?v=20261203.02';
 const byId=new Map(data.records.map(x=>[x.id,x]));

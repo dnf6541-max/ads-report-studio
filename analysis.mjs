@@ -59,6 +59,50 @@ export function selectFields(raw,fields) {
 export function canonical(raw){return JSON.stringify(Object.fromEntries(Object.keys(raw).sort().map(k=>[k,raw[k]])));}
 export async function sha256(s){const b=typeof s==='string'?new TextEncoder().encode(s):s;const h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 const relation = raw => {const a=value(raw,'Same Incident ID'),b=value(raw,'Same Vehicle ID');return a&&b&&!/unknown|none|^n\/?a$/i.test(a+b)?`${a}|${b}`:'';};
+// Match a reissued Same Incident ID to the original reviewed row. Never drop a
+// field from the fingerprint or replace the value in the source/export.
+const incidentKey='Same Incident ID';
+const usableLink=x=>typeof x==='string'&&x.trim()!==''&&!/^(?:unknown|none|n\/?a|null|redacted|[-*]+)$/i.test(x.trim());
+async function checkIncidentLinks(pkg,latest,versions){
+  const previous=pkg.reviewIncidentIds||{};
+  const before=new Map(),after=new Map(),changed=new Set(),blocked=new Set(),candidates=new Map();
+  function add(map,key,id){
+    if(!usableLink(key))return;
+    if(!map.has(key))map.set(key,new Set());
+    map.get(key).add(id);
+  }
+  for(const [id,key] of Object.entries(previous))add(before,key,id);
+  for(const [id,r] of latest)add(after,r[incidentKey],id);
+  // A split, merge or new association cannot be treated as a mere relabel.
+  for(const [id,oldKey] of Object.entries(previous)){
+    const raw=latest.get(id),newKey=raw?.[incidentKey];
+    if(oldKey===newKey)continue;
+    const prior=before.get(oldKey),current=after.get(newKey);
+    if(!prior||!current||prior.size!==current.size||[...prior].some(k=>!current.has(k))){
+      for(const k of prior||[])blocked.add(k);
+      for(const k of current||[])blocked.add(k);
+      continue;
+    }
+    if(usableLink(raw['Same Vehicle ID']))changed.add(id);
+  }
+  const keys=new Set();
+  for(const g of pkg.reviews){
+    if(g.userApproval)continue; // local approval remains bound to its exact source
+    for(const id of g.members){
+      if(!changed.has(id)||blocked.has(id))continue;
+      keys.add(id+'|'+latest.get(id)['Report Version']);
+      if(id===g.id)keys.add(id+'|'+g.narrativeVersion);
+    }
+  }
+  await Promise.all([...keys].map(async key=>{
+    const raw=versions.get(key);
+    if(!raw)return;
+    const id=value(raw,'Report ID');
+    if(raw[incidentKey]!==latest.get(id)[incidentKey])return;
+    candidates.set(key,await sha256(canonical({...raw,[incidentKey]:previous[id]})));
+  }));
+  return {blocked,candidates};
+}
 export async function buildModel(pkg,sources=pkg.sources) {
   pkg={...pkg,domestic:DOMESTIC,reviews:pkg.reviews.map(g=>restorations.find(x=>x.id===g.id&&String(g.narrativeVersion)==='1'&&!g.userApproval)||g)};
   const latest=new Map(), versions=new Map(), rawSource=new Map(), sourceMeta=new Map(), duplicates=[];let rawCount=0,compliance=0;
@@ -74,23 +118,37 @@ export async function buildModel(pkg,sources=pkg.sources) {
   }
   if(duplicates.length)throw new Error(`같은 보고번호·버전에 서로 다른 값이 있습니다 (${duplicates.slice(0,5).join(', ')}). 충돌을 해결한 뒤 불러오세요.`);
   const hashes=new Map(await Promise.all([...versions].map(async([k,r])=>[k,await sha256(canonical(r))])));
+  const {blocked,candidates}=await checkIncidentLinks(pkg,latest,versions);
   const knownMembers=new Set(pkg.reviews.flatMap(g=>g.members));
   const newRows=[...latest].filter(([id])=>!knownMembers.has(id));
   const newRelations=new Set(newRows.map(([,r])=>relation(r)).filter(Boolean));
   const records=[],pending=[],covered=new Set(),invalidReviews=[];
   for(const g of pkg.reviews) {
     const reasons=[];
+    let carried=false;
+    function matches(key,expected){
+      if(!expected||!hashes.has(key))return false;
+      if(hashes.get(key)===expected)return true;
+      if(!g.userApproval&&candidates.get(key)===expected){carried=true;return true;}
+      return false;
+    }
     for(const id of g.members){
       const r=latest.get(id);
       if(!r){reasons.push(`연결 보고 ${id} 없음`);continue;}
       covered.add(id);
-      if(hashes.get(`${id}|${r['Report Version']}`)!==g.fingerprints[id])reasons.push(`${id} 값 또는 버전 변경`);
+      if(blocked.has(id)&&!g.userApproval)reasons.push(`${id} 동일 사고 연결 관계 변경`);
+      if(!matches(`${id}|${r['Report Version']}`,g.fingerprints[id]))reasons.push(`${id} 값 또는 버전 변경`);
       if(newRelations.has(relation(r)))reasons.push('같은 사고·차량 식별자의 신규 보고 발견');
     }
-    if(hashes.get(`${g.id}|${g.narrativeVersion}`)!==g.narrativeFingerprint)reasons.push('검수에 사용한 사고 경위 버전 변경 또는 누락');
+    if(!matches(`${g.id}|${g.narrativeVersion}`,g.narrativeFingerprint))reasons.push('검수에 사용한 사고 경위 버전 변경 또는 누락');
     if(reasons.length){invalidReviews.push({id:g.id,reasons});for(const id of g.members){const raw=latest.get(id);if(raw)pending.push(normalize(raw,{...g,decision:'pending',reason:reasons.join('; ')},raw,rawSource,sourceMeta));}continue;}
     const raw=latest.get(g.id),evidence=versions.get(`${g.id}|${g.narrativeVersion}`);
-    records.push(normalize(raw,g,evidence,rawSource,sourceMeta));
+    const record=normalize(raw,g,evidence,rawSource,sourceMeta);
+    record.incidentIdCarried=carried;
+    if(carried&&candidates.get(g.id+'|'+record.version)===record.reviewRawFingerprint){
+      record.incidentIdChange={reviewed:pkg.reviewIncidentIds[g.id],current:raw[incidentKey]};
+    }
+    records.push(record);
   }
   for(const [id,raw] of newRows){covered.add(id);pending.push(normalize(raw,{id,members:[id],decision:'pending',reason:'기존 검수표에 없는 신규 보고',narrativeVersion:raw['Report Version']},raw,rawSource,sourceMeta));}
   const ads=records.filter(r=>r.system==='ADS'),impact=ads.filter(r=>r.decision==='include');
@@ -159,6 +217,9 @@ export function audit(model,rows=model.impact){
   const a=aggregate(rows),checks=[];const check=(name,actual,expected,detail='')=>checks.push({name,actual,expected,ok:actual===expected,detail});
   check('원본 = 비사고 보고 + 사고 보고 버전',model.rawCount,model.compliance+[...model.sources].reduce((n,s)=>n+s.rows.filter(r=>value(r,'Report Type')!=='No New or Updated Incident Reports').length,0));
   check('최신 보고의 검수·재검토 추적',model.covered.size,model.latest.size);
+  const allIDs=[...model.records.flatMap(g=>g.members),...model.pending.map(r=>r.id)];
+  check('대표 보고의 연결 보고와 재검토 보고 합계',allIDs.length,model.latest.size);
+  check('검수·재검토 보고번호 중복 없음',new Set(allIDs).size,allIDs.length);
   check('ADS 상태별 건수 합계',countBy(model.ads,'decision').reduce((n,x)=>n+x.count,0),model.ads.length);
   check('사고 상대 분류 합계',a.counterparts.reduce((n,x)=>n+x.count,0),rows.length);
   check('주·야간·시간 불명 합계',a.time.reduce((n,x)=>n+x.count,0),rows.length);

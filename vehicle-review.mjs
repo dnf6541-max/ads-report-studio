@@ -1,14 +1,14 @@
 // A closed, version-checked review cohort. The existing structured five-way
 // summary remains available separately for arbitrary years and uploads.
 import {CAR,pct} from './analysis.mjs?v=20261203.02';
-import {sourceFingerprint} from './case-analysis.mjs?v=20261125.27';
+import {sourceFingerprint} from './case-analysis.mjs?v=20261218.2';
 import {structuredCollision} from './structured-collision.mjs?v=20261207.13';
 import {patterns,reviews} from './vehicle-review-data.mjs?v=20261215.1';
 
 import {backingDecisions,reviewedDecision} from './vehicle-review-decisions.mjs?v=20261216.1';
 
-import {SOURCE_DATE,sourceReady} from './vehicle-review-source.mjs?v=20261218.1';
-export {reviewRows} from './vehicle-review-source.mjs?v=20261218.1';
+import {SOURCE_DATE,sourceReady} from './vehicle-review-source.mjs?v=20261218.2';
+export {reviewRows} from './vehicle-review-source.mjs?v=20261218.2';
 export const BASE_REVIEW_ID='vehicle-review-8-original';
 export const REVIEW_ID='vehicle-review-8';
 export const REVIEW_DATE='2026-12-16';
