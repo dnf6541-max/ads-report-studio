@@ -173,3 +173,38 @@
  .vr-grid tr>*{padding:9px 6px;white-space:normal}
  .vr-grid tr>*:nth-last-child(-n+2){white-space:nowrap}
 }
+
+/* Keep the source projection, original counts and subsequent analysis distinct. */
+#vehicle-analysis,#sgo-summary{scroll-margin-top:18px}
+.vr-nav,.vr-source-tools,.vr-source-pages{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vr-nav{margin:22px 0 -8px;font-size:14px}
+.vr-nav span{margin-right:auto;font-weight:700;color:var(--navy)}
+.vr-nav a,.vr-panel a{color:#155d83;font-size:14px;font-weight:600;text-underline-offset:3px}
+.vr-nav a:focus-visible,.vr-panel a:focus-visible{outline:2px solid var(--teal);outline-offset:4px}
+.vr-panel .vr-head p{margin:7px 0;font-size:14px;color:#486471}
+.vr-source-tools{justify-content:space-between;margin:18px 0 12px}
+.vr-source-tools label{font-size:14px;font-weight:700;color:var(--navy)}
+.vr-source-tools input{width:230px;max-width:100%;margin-left:6px;padding:9px;border:1px solid #bbccd4;border-radius:6px;font:inherit;font-weight:400}
+.vr-source-table{min-width:760px;width:100%;font-size:13px}
+.vr-source-table th,.vr-source-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.vr-source-table th{color:white;background:var(--navy)}
+.vr-source-table tbody tr:hover{background:var(--wash)}
+.vr-source-table .text-button{font-size:13px;padding:0}
+.vr-source-pages{margin-top:10px;justify-content:flex-end;font-size:13px;color:#476575;font-variant-numeric:tabular-nums}
+.vr-source-pages button{font-size:13px;padding:5px 11px}
+.vr-panel .vr-before{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+.vr-panel .panel-actions{align-items:center}
+.vr-panel .panel-actions a{margin-left:auto}
+.vr-analysis{border-top:4px solid var(--teal)}
+.vr-analysis .vr-grid thead th{background:#155d60}
+.vr-analysis .vr-grid .vr-delta{text-align:right;font-variant-numeric:tabular-nums}
+.vr-delta strong{color:#126662}
+.vr-delta span{color:#7893a0}
+.vr-interpretation{border-top:2px solid var(--teal);padding:4px 16px 12px;margin-top:20px;background:#f1f8f7;line-height:1.6}
+@media(max-width:730px){
+ .vr-nav{margin:18px 0 0}
+ .vr-nav span{flex-basis:100%}
+ .vr-panel .panel-actions a{margin-left:0}
+ .vr-panel .vr-grid{min-width:460px}
+ .vr-source-tools input{display:block;margin:6px 0 0}
+}
