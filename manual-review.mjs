@@ -1,4 +1,4 @@
-import {buildModel,canonical,sha256} from './analysis.mjs?v=20261218.2';
+import {buildModel,canonical,sha256,incidentVehicleKey} from './analysis.mjs?v=20261221.1';
 export const APPROVAL_KEY='ads-user-approvals-v1';
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 export async function createApproval(pkg,sources,id,input){
@@ -7,8 +7,8 @@ export async function createApproval(pkg,sources,id,input){
 async function approvalFromModel(m,id,input){
  const r=m.pending.find(r=>r.id===id);if(!r)throw Error('현재 재검토 대상만 승인할 수 있습니다.');
  if(r.system!=='ADS')throw Error('ADS 보고만 승인할 수 있습니다.');
- const rel=x=>[x['Same Incident ID'],x['Same Vehicle ID'],x['Incident Date'],x.State].map(v=>String(v||'').trim()).join('|');
- const linked=r.raw['Same Incident ID']?.trim()&&r.raw['Same Vehicle ID']?.trim()&&[...m.latest.values()].filter(x=>rel(x)===rel(r.raw)).length>1;
+ const key=incidentVehicleKey(r.raw);
+ const linked=r.reviewLinked||key&&[...m.latest.values()].some(x=>x!==r.raw&&incidentVehicleKey(x)===key);
  if(linked||r.members.length!==1||/신규 보고 발견/.test(r.reason))throw Error('연결된 사고·차량 보고는 중복 관계를 먼저 검토해야 합니다.');
  if(!['insufficient','include'].includes(input.decision)||!norm(input.reviewer)||!norm(input.reason)||!input.checked)throw Error('승인자·검토 의견·확인 항목을 입력하세요.');
  const quote=norm(input.quote);

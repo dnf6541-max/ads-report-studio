@@ -1,17 +1,17 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
-import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261218.2';
-import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261207.14';
+import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261221.1';
+import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261221.1';
 import {domesticFigures} from './domestic-data.mjs?v=20261125.27';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,placeGroup,placeAnnual,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.02';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.1';
 import {figureInsight} from './figure-insights.mjs?v=20261203.02';
 import {contributionFigures} from './contribution.mjs?v=20261218.2';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
-import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261203.02';
+import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261221.1';
 
-import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261207.13';
+import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261221.1';
 import {TIMING_CONTROL} from './review-data.mjs?v=20261124.10';
 import {environmentSummary,ROADWAY} from './environment.mjs?v=20261203.02';
 export const TIMING_REVIEW=TIMING_CONTROL.records;
@@ -54,8 +54,8 @@ export function extraAudit(model,rows=model.impact,ads=model.ads) {
 const chart=(id,tab,title,items,denominator,note='',extra={})=>({id,tab,title,kind:'bar',items,denominator,note,...extra});
 const table=(id,tab,title,columns,rows,note='')=>({id,tab,title,kind:'table',columns,rows,note});
 export function figureCatalog(model,filter={}) {
- const rows=analysisRows(model,filter),ads=rows,a=aggregate(rows),vru=a.vru,n=rows.length;
- const operating=operatingStateSummary(rows),surf=surfaceSummary(rows),timing=transitionSummary(ads),env=environmentSummary(rows),cols=['직진','회전','변경·합류','정지·주차','기타·불명'];
+ const rows=analysisRows(model,filter),ads=reviewedRows(rows),a=aggregate(rows),vru=a.vru,n=rows.length;
+ const operating=operatingStateSummary(ads),surf=surfaceSummary(rows),timing=transitionSummary(ads),env=environmentSummary(rows),cols=['직진','회전','변경·합류','정지·주차','기타·불명'];
  const sev=rs=>countBy(rs,'severity',Object.keys(SEVERITY)).map(x=>({...x,label:SEVERITY[x.key]}));
  const figs=[
  chart('counterparts','overview','충돌대상별 사고 구성',a.counterparts,n,`분모: ${analysisBasis(filter).label}. 차량별 사고보고 기준.`),
@@ -70,7 +70,7 @@ export function figureCatalog(model,filter={}) {
  chart('operating-state','status','사고 당시 제어 방식',operating.groups.map(g=>({key:g.key,label:g.label,count:g.total})),ads.length,OPERATING_NOTE),
  chart('operator','status','보고된 운전·운영인력 유형',countBy(ads,'driver').sort((a,b)=>b.count-a.count).map(x=>({...x,label:DRIVER[x.key]||x.key})),ads.length,'Driver / Operator Type의 인력 위치·구성 신고값. 실제 제어 주체와 별도이며 차내 담당자를 운전자·안전관리자로 나눌 수 없음.'),
  chart('transition-time','status','수동전환 후 충돌까지의 보고 시차',timing.counts,timing.base.length,`차내 수동전환 확인 ${timing.base.length}건 중 시차 구분 ${timing.known.length}건. 단순 ADS 해제와 수동 지속시간은 제외. 약 표현·하한을 보존.`),
- {id:'state-severity',tab:'status',title:'제어 방식별 사고 심각도',kind:'grouped',groups:operating.groups.map(({rows,...g})=>g),note:OPERATING_NOTE+` 원격 제어 ${controlSummary(rows).remote.length}건 = 원격 운전 ${controlSummary(rows).remoteDriving}건 + 기어 조작만 확인 ${controlSummary(rows).remoteGear}건.`},
+ {id:'state-severity',tab:'status',title:'제어 방식별 사고 심각도',kind:'grouped',groups:operating.groups.map(({rows,...g})=>g),note:OPERATING_NOTE+` 원격 제어 ${controlSummary(ads).remote.length}건 = 원격 운전 ${controlSummary(ads).remoteDriving}건 + 기어 조작만 확인 ${controlSummary(ads).remoteGear}건.`},
  chart('vru-types','vru','취약도로이용자 유형별 사고',countBy(vru,r=>VRU.get(r.counterpart),[...VRU.values()]),vru.length,'이륜차와 스쿠터·스케이트보드를 구분. 기타 비자동차 이용자는 별도.'),
  table('vru-movement','vru','취약도로이용자 유형과 ADS 행동',['상대',...cols],[...VRU.values()].map(v=>[v,...cols.map(m=>vru.filter(r=>VRU.get(r.counterpart)===v&&movementGroup(r)===m).length)]),'SV Pre-Crash Movement 기준. 정지·주차를 정지 시작 행동으로 해석하지 않음.'),
  table('vru-environment','vru','취약도로이용자 사고의 시간·장소',['시간','교차로','그 외 명시 장소','장소 미상·미기재'],[['day','주간'],['night','야간'],['unknown','시간 불명']].map(([k,label])=>[label,vru.filter(r=>r.time===k&&r.roadway==='Intersection').length,vru.filter(r=>r.time===k&&placeGroup(r)==='other_known').length,vru.filter(r=>r.time===k&&placeGroup(r)==='unavailable').length]),'주간 06:00–17:59 / 야간 18:00–05:59.'),
@@ -78,9 +78,9 @@ export function figureCatalog(model,filter={}) {
  chart('vru-severity','vru','취약도로이용자 사고의 피해수준',sev(vru),vru.length,'최고 피해수준 기준. Moderate를 중상에 포함하지 않음.'),
  ...domesticFigures(),
  ];
- const byId=new Map(rows.map(r=>[r.id,r]));
- for(const c of reportCases(rows,model.pkg.cases))if(byId.has(c.id)){const r=byId.get(c.id);figs.push({id:'case-'+r.id,tab:'cases',kind:'case',title:c.category,record:r,case:c,note:`보고 ${r.id} / 경위 v${r.narrativeVersion}. 원문을 요약한 개략도이며 법적 과실 판정이 아님.`});}
- return [...figs,...scenarioFigures(rows),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(rows,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:[BASE_REVIEW_ID,REVIEW_ID].includes(f.id)?f.collisionBasisLabel:f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(filter).key,basisLabel:f.tab==='domestic'?'국내 공식 발표자료':analysisBasis(filter).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
+ const byId=new Map(ads.map(r=>[r.id,r]));
+ for(const c of reportCases(ads,model.pkg.cases))if(byId.has(c.id)){const r=byId.get(c.id);figs.push({id:'case-'+r.id,tab:'cases',kind:'case',title:c.category,record:r,case:c,note:`보고 ${r.id} / 경위 v${r.narrativeVersion}. 원문을 요약한 개략도이며 법적 과실 판정이 아님.`});}
+ return [...figs,...scenarioFigures(ads),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(ads,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:[BASE_REVIEW_ID,REVIEW_ID].includes(f.id)?f.collisionBasisLabel:f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(tabFilter(filter,f.tab)).key,basisLabel:f.tab==='domestic'?'국내 공식 발표자료':analysisBasis(tabFilter(filter,f.tab)).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
 }
 function figureDataRowsCore(f) {
  if(f.id===BASE_REVIEW_ID||f.id===REVIEW_ID)return reviewSummaryCSV(f);

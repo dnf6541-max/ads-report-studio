@@ -1,8 +1,8 @@
 import {domesticInsights} from './domestic-data.mjs?v=20261125.27';
 import {placeGroup} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.02';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.1';
 /* Shared insight and evidence calculations for HTML, CSV and native PPTX. */
-import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261203.02';
+import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261221.1';
 import {environmentSummary,environmentAudit,ROADWAY,COVERAGE} from './environment.mjs?v=20261203.02';
 import {CONTROL_REVIEW,CASE_REVIEW,COLLISION_REVIEW} from './review-data.mjs?v=20261124.10';
 import {collisionBasis,structuredSummary,structuredFigures,censusComparison,situationItems,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
@@ -28,12 +28,14 @@ export function controlSummary(ads){
 export const OPERATING_STATES={ads_maintained:'ADS 유지',on_board_transition:'차내 수동전환',remote_direct:'원격 제어',other_non_ads:'그 외 수동·해제 상태',unresolved:'운행상태 확인 부족·불일치'};
 export const OPERATING_NOTE='ADS 유지는 사고 당시 ADS 운행 확인을 뜻함. 수동전환·원격 제어는 경위에서 충돌 전 직접 제어가 확인된 경우. 원격 지원·운영자 존재만으로 원격 제어로 분류하지 않음. 각 상태 내 피해수준 구성비이며 운행거리·노출량을 보정한 위험도 비교가 아님.';
 export function operatingStateKey(r){
+ if(r.decision==='pending')return 'pending';
  if(r.decision==='include')return 'ads_maintained';
  if(r.decision!=='non_ads')return 'unresolved';
  const key=controlEvidence(r)?.controlCategory;
  return ['on_board_transition','remote_direct'].includes(key)?key:'other_non_ads';
 }
 export function operatingStateSummary(rows){
+ rows=reviewedRows(rows);
  const groups=Object.entries(OPERATING_STATES).map(([key,label])=>{
   const records=rows.filter(r=>operatingStateKey(r)===key);
   return {key,label,rows:records,total:records.length,items:countBy(records,'severity',Object.keys(SEVERITY)).map(x=>({...x,label:SEVERITY[x.key]})),high:records.filter(isHigh).length};
@@ -42,7 +44,8 @@ export function operatingStateSummary(rows){
 }
 export function severeSummary(rows){const high=rows.filter(isHigh);return {rows:high,serious:high.filter(r=>r.severity==='serious').length,fatal:high.filter(r=>r.severity==='fatal').length,types:countBy(high,'counterpart').sort((a,b)=>b.count-a.count||a.key.localeCompare(b.key)).map(x=>({...x,label:COUNTERPART[x.key]||x.key,serious:high.filter(r=>r.counterpart===x.key&&r.severity==='serious').length,fatal:high.filter(r=>r.counterpart===x.key&&r.severity==='fatal').length}))};}
 export function insightSummary(model,filter={},tab='overview'){
- const rows=analysisRows(model,filter),ads=rows,a=aggregate(rows),n=rows.length,high=severeSummary(rows),c=controlSummary(ads),e=environmentSummary(rows),num=n=>Number(n).toLocaleString('ko-KR');
+ filter=tabFilter(filter,tab);
+ const rows=analysisRows(model,filter),ads=reviewedRows(rows),a=aggregate(rows),n=rows.length,high=severeSummary(rows),c=controlSummary(ads),e=environmentSummary(rows),num=n=>Number(n).toLocaleString('ko-KR');
  const share=(n,d)=>d?`${num(n)}건 (${pct(n,d)}%)`:'해당 자료 없음';
  const types=high.types.map(x=>`${x.label} ${x.count}건`).join(' · ');
  const note='보고된 사고의 구성과 경위입니다. 운행거리·노출량을 보정한 사고위험이나 법적 과실을 뜻하지 않습니다.';
@@ -76,7 +79,7 @@ export function insightSummary(model,filter={},tab='overview'){
 const bar=(id,tab,title,items,denominator,note='',extra={})=>({id,tab,title,kind:'bar',items,denominator,note,...extra});
 const table=(id,tab,title,columns,rows,note='',extra={})=>({id,tab,title,kind:'table',columns,rows,note,...extra});
 export function extendedFigures(model,filter={}){
- const rows=analysisRows(model,filter),ads=rows,a=aggregate(rows),c=controlSummary(ads),e=environmentSummary(rows),h=severeSummary(rows),v=a.vru;
+ const rows=analysisRows(model,filter),ads=reviewedRows(rows),a=aggregate(rows),c=controlSummary(ads),e=environmentSummary(rows),h=severeSummary(ads),v=a.vru;
  const sev=rs=>countBy(rs,'severity',Object.keys(SEVERITY)).map(x=>({...x,label:SEVERITY[x.key]}));
  const vtable=[...VRU].map(([key,label])=>{const rs=v.filter(r=>r.counterpart===key);return [label,rs.length,rs.filter(r=>r.severity==='serious').length,rs.filter(r=>r.severity==='fatal').length,rs.filter(isHigh).length,`${pct(rs.filter(isHigh).length,rs.length)}%`];});
  const ni=[['주간·교차로',r=>r.time==='day'&&r.roadway==='Intersection'],['야간·교차로',r=>r.time==='night'&&r.roadway==='Intersection'],['주간·그 외 장소',r=>r.time==='day'&&placeGroup(r)==='other_known'],['야간·그 외 장소',r=>r.time==='night'&&placeGroup(r)==='other_known'],['주간·장소 미상·미기재',r=>r.time==='day'&&placeGroup(r)==='unavailable'],['야간·장소 미상·미기재',r=>r.time==='night'&&placeGroup(r)==='unavailable'],['시간 불명',r=>r.time==='unknown']].map(([label,fn])=>{const rs=v.filter(fn);return [label,rs.length,rs.filter(isHigh).length,`${pct(rs.filter(isHigh).length,rs.length)}%`];});
@@ -98,6 +101,7 @@ export function extendedFigures(model,filter={}){
  ];
 }
 export function extendedAudit(model,rows=model.impact,ads=model.ads){
+ ads=reviewedRows(ads);
  const checks=[...environmentAudit(model,rows)],check=(name,actual,expected)=>checks.push({name,actual,expected,ok:actual===expected}),c=controlSummary(ads),h=severeSummary(rows),cars=rows.filter(r=>CAR.has(r.counterpart));
  const operating=operatingStateSummary(ads);
  check('제어 방식별 사고 합계',operating.groups.reduce((n,g)=>n+g.total,0),ads.length);

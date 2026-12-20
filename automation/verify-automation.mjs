@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {diffLatest,eligibleSingleton,reservationAvailable,requestUpperBound} from './monthly-update.mjs';
 import {validateDraft,toReview} from './review-contract.mjs';
-import {buildModel,canonical,sha256,selectFields} from '../analysis.mjs';
+import {buildModel,canonical,sha256,selectFields,csvExport,parseCSV,analysisRows,reviewedRows,tabFilter,audit} from '../analysis.mjs';
 import {scenarioEvidence} from '../scenario-review.mjs';
 import {caseAnalysis,caseAnalysisMarkup,reportCases} from '../case-analysis.mjs';
-import {controlEvidence} from '../extended.mjs';
+import {controlEvidence,operatingStateSummary} from '../extended.mjs';
+import {vehicleCollisionSummary} from '../vehicle-collision-summary.mjs';
+import {applyApprovals,createApproval} from '../manual-review.mjs';
 const raw={'Report ID':'TEST-1','Report Version':'1','Report Type':'Monthly','Automation System Engaged?':'ADS','Incident Date':'OCT-2026','Reporting Entity':'Test','Crash With':'Passenger Car','SV Pre-Crash Movement':'Stopped','CP Pre-Crash Movement':'Proceeding Straight','SV Contact Area - Rear':'Y','CP Contact Area - Front':'Y','Roadway Type':'Street',Narrative:'The ADS was stopped. Another car struck its rear. ADS remained engaged at impact.'};
 const quote=raw.Narrative;
 const draft=()=>({decision:'include',reason:'원문 확인',evidence:[quote],scenario:{status:'confirmed',code:'01',reasonKo:'직접 추돌',evidence:[quote]},control:{controlCategory:'unreviewed',controlDetail:'other',controlEvidence:[],reasonCategories:['not_specified']},contribution:{tier:'none',typeLabelKo:'',summaryKo:'',evidence:[],uncertaintyKo:''},detail:{evidence:[quote],facts:['정지 중 후부에 접촉했다.'],vehicleHypotheses:['정차 이유는 무엇인가?'],environmentHypotheses:['시야는 확보되었는가?'],dataNeeded:[{question:'간격은?',material:'영상'}],improvements:{vehicle:['정지 상태 안내 검토'],environment:['시야 확보 검토'],operation:['사고 로그 확보']},limits:'원인 미확정',scene:{setting:'road',motion:'stopped',targetKind:'vehicle',targetLabel:'후행 차량',relation:'behind',stages:['정지','접근','접촉'],caption:'후미 접촉',geometryUnknown:['차로 폭'],evidence:[quote],roadConfirmed:true,waterFilled:false}}});
@@ -121,4 +123,64 @@ test('a distinct evidence version must match in full after rekeying',async()=>{
  for(const rows of [[next],[next,{...evidence,Narrative:'edited'}]]){
    const m=await refresh(pkg,rows);assert.equal(m.ads.length,0);assert.equal(m.pending.length,1);
  }
+});
+
+test('unreviewed ADS reports count in the default scope and collision classes, never in deep analysis',async()=>{
+ const a=incidentRow('a','first'),b={...incidentRow('b','second'),'Incident Date':'NOV-2026','CP Pre-Crash Movement':'Backing'};
+ const pkg=await reviewedPackage([a]),model=await refresh(pkg,[a,b]);
+ const rows=analysisRows(model);
+ assert.equal(rows.length,2);
+ assert.equal(reviewedRows(rows).length,1);
+ assert.equal(operatingStateSummary(rows).total,1);
+ assert.equal(vehicleCollisionSummary(rows).pending,1);
+ assert.equal(vehicleCollisionSummary(rows).items.find(x=>x.key==='backing').count,1);
+ assert.equal(analysisRows(model,{basis:'confirmed'}).length,1);
+ const filter={basis:'basic',from:'2026-11',to:'2026-11'};
+ for(const tab of ['overview','vru'])assert.equal(analysisRows(model,tabFilter(filter,tab)).length,1);
+ for(const tab of ['status','cases','contribution'])assert.equal(analysisRows(model,tabFilter(filter,tab)).length,0);
+ assert.ok(audit(model,rows).every(c=>c.ok));
+});
+test('use the latest revised source without inheriting an old interpretation',async()=>{
+ const a=incidentRow(),pkg=await reviewedPackage([a]);
+ pkg.reviews[0].autoReview={scenario:{status:'confirmed'},control:{},detail:{}};
+ const b={...a,'Report Version':'2',Narrative:'Changed report.','Crash With':'Animal'};
+ const m=await refresh(pkg,[b,a,b]),r=m.basic[0];
+ assert.equal(m.basic.length,1);assert.equal(m.ads.length,0);
+ assert.equal(r.narrativeVersion,'2');assert.equal(r.narrative,b.Narrative);
+ assert.equal(r.previousNarrativeVersion,'1');assert.equal(r.autoReview,null);
+ assert.equal(scenarioEvidence(r),null);assert.equal(caseAnalysis(r),null);
+ assert.equal(vehicleCollisionSummary(m.basic).total,0);
+});
+test('merge matching incident and vehicle identifiers before filtering and keep every report in the queue',async()=>{
+ const a=incidentRow('a'),b=incidentRow('b'),c=incidentRow('c','old','other'),pkg=await reviewedPackage([a]);
+ for(const rows of [[a,b,c],[c,b,a]]){
+  const m=await refresh(pkg,rows);
+  assert.equal(m.pending.length,3);assert.equal(m.basicPending.length,2);
+  assert.equal(m.ads.length,0);assert.equal(m.basic.length,2);
+  assert.deepEqual(m.basic.find(r=>r.id==='a').members,['a','b']);
+  assert.ok(m.basic.every(r=>r.sameNarrative));
+  assert.equal(eligibleSingleton(b,pkg,m.latest),false);
+  assert.ok(audit(m,m.basic).every(c=>c.ok));
+ }
+ const unknown=await refresh(pkg,[a,incidentRow('b','unknown'),incidentRow('c','unknown')]);
+ assert.equal(unknown.basic.length,3);
+});
+test('approval transfers a representative from waiting to reviewed without changing basic totals',async()=>{
+ const a=incidentRow('a'),b=incidentRow('b','new'),pkg=await reviewedPackage([a]);
+ const sources=[{...pkg.sources[0],rows:[a,b]}];
+ const approval=await createApproval(pkg,sources,'b',{decision:'insufficient',checked:true,reviewer:'Test',reason:'unclear'});
+ const result=await applyApprovals(pkg,sources,[approval]);
+ assert.equal(result.model.basic.length,2);assert.equal(result.model.ads.length,2);
+ assert.equal(result.model.impact.length,1);assert.equal(result.model.basicPending.length,0);
+ const revised=await applyApprovals(pkg,[{...sources[0],rows:[a,{...b,Narrative:'New details.'}]}],[approval]);
+ assert.equal(revised.stale.length,1);assert.equal(revised.model.basic.length,2);
+ assert.equal(revised.model.basicPending.length,1);assert.equal(revised.model.ads.length,1);
+});
+
+test('mixed exports retain collision fields present only on later rows',()=>{
+ const rows=[{id:'one'},{id:'two',보고자료분류:'후진',심층검토:'대기'}];
+ const csv=parseCSV(csvExport(rows));
+ assert.equal(csv.rows[0].보고자료분류,'');
+ assert.equal(csv.rows[1].보고자료분류,'후진');
+ assert.equal(csv.rows[1].심층검토,'대기');
 });

@@ -1,6 +1,6 @@
 // The review has a specific source revision, independent of newly downloaded
 // reports, pending approvals and locally uploaded data in the main report.
-import {analysisRows,buildModel,sha256} from './analysis.mjs?v=20261203.02';
+import {analysisRows,buildModel,sha256} from './analysis.mjs?v=20261221.1';
 import {reviews} from './vehicle-review-data.mjs?v=20261215.1';
 import {sourceFingerprint} from './case-analysis.mjs?v=20261218.2';
 
@@ -26,7 +26,7 @@ async function openSource(){
  const model=await buildModel({sources:[source],reviews:signed});
  if(model.pending.length||model.ads.length!==index.size||new Set(model.ads.map(r=>r.id)).size!==index.size||
     model.ads.some(r=>sourceFingerprint(r)!==index.get(r.id)?.signature))throw Error('SGO 검토 보고와 원본 버전 불일치');
- return {ads:model.ads,impact:model.impact};
+ return {basic:model.ads,ads:model.ads,impact:model.impact};
 }
 const source=await openSource().catch(error=>{console.error(error);return null;});
 export const sourceReady=!!source;

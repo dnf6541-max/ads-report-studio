@@ -4,15 +4,15 @@ import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis} from './analysis.mjs?v=20261203.02';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261221.1';
 import {contributionSummary,contributionInsights,compactContributionItems} from './contribution.mjs?v=20261218.2';
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261218.2';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
-import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261203.02';
-import {BASE_REVIEW_ID,REVIEW_ID} from './vehicle-review.mjs?v=20261218.2';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261218.2';
+import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261221.1';
+import {BASE_REVIEW_ID,REVIEW_ID} from './vehicle-review.mjs?v=20261221.1';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261221.1';
 
-import {insightSummary} from './extended.mjs?v=20261207.13';
+import {insightSummary} from './extended.mjs?v=20261221.1';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -24,14 +24,15 @@ const period=f=>`${analysisBasis(f).label} · ${f.from||f.to?`${f.from||'자료 
 export function buildPptx(PptxGenJS,model,filter={},options={}) {
  const pptx=new PptxGenJS();pptx.defineLayout({name:'REPORT_16_9',width:16,height:9});pptx.layout='REPORT_16_9';
  pptx.author='ADS Report Studio';pptx.subject='NHTSA SGO ADS 실제 보고자료와 검수 기록';pptx.title='ADS 사고분석 리포트';pptx.company='ADS Report Studio';pptx.lang='ko-KR';pptx.theme={headFontFace:font,bodyFontFace:font,lang:'ko-KR'};
- const figures=figureCatalog(model,filter),byId=new Map(figures.map(f=>[f.id,f])),rows=analysisRows(model,filter),ads=rows,a=aggregate(rows);
+ const figures=figureCatalog(model,filter),byId=new Map(figures.map(f=>[f.id,f])),selection=analysisRows(model,filter),ads=reviewedRows(selection),a=aggregate(selection);
+ const scopeFor=tab=>isReviewTab(tab)?ads:selection;
  const S=pptx.ShapeType;
  const txt=(s,t,x,y,w,h,fs=16,extra={})=>s.addText(String(t??''),{x,y,w,h,fontFace:font,fontSize:fs,color:C.navy,margin:0,breakLine:false,vertAnchor:'top',paraSpaceAfterPt:0,...extra});
  const rect=(s,x,y,w,h,fill=C.wash,line=fill,extra={})=>s.addShape(S.rect,{x,y,w,h,fill:{color:fill},line:{color:line,width:.5},...extra});
  const line=(s,x1,y1,x2,y2,color=C.line,width=.8,extra={})=>s.addShape(S.line,{x:Math.min(x1,x2),y:Math.min(y1,y2),w:Math.abs(x2-x1),h:Math.abs(y2-y1),flipH:x2<x1,flipV:y2<y1,line:{color,width,...extra}});
  const section=(s,n,title,x,y,w)=>{txt(s,n,x,y,.43,.32,20,{bold:true,color:C.blue});txt(s,title,x+.48,y,w-.48,.34,18,{bold:true});line(s,x,y+.43,x+w,y+.43);};
  const footer=(s,text,page)=>{line(s,.5,8.5,15.5,8.5);txt(s,text,.5,8.58,14.2,.3,9.5,{color:C.muted});txt(s,String(page).padStart(2,'0'),15,8.57,.5,.26,12,{bold:true,align:'right'});};
- const base=(title,sub,page,chip='',domestic=false)=>{const s=pptx.addSlide();s.background={color:C.white};rect(s,.5,.25,15,.055,C.navy);txt(s,title,.5,.47,13.1,.49,28,{bold:true});txt(s,sub,.5,1.04,14.5,.29,14,{color:C.muted});if(chip)txt(s,chip,12.25,.53,3.2,.3,11,{color:C.muted,align:'right'});footer(s,(domestic||title===names.domestic)?'출처: 사고조사위원회 공식 통계 · 2026.11.25 확인 · 2025년 9월까지 · 미국 SGO와 별도':`자료: NHTSA SGO ADS 제공 자료 · ${period(filter)} · 차량별 사고보고 기준 · 사고율·법적 과실과 구분`,page);return s;};
+ const base=(title,sub,page,chip='',domestic=false,tab='overview')=>{const s=pptx.addSlide();s.background={color:C.white};rect(s,.5,.25,15,.055,C.navy);txt(s,title,.5,.47,13.1,.49,28,{bold:true});txt(s,sub,.5,1.04,14.5,.29,14,{color:C.muted});if(chip)txt(s,chip,12.25,.53,3.2,.3,11,{color:C.muted,align:'right'});footer(s,(domestic||title===names.domestic)?'출처: 사고조사위원회 공식 통계 · 2026.11.25 확인 · 2025년 9월까지 · 미국 SGO와 별도':`자료: NHTSA SGO ADS 제공 자료 · ${period(tabFilter(filter,tab))} · 차량별 사고보고 기준 · 사고율·법적 과실과 구분`,page);return s;};
  const empty=(s,x=.6,y=2,w=10.3,h=4)=>{txt(s,'선택 범위에 확인된 사고가 없습니다',x,y,w,.5,24,{bold:true});txt(s,'기간·회사를 변경해 주세요. 자료가 없을 때 예시 수치를 채우지 않습니다.',x,y+.8,w,h-.8,16,{color:C.muted});};
  function bar(s,f,x,y,w,h,fs=13) {
    if(!f||!f.items.length||!f.items.some(v=>v.count)){txt(s,'해당 자료 없음',x,y+.2,w,.4,fs,{color:C.muted});return;}
@@ -61,7 +62,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    items.forEach(([head,body],i)=>{const y=2.37+i*1.42;txt(s,String(i+1).padStart(2,'0'),11.63,y,.36,.3,14,{bold:true,color:C.teal});txt(s,head,12.02,y,3.45,.37,17,{bold:true});txt(s,body,11.63,y+.45,3.85,.83,12.7,{color:C.muted,breakLine:false});line(s,11.63,y+1.25,15.5,y+1.25);});
    rect(s,11.63,7.25,3.87,.95,'EAF5F2');rect(s,11.63,7.25,.04,.95,C.teal);txt(s,note,11.8,7.38,3.5,.65,12.5,{color:C.muted});
  }
- function notes(s,used,extra='') {if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · 2026.11.25 확인\n범위: 2022~2025년 9월 공식 발표 스냅샷. 미국 필터와 별도.\n출처: ${model.pkg.domestic.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(filter)}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
+ function notes(s,used,extra='',tab=used[0]?.tab||'overview') {const rows=scopeFor(tab);if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · 2026.11.25 확인\n범위: 2022~2025년 9월 공식 발표 스냅샷. 미국 필터와 별도.\n출처: ${model.pkg.domestic.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(tabFilter(filter,tab))}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n심층 검토 완료 ${ads.length}건 · 선택 분석대상 중 심층 검토 대기 ${rows.length-ads.length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
  // Requested accident diagrams use editable native PowerPoint objects.
  function nativeScene(s,r,x,y,w,h){
   h=Math.min(h,w*450/800);
@@ -100,8 +101,9 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    txt(s,`${f.record.company} · ${f.record.month}`,tx,y+.63,tw,.3,10,{color:C.muted});txt(s,'사고 상황',tx,y+.98,tw,.27,13,{bold:true,color:C.blue});txt(s,f.case.summary,tx,y+1.31,tw,.9,14);txt(s,'확인할 점',tx,y+2.25,tw,.24,12,{bold:true,color:C.blue});txt(s,f.case.caution,tx,y+2.53,tw,h-2.65,10.5,{color:C.muted});
  }
  function mainPage(tab,index) {
-   const s=base(names[tab],tab==='domestic'?'국내 공식 발표 · 미국 분석과 별도':'실제 보고자료의 집계와 사고 경위 분석',index,tab==='domestic'?'집계 기준 2025.9':`N=${fmt(tab==='contribution'?contributionSummary(rows,filter).n:tab==='status'?ads.length:tab==='vru'?a.vru.length:tab==='cases'?rows.filter(r=>['serious','fatal'].includes(r.severity)).length:rows.length)}`);
-   if(tab!=='domestic'&&(tab==='status'?!ads.length:!rows.length)){empty(s);notes(s,[]);return;}
+   const rows=scopeFor(tab);
+   const s=base(names[tab],tab==='domestic'?'국내 공식 발표 · 미국 분석과 별도':isReviewTab(tab)?'심층 검토 완료 보고 기준':'최신 신고 기준 · 사고와 차량이 같은 보고는 한 번만 집계',index,tab==='domestic'?'집계 기준 2025.9':`N=${fmt(tab==='contribution'?contributionSummary(rows,filter).n:tab==='status'?ads.length:tab==='vru'?a.vru.length:tab==='cases'?rows.filter(r=>['serious','fatal'].includes(r.severity)).length:rows.length)}`,false,tab);
+   if(tab!=='domestic'&&!rows.length){empty(s);notes(s,[],'',tab);return;}
    if(tab==='overview'){
      section(s,'01','충돌대상별 사고 구성',.55,1.47,10.5);bar(s,byId.get('counterparts'),.55,1.97,10.55,2.75,13);
      const structured=collisionBasis(filter)==='structured',cs=structuredSummary(rows);
@@ -118,7 +120,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    }else if(tab==='cases'){
      const priority=['30412-6144','30270-15547','30412-2588','30270-11713'];const available=figures.filter(f=>f.tab==='cases'&&f.kind==='case');const selected=[...priority.map(id=>byId.get('case-'+id)).filter(Boolean),...available.filter(f=>!priority.includes(f.record.id))].slice(0,4);
      selected.forEach((f,i)=>casePanel(s,f,.55+(i%2)*7.7,1.55+Math.floor(i/2)*3.4,7.2,3.2));
-     if(!selected.length)empty(s);notes(s,selected,'그림은 원문에 기초한 개략도. 모든 사고의 자동 진로 복원 기능이 아님.');
+     if(!selected.length)empty(s);notes(s,selected,'그림은 원문에 기초한 개략도. 모든 사고의 자동 진로 복원 기능이 아님.',tab);
    }else if(tab==='status'){
      section(s,'01','사고 당시 제어 방식',.55,1.47,10.5);{const f=byId.get('operating-state'),max=Math.max(1,...f.items.map(x=>x.count));f.items.forEach((r,i)=>{const y=2.02+i*.4;txt(s,r.label,.65,y,3.45,.25,12,{align:'right'});rect(s,4.25,y,5.45,.25,'EEF3F5');if(r.count)rect(s,4.25,y,5.45*r.count/max,.25,palette[i%palette.length]);txt(s,`${fmt(r.count)}건 (${pct(r.count,f.denominator)}%)`,9.8,y,1.3,.25,10.5);});}
      section(s,'02','보고된 운전·운영인력 유형',.55,4.42,5.0);bar(s,byId.get('operator'),.5,4.95,5.1,2.2,10.5);
@@ -141,7 +143,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    }
  }
  function figurePage(f,index) {
-   const s=base(f.title,f.tab==='domestic'?'국내 공식 발표자료':`선택한 분석대상에서 계산한 개별 그림${f.collisionBasisLabel&&f.collisionBasisLabel!=='해당 없음'?' · '+f.collisionBasisLabel:''}`,index,f.denominator!=null?`분모 ${fmt(f.denominator)}건`:'',f.tab==='domestic');
+   const s=base(f.title,f.tab==='domestic'?'국내 공식 발표자료':`선택한 분석대상에서 계산한 개별 그림${f.collisionBasisLabel&&f.collisionBasisLabel!=='해당 없음'?' · '+f.collisionBasisLabel:''}`,index,f.denominator!=null?`분모 ${fmt(f.denominator)}건`:'',f.tab==='domestic',f.tab);
    rect(s,.65,1.48,14.7,.61,'EAF5F2');txt(s,f.insight||'',.8,1.58,14.35,.43,12.5,{color:C.teal});
    if(f.kind==='bar')bar(s,f,.65,2.24,14.7,5.37,f.items.length>9?14:19);
    else if(f.kind==='heatmap')heatmap(s,f);
@@ -158,7 +160,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    txt(s,f.kind==='heatmap'?`비율 기준: ${heatmapRatio(f).label} · 분모 ${f.denominator}건 (모든 쪽 동일). 제외한 칸은 0건과 구분합니다. 선택 내역·집계 기준·원문 보고번호는 발표자 노트에 수록합니다.`:f.note||'',.8,7.88,14.4,.52,f.id==='state-severity'?10.5:12,{color:C.muted});notes(s,[f]);
  }
  function analysisDetailPage(f,index){
-  const c=f.analysis,s=base(`${f.record.id} · 확인 자료와 개선 방향`,'사례별 검토 초안 · 차량·환경 가설은 추가 자료로 확인',index,`${SEVERITY[f.record.severity]}`);
+  const c=f.analysis,s=base(`${f.record.id} · 확인 자료와 개선 방향`,'사례별 검토 초안 · 차량·환경 가설은 추가 자료로 확인',index,`${SEVERITY[f.record.severity]}`,false,f.tab);
   section(s,'01','확인할 질문과 필요한 자료',.65,1.6,7.25);
   c.dataNeeded.forEach((d,i)=>{const yy=2.2+i*1.04;txt(s,d.question,.75,yy,7.0,.33,15,{bold:true,color:C.blue,fit:'shrink'});txt(s,d.material,.75,yy+.38,7.0,.55,13,{fit:'shrink'});line(s,.75,yy+.99,7.75,yy+.99);});
   section(s,'02','개선 방향 · 검증할 제안',8.35,1.6,6.95);

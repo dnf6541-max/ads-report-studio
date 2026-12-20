@@ -208,3 +208,7 @@
  .vr-panel .vr-grid{min-width:460px}
  .vr-source-tools input{display:block;margin:6px 0 0}
 }
+.scope-note{background:#eff8f6;border-color:#c4e3df;color:#204f52}
+.scope-note strong{color:#123b4c}
+.scope-note .text-button{color:#09655f;text-decoration:underline;text-underline-offset:3px}
+.scope-note>div+div{margin:2px 0}

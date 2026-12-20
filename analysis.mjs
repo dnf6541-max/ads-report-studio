@@ -2,7 +2,7 @@ import {DOMESTIC} from './domestic-data.mjs?v=20261125.27';
 import restorations from './review-restorations.mjs?v=20261125.27';
 import {scenarioClassification,SCENARIO_PENDING_LABELS} from './scenario-review.mjs?v=20261125.27';
 /* Deterministic SGO aggregation. Shared by the browser and Node verification. */
-export const STATUS = {include:'사고 당시 ADS 운행 확인',non_ads:'사고 당시 수동·원격·해제 상태',insufficient:'사고 당시 상태 확인 부족',conflict:'운행상태 자료 불일치',outside:'ADS 시스템 분석 밖',pending:'재검토 필요'};
+export const STATUS = {include:'사고 당시 ADS 운행 확인',non_ads:'사고 당시 수동·원격·해제 상태',insufficient:'사고 당시 상태 확인 부족',conflict:'운행상태 자료 불일치',outside:'ADS 시스템 분석 밖',pending:'심층 검토 대기'};
 export const SEVERITY = {none:'부상 보고 없음',minor:'경상 (Minor)',moderate:'중등도 (Moderate)',serious:'중상 (Serious)',fatal:'사망 (Fatality)',unknown:'불명'};
 export const SCENARIOS = {'01':'정지 중 후미추돌','02':'주행·감속 중 후미추돌','03':'상대차 후진','04':'상대차 통과·추월','05':'상대차 회전','06':'상대차 진로변경·합류','07':'반대차로 진입·역주행','08':'상대차 도로 진입','R':'그 외 자동차 사고'};
 export const CAR = new Set(['Passenger Car','SUV','Pickup Truck','Heavy Truck','Van','Bus','First Responder Vehicle']);
@@ -58,7 +58,10 @@ export function selectFields(raw,fields) {
 }
 export function canonical(raw){return JSON.stringify(Object.fromEntries(Object.keys(raw).sort().map(k=>[k,raw[k]])));}
 export async function sha256(s){const b=typeof s==='string'?new TextEncoder().encode(s):s;const h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('');}
-const relation = raw => {const a=value(raw,'Same Incident ID'),b=value(raw,'Same Vehicle ID');return a&&b&&!/unknown|none|^n\/?a$/i.test(a+b)?`${a}|${b}`:'';};
+export function incidentVehicleKey(raw){
+  const pair=['Same Incident ID','Same Vehicle ID'].map(k=>value(raw,k));
+  return pair.every(usableLink)?JSON.stringify(pair):'';
+}
 // Match a reissued Same Incident ID to the original reviewed row. Never drop a
 // field from the fingerprint or replace the value in the source/export.
 const incidentKey='Same Incident ID';
@@ -103,6 +106,58 @@ async function checkIncidentLinks(pkg,latest,versions){
   }));
   return {blocked,candidates};
 }
+// A pending record always uses the current source. A withdrawn review cannot
+// supply a scenario, quotation, control status or version for this record.
+function pendingRecord(raw,reason,rawSource,sourceMeta,old){
+  const id=value(raw,'Report ID');
+  const r=normalize(raw,{id,members:[id],decision:'pending',reason,
+    narrativeVersion:value(raw,'Report Version')},raw,rawSource,sourceMeta);
+  if(old){
+    r.previousNarrativeVersion=id===old.id?String(old.narrativeVersion):'';
+    r.reviewLinked=old.members.length>1;
+  }
+  return r;
+}
+function basicRepresentatives(ads,pending){
+  // Existing, validated review groups remain authoritative. Group the queue
+  // before applying any filters. Missing identifiers never link two reports.
+  const groups=new Map();
+  for(const r of pending){
+    if(r.system!=='ADS')continue;
+    const pair=incidentVehicleKey(r.raw);
+    const key=pair||'report:'+r.id;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(r);
+  }
+  const basicPending=[];
+  for(const group of groups.values()){
+    // Version numbers are local to a report ID. Prefer its prior representative,
+    // then break ties by ID so changing CSV order cannot change which row wins.
+    group.sort((a,b)=>Number(!!b.previousNarrativeVersion)-Number(!!a.previousNarrativeVersion)||a.id.localeCompare(b.id,'en'));
+    const ids=group.map(r=>r.id);
+    for(const r of group){
+      r.members=ids;
+      r.basicRepresentative=ids[0];
+    }
+    basicPending.push(group[0]);
+  }
+  const basic=[...ads,...basicPending];
+  const narratives=new Map();
+  for(const r of basic){
+    const text=r.narrative.replace(/\s+/g,' ').trim();
+    if(!text||/^(?:redacted|unknown|n\/?a|none|confidential|\[.*?\])$/i.test(text))continue;
+    if(!narratives.has(text))narratives.set(text,[]);
+    narratives.get(text).push(r);
+  }
+  for(const group of narratives.values()){
+    if(group.length<2)continue;
+    for(const r of group)if(r.decision==='pending'){
+      r.sameNarrative=true;
+      r.reason+=' · 다른 대표 보고와 경위가 동일해 사고·차량 식별번호와 발생 정보를 별도 확인해야 합니다.';
+    }
+  }
+  return {basic,basicPending};
+}
 export async function buildModel(pkg,sources=pkg.sources) {
   pkg={...pkg,domestic:DOMESTIC,reviews:pkg.reviews.map(g=>restorations.find(x=>x.id===g.id&&String(g.narrativeVersion)==='1'&&!g.userApproval)||g)};
   const latest=new Map(), versions=new Map(), rawSource=new Map(), sourceMeta=new Map(), duplicates=[];let rawCount=0,compliance=0;
@@ -121,7 +176,7 @@ export async function buildModel(pkg,sources=pkg.sources) {
   const {blocked,candidates}=await checkIncidentLinks(pkg,latest,versions);
   const knownMembers=new Set(pkg.reviews.flatMap(g=>g.members));
   const newRows=[...latest].filter(([id])=>!knownMembers.has(id));
-  const newRelations=new Set(newRows.map(([,r])=>relation(r)).filter(Boolean));
+  const newRelations=new Set(newRows.map(([,r])=>incidentVehicleKey(r)).filter(Boolean));
   const records=[],pending=[],covered=new Set(),invalidReviews=[];
   for(const g of pkg.reviews) {
     const reasons=[];
@@ -138,10 +193,10 @@ export async function buildModel(pkg,sources=pkg.sources) {
       covered.add(id);
       if(blocked.has(id)&&!g.userApproval)reasons.push(`${id} 동일 사고 연결 관계 변경`);
       if(!matches(`${id}|${r['Report Version']}`,g.fingerprints[id]))reasons.push(`${id} 값 또는 버전 변경`);
-      if(newRelations.has(relation(r)))reasons.push('같은 사고·차량 식별자의 신규 보고 발견');
+      if(newRelations.has(incidentVehicleKey(r)))reasons.push('같은 사고·차량 식별자의 신규 보고 발견');
     }
     if(!matches(`${g.id}|${g.narrativeVersion}`,g.narrativeFingerprint))reasons.push('검수에 사용한 사고 경위 버전 변경 또는 누락');
-    if(reasons.length){invalidReviews.push({id:g.id,reasons});for(const id of g.members){const raw=latest.get(id);if(raw)pending.push(normalize(raw,{...g,decision:'pending',reason:reasons.join('; ')},raw,rawSource,sourceMeta));}continue;}
+    if(reasons.length){invalidReviews.push({id:g.id,reasons});for(const id of g.members){const raw=latest.get(id);if(raw)pending.push(pendingRecord(raw,reasons.join('; '),rawSource,sourceMeta,g));}continue;}
     const raw=latest.get(g.id),evidence=versions.get(`${g.id}|${g.narrativeVersion}`);
     const record=normalize(raw,g,evidence,rawSource,sourceMeta);
     record.incidentIdCarried=carried;
@@ -150,9 +205,25 @@ export async function buildModel(pkg,sources=pkg.sources) {
     }
     records.push(record);
   }
-  for(const [id,raw] of newRows){covered.add(id);pending.push(normalize(raw,{id,members:[id],decision:'pending',reason:'기존 검수표에 없는 신규 보고',narrativeVersion:raw['Report Version']},raw,rawSource,sourceMeta));}
+  for(const [id,raw] of newRows){covered.add(id);pending.push(pendingRecord(raw,'심층 검토 이력이 없는 신규 보고',rawSource,sourceMeta));}
+  // If a revised row now references another signed group, neither side can
+  // keep its previous interpretation until the linkage is checked.
+  const pendingPairs=new Set(pending.map(r=>incidentVehicleKey(r.raw)).filter(Boolean));
+  for(let i=records.length-1;i>=0;i--){
+    const r=records[i];
+    if(!r.members.some(id=>pendingPairs.has(incidentVehicleKey(latest.get(id)))))continue;
+    const reason='같은 사고·차량에 연결된 신고가 변경되어 검토 대기';
+    invalidReviews.push({id:r.id,reasons:[reason]});
+    records.splice(i,1);
+    for(const id of r.members)pending.push(pendingRecord(latest.get(id),reason,rawSource,sourceMeta,r));
+  }
   const ads=records.filter(r=>r.system==='ADS'),impact=ads.filter(r=>r.decision==='include');
-  const model={pkg,sources,latest,versions,records,ads,impact,pending,invalidReviews,covered,rawCount,compliance,rawSource,sourceMeta};
+  const {basic,basicPending}=basicRepresentatives(ads,pending);
+  // Mixed-system links are classified by the signed representative. Account
+  // separately for ADS members attached to a non-ADS representative.
+  const linkedOutsideADS=records.filter(r=>r.system!=='ADS').flatMap(r=>r.members)
+    .filter(id=>value(latest.get(id),'Automation System Engaged?').split(',')[0]==='ADS');
+  const model={basic,basicPending,linkedOutsideADS,pkg,sources,latest,versions,records,ads,impact,pending,invalidReviews,covered,rawCount,compliance,rawSource,sourceMeta};
   const baselineHashes=pkg.baselineHashes||Object.fromEntries(pkg.sources.map(s=>[s.era,s.sha256]));
   model.baseline=sources.length===Object.keys(baselineHashes).length && sources.every(s=>baselineHashes[s.era]===s.sha256) && pending.length===0;
   return model;
@@ -184,9 +255,18 @@ export function filtered(rows,{from='',to='',company='',roadway=[]}={}){
  const places=new Set(roadwayKeys({roadway}));
  return rows.filter(r=>(!from||r.month&&r.month>=from)&&(!to||r.month&&r.month<=to)&&(!company||r.company===company)&&(!places.size||places.has(roadwayKey(r))));
 }
-export const ANALYSIS_BASES={reported:{label:'보고된 검수 대상',short:'검수 대상',description:'ADS 시스템으로 보고된 운행상태 비교 대상. 수동·원격·상태 확인 부족·자료 불일치 포함.',source:'ads'},confirmed:{label:'사고 당시 ADS 운행 확인',short:'ADS 운행 확인',description:'검수 대상 중 사고 당시 ADS 운행이 확인된 보고만 포함.',source:'impact'}};
-export function analysisBasis(filter={}){const key=filter.basis??'reported';if(!Object.hasOwn(ANALYSIS_BASES,key))throw new Error('유효하지 않은 분석 기준입니다.');return {key,...ANALYSIS_BASES[key]};}
+export const ANALYSIS_BASES={
+  basic:{label:'기본 통계 · 전체 ADS 보고',short:'기본 통계',description:'최신 신고를 사고·차량별로 한 번씩 집계합니다. 심층 검토 대기 건도 기본 통계와 신고 항목 기준 사고 유형에 포함합니다.',source:'basic'},
+  reported:{label:'심층 검토 완료',short:'검토 완료',description:'운행상태 검토를 마친 ADS 보고입니다. 수동·원격·상태 확인 부족·자료 불일치를 포함합니다.',source:'ads'},
+  confirmed:{label:'사고 당시 ADS 운행 확인',short:'ADS 운행 확인',description:'검토 완료 보고 중 사고 당시 ADS 운행이 확인된 보고만 포함합니다.',source:'impact'}
+};
+export function analysisBasis(filter={}){const key=filter.basis??'basic';if(!Object.hasOwn(ANALYSIS_BASES,key))throw new Error('유효하지 않은 분석 기준입니다.');return {key,...ANALYSIS_BASES[key]};}
 export function analysisRows(model,filter={}){return filtered(model[analysisBasis(filter).source],filter);}
+export const reviewedRows=rows=>rows.filter(r=>r.decision!=='pending');
+export const isReviewTab=tab=>['cases','status','contribution'].includes(tab);
+export function tabFilter(filter={},tab){
+  return isReviewTab(tab)&&analysisBasis(filter).key==='basic'?{...filter,basis:'reported'}:filter;
+}
 export const scenarioKey=r=>Object.hasOwn({...SCENARIOS,...SCENARIO_PENDING_LABELS},r.scenario)?r.scenario:'U';
 export const scenarioLabel=r=>CAR.has(r.counterpart)?(SCENARIOS[scenarioKey(r)]||SCENARIO_PENDING_LABELS[scenarioKey(r)]):'자동차 대표 유형 대상 밖';
 export function countBy(rows,key,order=[]){const counts=new Map(order.map(k=>[k,0]));for(const r of rows){const k=typeof key==='function'?key(r):r[key];counts.set(k,(counts.get(k)||0)+1);}return [...counts].map(([key,count])=>({key,count}));}
@@ -220,6 +300,12 @@ export function audit(model,rows=model.impact){
   const allIDs=[...model.records.flatMap(g=>g.members),...model.pending.map(r=>r.id)];
   check('대표 보고의 연결 보고와 재검토 보고 합계',allIDs.length,model.latest.size);
   check('검수·재검토 보고번호 중복 없음',new Set(allIDs).size,allIDs.length);
+  const basicIDs=model.basic.flatMap(r=>r.members).filter(id=>value(model.latest.get(id),'Automation System Engaged?').split(',')[0]==='ADS').concat(model.linkedOutsideADS);
+  const adsIDs=[...model.latest.values()].filter(x=>value(x,'Automation System Engaged?').split(',')[0]==='ADS').length;
+  check('최신 ADS 보고와 기본 집계 연결',basicIDs.length,adsIDs);
+  check('기본 집계에 연결한 보고번호 중복 없음',new Set(basicIDs).size,basicIDs.length);
+  check('기본 통계 = 심층 검토 완료 + 대기 대표 보고',model.basic.length,model.ads.length+model.basicPending.length);
+  check('대기 보고의 최신 버전·원문 일치',model.basicPending.filter(r=>r.raw===model.latest.get(r.id)&&r.version===r.narrativeVersion&&r.evidenceRaw===r.raw&&!r.autoReview).length,model.basicPending.length);
   check('ADS 상태별 건수 합계',countBy(model.ads,'decision').reduce((n,x)=>n+x.count,0),model.ads.length);
   check('사고 상대 분류 합계',a.counterparts.reduce((n,x)=>n+x.count,0),rows.length);
   check('주·야간·시간 불명 합계',a.time.reduce((n,x)=>n+x.count,0),rows.length);
@@ -237,4 +323,4 @@ export function audit(model,rows=model.impact){
   ])check(name,actual,expected);}
   return checks;
 }
-export function csvExport(rows){if(!rows.length)return '\uFEFF';const keys=Object.keys(rows[0]);const cell=s=>'"'+String(s??'').replaceAll('"','""')+'"';return '\uFEFF'+[keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n');}
+export function csvExport(rows){if(!rows.length)return '\uFEFF';const keys=[...new Set(rows.flatMap(row=>Object.keys(row)))];const cell=s=>'"'+String(s??'').replaceAll('"','""')+'"';return '\uFEFF'+[keys,...rows.map(r=>keys.map(k=>r[k]))].map(r=>r.map(cell).join(',')).join('\r\n');}

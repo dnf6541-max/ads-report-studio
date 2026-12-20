@@ -3,7 +3,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-import {parseCSV,selectFields,buildModel,canonical,sha256,audit,analysisRows,sample} from '../analysis.mjs';
+import {parseCSV,selectFields,buildModel,canonical,sha256,audit,analysisRows,sample,incidentVehicleKey} from '../analysis.mjs';
 import {schema,reviewSchema,instructions,validateDraft,toReview,PROMPT_VERSION,norm} from './review-contract.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const read=async(p,fallback)=>{try{return JSON.parse(await fs.readFile(path.join(root,p),'utf8'));}catch(e){if(e.code==='ENOENT'&&fallback!==undefined)return fallback;throw e;}};
@@ -17,9 +17,8 @@ export function diffLatest(oldModel,newModel){
 export function eligibleSingleton(raw,pkg,latest){
  const id=raw['Report ID'],groups=pkg.reviews.filter(g=>g.members.includes(id));
  if(groups.some(g=>g.members.length!==1))return false;
- const a=norm(raw['Same Incident ID']),b=norm(raw['Same Vehicle ID']);
- if(!a||!b||/unknown|none|^n\/?a$/i.test(a+b))return true;
- return ![...latest].some(([other,r])=>other!==id&&norm(r['Same Incident ID'])===a&&norm(r['Same Vehicle ID'])===b);
+ const key=incidentVehicleKey(raw);
+ return !key||![...latest].some(([other,r])=>other!==id&&incidentVehicleKey(r)===key);
 }
 export function reservationAvailable(ledger,config,now=Date.now()){
  const recent=ledger.reservations.filter(r=>now-Date.parse(r.createdAt)<config.budgetWindowDays*86400000);
@@ -114,13 +113,13 @@ async function main(){
      console.log(JSON.stringify({event:'review_accepted',id:r.id,accepted:report.accepted.length,held:report.held.length}));
     }catch(e){report.held.push({id:r.id,reason:e.message});if(e.message==='RUN_BUDGET_REACHED'||unknownCharge||/^OpenAI HTTP/.test(e.message))break;}
    }
-   const final=await buildModel(next);const checks=['reported','confirmed'].flatMap(basis=>audit(final,analysisRows(final,{basis})).map(c=>({...c,basis})));
+   const final=await buildModel(next);const checks=['basic','reported','confirmed'].flatMap(basis=>audit(final,analysisRows(final,{basis})).map(c=>({...c,basis})));
    if(checks.some(c=>!c.ok))throw new Error('Final aggregation verification failed; original package preserved');
    const acceptedRows=final.records.filter(r=>report.accepted.includes(r.id));
    const random=sample(acceptedRows,Math.min(8,acceptedRows.length),Number(new Date().toISOString().slice(0,10).replaceAll('-','')));
    report.sampleChecks=random.map(r=>({id:r.id,version:r.version,narrativeVersion:r.narrativeVersion,narrative:r.narrative,raw:r.raw,decision:r.decision,scenario:r.scenario,analysis:r.autoReview,check:'Two-pass AI review and exact-source validation; not an independent human audit'}));
    report.incidentIdOnly=final.records.filter(r=>r.incidentIdCarried).map(r=>r.id);
-   report.checks=checks;report.remaining=final.pending.map(r=>r.id);report.counts={raw:final.rawCount,latest:final.latest.size,reported:final.ads.length,confirmed:final.impact.length,pending:final.pending.length};
+   report.checks=checks;report.remaining=final.pending.map(r=>r.id);report.counts={raw:final.rawCount,latest:final.latest.size,basic:final.basic.length,basicPending:final.basicPending.length,reported:final.ads.length,confirmed:final.impact.length,pending:final.pending.length};
    report.status=requested.size?'updated':'no_change';next.lastAutomaticUpdate={...report,usage:undefined,sampleChecks:undefined,checks:undefined};
    // Actual content/version changes, not source download timestamps, determine API and package updates.
    if(requested.size){next.prepared=new Date().toISOString();next.sourceSnapshot='공식 CSV 확인 '+new Date().toISOString().slice(0,10);await encodePackage(next);}
