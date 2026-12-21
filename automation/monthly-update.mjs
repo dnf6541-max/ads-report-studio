@@ -42,7 +42,7 @@ export async function publicCSV(source,pkg){
  const previous=pkg.sources.find(s=>s.era===source.era);
  const missing=previous.headers.filter(k=>!parsed.headers.includes(k)),added=parsed.headers.filter(k=>!previous.headers.includes(k));
  if(missing.length||added.length)throw new Error(`Source schema changed (${source.era}); review missing/new columns before publishing`);
- return {era:source.era,url:source.url,name:`ADS_${source.era}.csv`,snapshot:new Date().toISOString().slice(0,10)+' 다운로드',sha256:createHash('sha256').update(bytes).digest('hex'),rowCount:parsed.rows.length,headers:parsed.headers,rows:parsed.rows.map(r=>selectFields(r,pkg.fields))};
+ return {era:source.era,url:source.url,name:`ADS_${source.era}.csv`,snapshot:new Date().toISOString().slice(0,10)+' 다운로드',sha256:createHash('sha256').update(bytes).digest('hex'),rowCount:parsed.rows.length,headers:parsed.headers,submissionDates:parsed.rows.map(r=>r['Report Submission Date']||''),rows:parsed.rows.map(r=>selectFields(r,pkg.fields))};
 }
 async function encodePackage(pkg){
  const data=zlib.gzipSync(Buffer.from(JSON.stringify(pkg))).toString('base64'),mid=Math.ceil(data.length/2),tag=createHash('sha256').update(data).digest('hex').slice(0,16);

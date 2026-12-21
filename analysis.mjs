@@ -1,5 +1,5 @@
 import {approvedSource} from './approval-20261221.mjs?v=1';
-import {DOMESTIC} from './domestic-data.mjs?v=20261125.27';
+import {DOMESTIC} from './domestic-data.mjs?v=20261221.5';
 import restorations from './review-restorations.mjs?v=20261125.27';
 import {scenarioClassification,SCENARIO_PENDING_LABELS} from './scenario-review.mjs?v=20261125.27';
 /* Deterministic SGO aggregation. Shared by the browser and Node verification. */
@@ -159,8 +159,21 @@ function basicRepresentatives(ads,pending){
   }
   return {basic,basicPending};
 }
+// The operator identifies the ADS. Both reports describe the same event and
+// say autonomy was disengaged before contact. Keep the signed linkage intact.
+function representative(g){
+  const operator='30530-5289',maker='988-5310';
+  if(g.id!==maker||g.userApproval||g.members.length!==2||!g.members.includes(operator)||
+    !g.members.includes(maker)||String(g.narrativeVersion)!=='1'||g.decision!=='non_ads'||
+    g.narrativeFingerprint!==g.fingerprints?.[maker]||
+    g.fingerprints?.[maker]!=='0f42168fa1610789f80ad9ed3eb51867276231a10a6ac3d41ffb1c9bde681825'||
+    g.fingerprints?.[operator]!=='43b9b7767fc656102cc3cf9cefdade4c9b3b867921bfafe487f502083501d2a5')return g;
+  return {...g,id:operator,members:[operator,maker],narrativeFingerprint:g.fingerprints[operator],
+    method:'2026-12-21 · 운영사와 제작사 원문 대조',
+    reason:'Aurora 30530-5289와 PACCAR 988-5310은 사건·차량 식별값과 사고 경위가 일치합니다. ADS를 명시한 운영사 보고로 한 번 집계하며 충돌 전에 ADS를 해제해 충돌 시 작동 확인에서는 제외합니다.'};
+}
 export async function buildModel(pkg,sources=pkg.sources,{applyBatch=true}={}) {
-  pkg={...pkg,domestic:DOMESTIC,reviews:pkg.reviews.map(g=>restorations.find(x=>x.id===g.id&&String(g.narrativeVersion)==='1'&&!g.userApproval)||g)};
+  pkg={...pkg,domestic:DOMESTIC,reviews:pkg.reviews.map(g=>representative(restorations.find(x=>x.id===g.id&&String(g.narrativeVersion)==='1'&&!g.userApproval)||g))};
   const latest=new Map(), versions=new Map(), rawSource=new Map(), sourceMeta=new Map(), duplicates=[];let rawCount=0,compliance=0;
   for(const s of sources)for(const raw of s.rows){
     rawCount++;

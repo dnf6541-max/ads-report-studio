@@ -291,3 +291,25 @@
  .sae-stats{gap:13px}
 }
 @media print{#sae .support-panel{display:block!important}#sae button{display:none!important}#sae .table-scroll{max-height:none}.sae-hero,.sae-grid,.sae-paper,.sae-steps{break-inside:avoid;print-color-adjust:exact}}
+
+/* Monthly incident and first-submission series, scoped to the overview. */
+#monthly-trend{scroll-margin-top:16px}
+#monthly-trend .trend-tools,#monthly-trend .trend-stats{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
+#monthly-trend .trend-tools{padding:14px 0 15px;color:#476473;font-size:13px}
+#monthly-trend .trend-tools label{display:inline-flex;align-items:center;gap:9px;font-weight:700}
+#monthly-trend .trend-tools select{padding:8px 25px 8px 10px;max-width:100%;border:1px solid #bccdd6;color:#153b4c;background-color:white;border-radius:7px;font:inherit}
+#monthly-trend .trend-stats{background:#f2f7f8;border-radius:7px;padding:12px 16px;gap:12px 32px}
+#monthly-trend .trend-stats span{border-left:4px solid var(--series);padding-left:10px;color:#365563;font-size:14px}
+#monthly-trend .trend-stats b{color:var(--series);font-size:19px;margin-left:5px;letter-spacing:-.5px}
+#monthly-trend .trend-point{cursor:crosshair}
+#monthly-trend .trend-point:is(:hover,:focus)>rect:last-child{fill:#0d4865;fill-opacity:.08}
+#monthly-trend output{display:block;color:#164858;background:#eff6f6;padding:10px 15px;border-radius:6px;font-size:14px;font-weight:700}
+#monthly-trend .trend-note{font-size:13px;color:#7e450c;margin-top:9px;line-height:1.6}
+#monthly-trend tfoot td{font-weight:700;background:#e8f2f5}
+@media(max-width:650px){
+ #monthly-trend .trend-tools label{display:flex;justify-content:space-between;width:100%}
+ #monthly-trend .trend-tools select{min-width:0;max-width:75%}
+ #monthly-trend .trend-stats{gap:6px 14px}
+ #monthly-trend .trend-stats b{font-size:16px}
+ #monthly-trend .monthly-plot:before{content:"그래프를 좌우로 밀어 전체 기간을 확인하세요.";font-size:12px;color:#557180}
+}

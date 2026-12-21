@@ -1,8 +1,8 @@
-import {domesticInsights} from './domestic-data.mjs?v=20261125.27';
+import {domesticInsights} from './domestic-data.mjs?v=20261221.5';
 import {placeGroup} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.2';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.5';
 /* Shared insight and evidence calculations for HTML, CSV and native PPTX. */
-import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261221.2';
+import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261221.5';
 import {environmentSummary,environmentAudit,ROADWAY,COVERAGE} from './environment.mjs?v=20261203.02';
 import {CONTROL_REVIEW,CASE_REVIEW,COLLISION_REVIEW} from './review-data.mjs?v=20261124.10';
 import {collisionBasis,structuredSummary,structuredFigures,censusComparison,situationItems,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
@@ -10,6 +10,13 @@ export const CONTROL={on_board_transition:'차내 수동전환 확인',remote_di
 export const REASONS={external_traffic_hazard:'다른 이용자·장애물 대응',ads_behavior_system_issue:'ADS 행동·시스템 관련',odd_boundary:'ODD 이탈',planned_operational_manual_maneuver:'계획된 수동 조작',other_stated:'그 외 명시된 사유',not_specified:'전환 사유 미명시'};
 export const FORMS={rear_end:'후미추돌',side_impact:'측면충돌',sideswipe_scrape:'측면 스침·접촉',other_insufficient:'기타·복합·정보부족',unreviewed:'충돌 형태 미검토'};
 const controlMap=new Map((CONTROL_REVIEW.records||[]).map(x=>[x.id,x]));
+// The operator states disengagement but does not identify the person or control method.
+controlMap.set('30530-5289',{
+ id:'30530-5289',narrativeVersion:'1',baselineDecision:'non_ads',system:'ADS',
+ controlCategory:'control_unclear',controlDetail:'disengagement_only',transitionExplicit:false,
+ controlEvidence:['Aurora disengaged autonomy before impact'],reasonCategories:[],reasonEvidence:[],
+ uncertaintyNote:'충돌 전 해제를 확인했습니다. 차내 운전자의 직접 조작이나 원격 제어 여부는 원문에 명시되지 않았습니다.'
+});
 const collisionMap=new Map(Object.entries(COLLISION_REVIEW.records||{}).map(([id,x])=>[id,{id,...x}]));
 export const isHigh=r=>['serious','fatal'].includes(r.severity);
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();

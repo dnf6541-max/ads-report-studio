@@ -17,7 +17,7 @@ test('approval never supplies engagement evidence or changes the source populati
  assert.ok(m.batchApproved.every(r=>r.decision==='approved'&&r.scenario!=='01'&&!r.autoReview));
  for(const r of m.batchApproved)assert.ok(approvedSource(await sha256(canonical(r.raw))));
  if(pkg.sourceSnapshot==='공식 CSV 확인 2026-12-18'){
-   assert.deepEqual([m.basic.length,m.batchApproved.length,m.pending.length,m.impact.length],[3428,374,0,2773]);
+   assert.deepEqual([m.basic.length,m.batchApproved.length,m.pending.length,m.impact.length],[3429,374,0,2773]);
    assert.equal(m.batchApproved.filter(r=>r.version==='2').length,13);
  }
 });
@@ -116,14 +116,14 @@ test('speed missingness, stopped movement and a speed of zero are separate',()=>
 test('reference numbers stay distinct from the current vehicle-report counts',t=>{
  if(pkg.sourceSnapshot!=='공식 CSV 확인 2026-12-18')return t.skip('historical source snapshot');
  const a=saeAnalysis(m.basic);
- assert.deepEqual([a.same.length,a.cars.length,a.actor.length,a.back.length,a.side.length],[1541,2796,399,381,723]);
+ assert.deepEqual([a.same.length,a.cars.length,a.actor.length,a.back.length,a.side.length],[1542,2797,399,381,723]);
  assert.deepEqual(saeHighlights(a).map(row=>row.slice(1,3)),[[744,755],[544,744],[372,399],[1582,2765]]);
  const info=monthlyGroups(m.basic);assert.equal(info.months.length,65);
- assert.deepEqual(info.groups.map(g=>g.total),[2705,191,155,377]);
+ assert.deepEqual(info.groups.map(g=>g.total),[2705,191,155,378]);
  const other=info.groups[3];
  assert.equal(other.values.length,34);
  assert.deepEqual(other.values,other.members.map(name=>m.basic.filter(r=>r.company===name).length/65));
- assert.ok(Math.abs(other.mean-377/(34*65))<1e-12);
+ assert.ok(Math.abs(other.mean-378/(34*65))<1e-12);
  assert.deepEqual([other.low,other.median,other.high],[1/65,3/65,17/65]);
  assert.deepEqual(other.outliers,[92/65,66/65,49/65,29/65]);
  assert.equal(monthlyCSV(info).length,37*65);
