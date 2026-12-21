@@ -1,23 +1,26 @@
+import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261221.2';
 import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure,heatmapRatio,heatmapPercent} from './structured-collision.mjs?v=20261207.13';
 import {heatColor} from './movement-heatmap.mjs?v=20261207.13';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261221.1';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261221.2';
 import {contributionSummary,contributionInsights,compactContributionItems} from './contribution.mjs?v=20261218.2';
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261218.2';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
-import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261221.1';
+import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261221.2';
 import {BASE_REVIEW_ID,REVIEW_ID} from './vehicle-review.mjs?v=20261221.1';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261221.1';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261221.2';
 
-import {insightSummary} from './extended.mjs?v=20261221.1';
+import {insightSummary} from './extended.mjs?v=20261221.2';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
 const names={overview:'ADS 사고유형 및 충돌특성',cases:'ADS 중상·사망 사고 사례',status:'ADS 운행상태별 사고 특성',vru:'보행자·자전거·이륜차 등 사고',domestic:'국내 자율주행차 사고현황 및 운행 특성',contribution:'자율차 과실 가능 사례 검토'};
-const tabs=Object.keys(names),font='Malgun Gothic';
+const tabs=Object.keys(names);
+names.sae='ADS 사고 직전 움직임과 충돌 특성';
+const font='Malgun Gothic';
 const fmt=n=>Number(n).toLocaleString('ko-KR');
 const period=f=>`${analysisBasis(f).label} · ${f.from||f.to?`${f.from||'자료 시작'} ~ ${f.to||'자료 종료'}`:'전체 기간'} · ${f.company||'전체 보고 회사'} · ${roadwayFilterLabel(f)}`;
 
@@ -62,7 +65,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    items.forEach(([head,body],i)=>{const y=2.37+i*1.42;txt(s,String(i+1).padStart(2,'0'),11.63,y,.36,.3,14,{bold:true,color:C.teal});txt(s,head,12.02,y,3.45,.37,17,{bold:true});txt(s,body,11.63,y+.45,3.85,.83,12.7,{color:C.muted,breakLine:false});line(s,11.63,y+1.25,15.5,y+1.25);});
    rect(s,11.63,7.25,3.87,.95,'EAF5F2');rect(s,11.63,7.25,.04,.95,C.teal);txt(s,note,11.8,7.38,3.5,.65,12.5,{color:C.muted});
  }
- function notes(s,used,extra='',tab=used[0]?.tab||'overview') {const rows=scopeFor(tab);if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · 2026.11.25 확인\n범위: 2022~2025년 9월 공식 발표 스냅샷. 미국 필터와 별도.\n출처: ${model.pkg.domestic.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(tabFilter(filter,tab))}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n심층 검토 완료 ${ads.length}건 · 선택 분석대상 중 심층 검토 대기 ${rows.length-ads.length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
+ function notes(s,used,extra='',tab=used[0]?.tab||'overview') {const rows=scopeFor(tab);if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · 2026.11.25 확인\n범위: 2022~2025년 9월 공식 발표 스냅샷. 미국 필터와 별도.\n출처: ${model.pkg.domestic.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(tabFilter(filter,tab))}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n검토·승인 완료 ${ads.length}건 (일괄 승인 ${ads.filter(r=>r.decision==='approved').length}건은 상태 미판정) · 선택 분석대상 중 심층 검토 대기 ${rows.length-ads.length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
  // Requested accident diagrams use editable native PowerPoint objects.
  function nativeScene(s,r,x,y,w,h){
   h=Math.min(h,w*450/800);
@@ -102,8 +105,21 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  }
  function mainPage(tab,index) {
    const rows=scopeFor(tab);
-   const s=base(names[tab],tab==='domestic'?'국내 공식 발표 · 미국 분석과 별도':isReviewTab(tab)?'심층 검토 완료 보고 기준':'최신 신고 기준 · 사고와 차량이 같은 보고는 한 번만 집계',index,tab==='domestic'?'집계 기준 2025.9':`N=${fmt(tab==='contribution'?contributionSummary(rows,filter).n:tab==='status'?ads.length:tab==='vru'?a.vru.length:tab==='cases'?rows.filter(r=>['serious','fatal'].includes(r.severity)).length:rows.length)}`,false,tab);
+   const s=base(names[tab],tab==='domestic'?'국내 공식 발표 · 미국 분석과 별도':isReviewTab(tab)?'검토·승인 완료 보고 기준':'최신 신고 기준 · 사고와 차량이 같은 보고는 한 번만 집계',index,tab==='domestic'?'집계 기준 2025.9':`N=${fmt(tab==='contribution'?contributionSummary(rows,filter).n:tab==='status'?ads.length:tab==='vru'?a.vru.length:tab==='cases'?rows.filter(r=>['serious','fatal'].includes(r.severity)).length:rows.length)}`,false,tab);
    if(tab!=='domestic'&&!rows.length){empty(s);notes(s,[],'',tab);return;}
+   if(tab==='sae'){
+     const metrics=saeHighlights(saeAnalysis(rows));
+     for(const [i,[label,v,d,detail]] of metrics.entries()){
+       const x=.55+(i%2)*5.38,y=1.74+Math.floor(i/2)*3.27;
+       rect(s,x,y,5.12,2.95,'EFF6F6');
+       txt(s,label,x+.23,y+.23,4.7,.39,16,{bold:true});
+       txt(s,d?pct(v,d)+'%':'—',x+.23,y+.79,2.47,.65,31,{bold:true,color:C.teal});
+       txt(s,fmt(v)+' / '+fmt(d)+'건',x+2.45,y+1.02,2.32,.32,13,{align:'right'});
+       txt(s,detail,x+.23,y+1.8,4.68,.84,13,{color:C.muted});
+     }
+     insights(s,'SAE GIM 2026',[['발표 범위','2021.07~2025.06 고유 사고 1,493건 중 경량차 1,437건'],['경량차 주요 유형','동일 방향 추돌 31%, 같은 방향 각도 충돌·스침 21%, 후진 등 기타 20%'],['정지 비중','발표의 ADS 작동 중 사고에서 약 60%가 정지 상태였습니다.']],'리포트는 차량별 보고 기준입니다. 발표와 분류·분모가 다릅니다.');
+     notes(s,[],'Wiacek, SAE GIM 2026, pp. 3–14. '+JSON.stringify(metrics),tab);return;
+   }
    if(tab==='overview'){
      section(s,'01','충돌대상별 사고 구성',.55,1.47,10.5);bar(s,byId.get('counterparts'),.55,1.97,10.55,2.75,13);
      const structured=collisionBasis(filter)==='structured',cs=structuredSummary(rows);
@@ -171,6 +187,6 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  }
  const scope=options.scope||'pages';
  if(scope==='figures'||scope==='cases'){const pool=scope==='cases'?figures.filter(f=>f.kind==='case'):figures;const chosen=options.figureId?pool.filter(f=>f.id===options.figureId):options.tab?pool.filter(f=>f.tab===options.tab):pool;if(!chosen.length)throw new Error('내보낼 그림이 없습니다.');let page=1;chosen.forEach(f=>{for(const part of paginateCollisionFigure(f))figurePage(part,page++);if(f.analysis)analysisDetailPage(f,page++);});}
- else {const selectedTabs=options.tab?[options.tab]:tabs;if(selectedTabs.some(t=>!tabs.includes(t)))throw new Error('분석 페이지에서 PPTX를 저장해 주세요.');selectedTabs.forEach((t,i)=>mainPage(t,i+1));}
+ else {const selectedTabs=options.tab?[options.tab]:options.includeSAE?[...tabs,'sae']:tabs;if(selectedTabs.some(t=>!Object.hasOwn(names,t)))throw new Error('분석 페이지에서 PPTX를 저장해 주세요.');selectedTabs.forEach((t,i)=>mainPage(t,i+1));}
  return pptx;
 }

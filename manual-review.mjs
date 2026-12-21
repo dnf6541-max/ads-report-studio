@@ -1,4 +1,4 @@
-import {buildModel,canonical,sha256,incidentVehicleKey} from './analysis.mjs?v=20261221.1';
+import {buildModel,canonical,sha256,incidentVehicleKey} from './analysis.mjs?v=20261221.2';
 export const APPROVAL_KEY='ads-user-approvals-v1';
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 export async function createApproval(pkg,sources,id,input){
@@ -16,7 +16,7 @@ async function approvalFromModel(m,id,input){
  return {id,version:r.version,fingerprint:await sha256(canonical(r.raw)),decision:input.decision,reviewer:norm(input.reviewer),reason:norm(input.reason),quote,checked:true,approvedAt:new Date().toISOString(),revoked:false};
 }
 export async function applyApprovals(pkg,sources,history=[]){
- const base=await buildModel(pkg,sources),reviews=[...base.pkg.reviews],active=[],stale=[];
+ const base=await buildModel(pkg,sources,{applyBatch:false}),reviews=[...base.pkg.reviews],active=[],stale=[];
  const last=new Map(history.filter(x=>x&&typeof x.id==='string').map(x=>[x.id,x]));
  for(const a of last.values()){
   if(a.revoked)continue;const r=base.pending.find(r=>r.id===a.id);

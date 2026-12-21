@@ -1,8 +1,8 @@
 import {domesticInsights} from './domestic-data.mjs?v=20261125.27';
 import {placeGroup} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.1';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.2';
 /* Shared insight and evidence calculations for HTML, CSV and native PPTX. */
-import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261221.1';
+import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261221.2';
 import {environmentSummary,environmentAudit,ROADWAY,COVERAGE} from './environment.mjs?v=20261203.02';
 import {CONTROL_REVIEW,CASE_REVIEW,COLLISION_REVIEW} from './review-data.mjs?v=20261124.10';
 import {collisionBasis,structuredSummary,structuredFigures,censusComparison,situationItems,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
@@ -25,7 +25,7 @@ export function controlSummary(ads){
  return {base,details,counts,manual,remote,reasons,remoteDriving:details.filter(x=>x.c?.controlDetail==='remote_human_driving').length,remoteGear:details.filter(x=>x.c?.controlDetail==='remote_gear_actuation_only').length};
 }
 // Exclusive accident-time groups shared by report, figures, CSV and PPTX.
-export const OPERATING_STATES={ads_maintained:'ADS 유지',on_board_transition:'차내 수동전환',remote_direct:'원격 제어',other_non_ads:'그 외 수동·해제 상태',unresolved:'운행상태 확인 부족·불일치'};
+export const OPERATING_STATES={ads_maintained:'ADS 유지',on_board_transition:'차내 수동전환',remote_direct:'원격 제어',other_non_ads:'그 외 수동·해제 상태',unresolved:'상태 미판정·확인 부족·불일치'};
 export const OPERATING_NOTE='ADS 유지는 사고 당시 ADS 운행 확인을 뜻함. 수동전환·원격 제어는 경위에서 충돌 전 직접 제어가 확인된 경우. 원격 지원·운영자 존재만으로 원격 제어로 분류하지 않음. 각 상태 내 피해수준 구성비이며 운행거리·노출량을 보정한 위험도 비교가 아님.';
 export function operatingStateKey(r){
  if(r.decision==='pending')return 'pending';
@@ -66,7 +66,7 @@ export function insightSummary(model,filter={},tab='overview'){
   return {title:'제어 방식별 사고 심각도',note,items:[
    ['세 가지 제어 방식 구분',`${core.map(x=>`${x.label} ${num(x.total)}건`).join(' · ')}. 원격 제어는 원격 운전 ${c.remoteDriving}건과 기어 조작만 확인된 ${c.remoteGear}건입니다.`],
    ['중상·사망 보고의 구성',core.map(x=>`${x.label}: ${x.high}/${num(x.total)}건${x.total?` (${pct(x.high,x.total)}%)`:' · 해당 자료 없음'}`).join(' · ')+'. 각 집단 내 구성비이며 사고위험도는 아닙니다.'],
-   ['나머지 상태도 별도 보존',`그 외 수동·해제 ${g[3].total}건, 상태 확인 부족·불일치 ${g[4].total}건. 전환·직접 제어가 확인된 경우만 각 비교 집단에 포함합니다.`]
+   ['나머지 상태도 별도 보존',`그 외 수동·해제 ${g[3].total}건, 미판정·확인 부족·불일치 ${g[4].total}건(일괄 승인 ${rows.filter(r=>r.decision==='approved').length}건 포함). 전환·직접 제어가 확인된 경우만 각 비교 집단에 포함합니다.`]
   ]};
  }
  if(tab==='vru'){

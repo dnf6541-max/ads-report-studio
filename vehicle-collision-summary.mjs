@@ -1,4 +1,4 @@
-import {CAR,pct} from './analysis.mjs?v=20261221.1';
+import {CAR,pct} from './analysis.mjs?v=20261221.2';
 import {structuredCollision,CONTACT_CLASSES} from './structured-collision.mjs?v=20261207.13';
 
 // A separate, mutually exclusive report summary. Never changes source records,
@@ -53,7 +53,7 @@ export function vehicleSummaryCSV(f){
  return [...f.summaryItems.map(x=>({대상:'차대차',사고유형:x.label,합계:x.count,비율:x.percentage??'',분모:f.denominator,분류기준:x.rule,보고번호:x.ids.join(';'),규칙버전:f.ruleVersion})),{대상:'전체',사고유형:'합계',합계:f.denominator,비율:f.denominator?'100.0':'',분모:f.denominator,분류기준:VEHICLE_SUMMARY_NOTE,보고번호:'',규칙버전:f.ruleVersion}];
 }
 export function vehicleSummaryEvidence(rows){
- return vehicleCollisionSummary(rows).details.map(({r,key,label,reason,c})=>({보고번호:r.id,발생월:r.month,보고회사:r.company,심층검토:r.decision==='pending'?'대기':'완료',요약유형:label,유형코드:key,분류근거:reason,ADS접촉부위:c.sv.label,상대접촉부위:c.cp.label,접촉조합:c.contactLabel||CONTACT_CLASSES[c.key],ADS움직임원값:c.svMovement.raw,상대움직임원값:c.cpMovement.raw,보고버전:r.version,경위버전:r.narrativeVersion,규칙버전:VEHICLE_SUMMARY_VERSION,Narrative용도:'참고자료 · 요약분류 입력으로 사용하지 않음'}));
+ return vehicleCollisionSummary(rows).details.map(({r,key,label,reason,c})=>({보고번호:r.id,발생월:r.month,보고회사:r.company,심층검토:r.decision==='pending'?'대기':r.decision==='approved'?'일괄 승인 · 상태 미판정':'완료',요약유형:label,유형코드:key,분류근거:reason,ADS접촉부위:c.sv.label,상대접촉부위:c.cp.label,접촉조합:c.contactLabel||CONTACT_CLASSES[c.key],ADS움직임원값:c.svMovement.raw,상대움직임원값:c.cpMovement.raw,보고버전:r.version,경위버전:r.narrativeVersion,규칙버전:VEHICLE_SUMMARY_VERSION,Narrative용도:'참고자료 · 요약분류 입력으로 사용하지 않음'}));
 }
 export function vehicleSummaryAudit(rows){
  const s=vehicleCollisionSummary(rows),checks=[],check=(name,actual,expected)=>checks.push({name,actual,expected,ok:actual===expected});

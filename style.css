@@ -212,3 +212,82 @@
 .scope-note strong{color:#123b4c}
 .scope-note .text-button{color:#09655f;text-decoration:underline;text-underline-offset:3px}
 .scope-note>div+div{margin:2px 0}
+
+/* Study results and monthly count distributions */
+@media(min-width:801px){.sidebar{overflow-y:auto}}
+#sae,.monthly-panel{word-break:keep-all;overflow-wrap:anywhere}
+#sae{display:grid;gap:16px}
+#sae .support-panel{margin:0;padding:25px 27px}
+#sae h3,.monthly-panel h3{margin:0;font-size:19px;line-height:1.45;letter-spacing:-.6px}
+#sae h4{font-size:15px;letter-spacing:-.2px;line-height:1.45;margin:0 0 12px}
+#sae p,.monthly-panel p{font-size:14px;line-height:1.75;color:#435e6d;margin:12px 0 0}
+#sae p.sae-credit,#sae p.data-help,.monthly-panel p.data-help{font-size:12px;color:#5b7280}
+#sae .sae-credit{border-top:1px solid #e2ebef;padding-top:13px;margin-top:18px}
+.sae-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.sae-head small{color:#557080;white-space:nowrap;font-size:12px}
+.sae-head .panel-actions{margin:0;display:flex;flex-wrap:wrap;gap:7px}
+.sae-head h3 span{color:#0c7a74;font-weight:800;padding-right:12px;font-size:17px}
+.sae-caption{font-size:11px;font-weight:750;color:#12736c;letter-spacing:1.2px;margin:0 0 6px}
+.sae-source{display:inline-flex;font-size:12px;font-weight:700;border-radius:4px;background:#eaf2fa;color:#205e8c;padding:6px 11px}
+#sae .sae-hero{padding:25px 27px;border-radius:12px;background:#123949;color:white}
+#sae .sae-hero h3{font-size:clamp(20px,1.65vw,28px);color:white;margin:16px 0 8px;line-height:1.45}
+#sae .sae-hero p{color:#d6e8ed;margin:5px 0}
+#sae .sae-hero .sae-caption{color:#93ded1;margin:0;line-height:1.5}
+#sae .sae-hero .sae-fine{margin:15px 0 0;color:#c4d9df;font-size:12px}
+#sae .sae-hero button{background:#244e60;color:white;border:1px solid #668595;font-size:12px}
+#sae .sae-hero button:hover,#sae .sae-hero button[aria-pressed=true]{background:#e7f7f3;color:#125d55}
+.sae-stats,.sae-grid,.sae-paper,.sae-steps{display:grid;gap:18px;margin-top:19px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sae-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sae-stat{border-top:1px solid #527581;padding-top:13px;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+.sae-stat span{font-size:13px;line-height:1.45;color:#dfedf2;flex:1}
+.sae-stat b{font-size:clamp(25px,2.3vw,36px);letter-spacing:-1px;color:#94e7d7;line-height:1.1}
+.sae-stat small{font-size:13px;color:#e7f2f4}
+.sae-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.sae-grid>div,.sae-steps>div,.sae-paper>div{min-width:0}
+.sae-grid>div,.sae-steps>div{padding:18px;background:#f5f8fa;border-radius:7px}
+.sae-paper>div{border-left:3px solid #3d82b1;padding:4px 12px 5px 17px}
+.sae-paper b{font-size:25px;font-variant-numeric:tabular-nums;color:#225b88}
+#sae .sae-paper p{margin-top:7px}
+#sae .sae-grid button{margin-top:13px;font-size:13px}
+#sae details,.monthly-panel details{margin-top:18px;border-top:1px solid #deeaed;padding-top:14px}
+#sae summary,.monthly-panel summary{font-size:14px;font-weight:700;cursor:pointer;color:#156c69;line-height:1.6}
+#sae details[open]>summary,.monthly-panel details[open]>summary{margin-bottom:18px}
+#sae details>h4{margin-top:22px}
+#sae .table-scroll,.monthly-panel .table-scroll{margin-top:14px;max-height:435px}
+#sae .table-scroll td,.monthly-panel .table-scroll td,#sae .table-scroll th,.monthly-panel .table-scroll th{white-space:nowrap;padding:11px 13px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+#sae .table-scroll :is(th,td):first-child,.monthly-panel .table-scroll :is(th,td):first-child{text-align:left}
+#sae p.sae-note{font-size:13px;border-left:3px solid #2d789e;padding:6px 14px;margin-top:18px;color:#48606c}
+.sae-bar,.sae-refbar{display:grid;grid-template-columns:minmax(90px,1.3fr) minmax(43px,1.4fr) 63px 52px;gap:7px;align-items:center;margin:12px 0;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
+.sae-refbar{grid-template-columns:minmax(140px,1.2fr) minmax(45px,1fr) 36px}
+.sae-bar>div,.sae-refbar>div{background:#dae6eb;height:9px;border-radius:2px;overflow:hidden}
+.sae-bar i,.sae-refbar i{display:block;background:#168b81;height:100%;border-radius:2px}
+.sae-refbar i{background:#3078a7}
+.sae-bar b,.sae-refbar b,.sae-bar>span:last-child{text-align:right}
+#monthly-box,#sae{scroll-margin-top:15px}
+.monthly-plot{width:100%;overflow:auto;margin-top:12px}
+.monthly-plot svg{width:100%;max-width:1280px;min-width:735px;height:auto;display:block;margin:auto}
+.sae-slide{display:grid;grid-template-columns:2.45fr 1fr;gap:30px;height:100%;padding:18px 0 24px;word-break:keep-all}
+.sae-slide-metrics{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:22px}
+.sae-slide-metrics>div,.sae-slide-ref{background:#eff6f6;border-radius:8px;padding:33px}
+.sae-slide h3{font-size:25px;margin:0 0 25px}
+.sae-slide strong{color:#107970;font-size:48px;margin-right:16px}
+.sae-slide b{font-size:21px}
+.sae-slide p{font-size:21px;line-height:1.58;margin:17px 0}
+.sae-slide-ref{background:#153e50;color:#fff}
+.sae-slide-ref h3,.sae-slide-ref p{color:white}
+.sae-slide-ref p+p{border-top:1px solid #62818e;padding-top:21px}
+@media(max-width:1180px){
+ .sae-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sae-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ #sae .support-panel,#sae .sae-hero{padding:17px}
+ #sae .sae-head .panel-actions{display:flex;width:100%;gap:5px;flex-wrap:wrap}
+ #sae .sae-head button,.monthly-panel .panel-actions button{padding:7px 8px;font-size:12px}
+ .sae-paper,.sae-steps{grid-template-columns:minmax(0,1fr)}
+ .sae-grid>div{padding:13px}
+ .sae-bar{font-size:12px;grid-template-columns:minmax(72px,1fr) minmax(20px,1fr) 53px 44px;gap:4px}
+ .sae-stat span{font-size:12px}
+ .sae-stats{gap:13px}
+}
+@media print{#sae .support-panel{display:block!important}#sae button{display:none!important}#sae .table-scroll{max-height:none}.sae-hero,.sae-grid,.sae-paper,.sae-steps{break-inside:avoid;print-color-adjust:exact}}
