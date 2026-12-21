@@ -1,17 +1,17 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
 import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261221.1';
 import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261221.2';
-import {domesticFigures} from './domestic-data.mjs?v=20261221.5';
+import {domesticFigures} from './domestic-data.mjs?v=20261222.1';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,placeGroup,placeAnnual,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261221.5';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.1';
 import {figureInsight} from './figure-insights.mjs?v=20261221.5';
 import {contributionFigures} from './contribution.mjs?v=20261218.2';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
-import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261221.5';
+import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261222.1';
 
-import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261221.5';
+import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261222.1';
 import {TIMING_CONTROL} from './review-data.mjs?v=20261124.10';
 import {environmentSummary,ROADWAY} from './environment.mjs?v=20261203.02';
 export const TIMING_REVIEW=TIMING_CONTROL.records;
@@ -80,7 +80,7 @@ export function figureCatalog(model,filter={}) {
  ];
  const byId=new Map(ads.map(r=>[r.id,r]));
  for(const c of reportCases(ads,model.pkg.cases))if(byId.has(c.id)){const r=byId.get(c.id);figs.push({id:'case-'+r.id,tab:'cases',kind:'case',title:c.category,record:r,case:c,note:`보고 ${r.id} / 경위 v${r.narrativeVersion}. 원문을 요약한 개략도이며 법적 과실 판정이 아님.`});}
- return [...figs,...scenarioFigures(ads),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(ads,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:[BASE_REVIEW_ID,REVIEW_ID].includes(f.id)?f.collisionBasisLabel:f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(tabFilter(filter,f.tab)).key,basisLabel:f.tab==='domestic'?'국내 공식 발표자료':analysisBasis(tabFilter(filter,f.tab)).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
+ return [...figs,...scenarioFigures(ads),table('place-by-year','overview','연도별 사고 발생 장소',['연도','전체','일반도로','교차로','주차장','고속도로','기타 명시','미상 신고','미기재','양식 없음'],placeAnnual(rows),'Roadway Type 기준. 기타 명시 장소는 회전교차로·주차건물·비포장도로 등이며 미상과 구분.'),...extendedFigures(model,filter),...contributionFigures(ads,filter)].map(f=>({...f,dense:f.dense||f.id==='place-by-year',collisionBasisLabel:[BASE_REVIEW_ID,REVIEW_ID].includes(f.id)?f.collisionBasisLabel:f.collisionBasis?COLLISION_BASES[f.collisionBasis]:f.id==='car-situations'||f.kind==='scenario'?'기존 원문 대조 기준':'해당 없음',basis:f.tab==='domestic'?'domestic':analysisBasis(tabFilter(filter,f.tab)).key,basisLabel:f.tab==='domestic'?'국내 공식 통계·재집계':analysisBasis(tabFilter(filter,f.tab)).label,roadwayLabel:f.tab==='domestic'?'국내 별도 집계':roadwayFilterLabel(filter),insight:f.insight||figureInsight(f)}));
 }
 function figureDataRowsCore(f) {
  if(f.id===BASE_REVIEW_ID||f.id===REVIEW_ID)return reviewSummaryCSV(f);
@@ -94,4 +94,4 @@ function figureDataRowsCore(f) {
  return [{항목:f.title,값:f.value,설명:f.description,기준:f.note}];
 }
 
-export function figureDataRows(f){return figureDataRowsCore(f).map(row=>({분석기준:f.basisLabel||'기준 미지정',자동차분류기준:f.collisionBasisLabel||'해당 없음',발생장소필터:f.roadwayLabel||'전체 사고 발생 장소',...(f.groupingKeys?{기타선택유형코드:JSON.stringify(f.groupingKeys)}:{}),...row}));}
+export function figureDataRows(f){return figureDataRowsCore(f).map(row=>({분석기준:f.basisLabel||'기준 미지정',자동차분류기준:f.collisionBasisLabel||'해당 없음',발생장소필터:f.roadwayLabel||'전체 사고 발생 장소',...(f.groupingKeys?{기타선택유형코드:JSON.stringify(f.groupingKeys)}:{}),...(f.tab==='domestic'?{집계범위:f.note,해석:f.insight,자료:f.sourceUrls?.join(' | ')||'https://avaib.katri.or.kr/web/cntnts/selectContents.do?cntnts_id=CNTS000040'}:{}),...row}));}

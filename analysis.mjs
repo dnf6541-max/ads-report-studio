@@ -1,5 +1,5 @@
 import {approvedSource} from './approval-20261221.mjs?v=1';
-import {DOMESTIC} from './domestic-data.mjs?v=20261221.5';
+import {DOMESTIC} from './domestic-data.mjs?v=20261222.1';
 import restorations from './review-restorations.mjs?v=20261125.27';
 import {scenarioClassification,SCENARIO_PENDING_LABELS} from './scenario-review.mjs?v=20261125.27';
 /* Deterministic SGO aggregation. Shared by the browser and Node verification. */
