@@ -1,5 +1,5 @@
 import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261221.2';
-import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.3';
+import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.4';
 import {DOMESTIC,domesticFigures,domesticAudit} from './domestic-data.mjs?v=20261125.27';
 import {BASE_REVIEW_ID,REVIEW_ID,reviewFigures,reviewRows,sourceList,sourceCSV,sourceRecord,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261221.1';
 import {VEHICLE_SUMMARY_ID,VEHICLE_SUMMARY_TYPES,vehicleCollisionSummary,vehicleSummaryPanel,vehicleSummaryEvidence,vehicleSummaryAudit} from './vehicle-collision-summary.mjs?v=20261221.2';
@@ -371,7 +371,7 @@ document.addEventListener('click',async e=>{
   const action=target.dataset.action;if(!action)return;
   if(action==='monthly-csv'||action==='sae-csv'){
     const list=action==='monthly-csv'?monthlyCSV(monthly()):saeCSV(saeAnalysis(selected()));
-    download(csvExport(list.map(r=>({분석범위:selectionLabel(),...r}))),exportName(action==='monthly-csv'?'회사별_월간신고':'SAE_운행특성')+'.csv','text/csv;charset=utf-8');return;
+    download(csvExport(list.map(r=>({분석범위:selectionLabel(),...r}))),exportName(action==='monthly-csv'?'회사별_사고발생월':'SAE_운행특성')+'.csv','text/csv;charset=utf-8');return;
   }
   if(action==='monthly-svg'){download(monthlySVG(monthly()),exportName('회사별_월별_상자수염그림')+'.svg','image/svg+xml;charset=utf-8');return;}
   if(action==='sae-period'||action==='sae-all'){
