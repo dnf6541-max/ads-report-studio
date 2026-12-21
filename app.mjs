@@ -1,5 +1,5 @@
 import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261221.2';
-import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.2';
+import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.3';
 import {DOMESTIC,domesticFigures,domesticAudit} from './domestic-data.mjs?v=20261125.27';
 import {BASE_REVIEW_ID,REVIEW_ID,reviewFigures,reviewRows,sourceList,sourceCSV,sourceRecord,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261221.1';
 import {VEHICLE_SUMMARY_ID,VEHICLE_SUMMARY_TYPES,vehicleCollisionSummary,vehicleSummaryPanel,vehicleSummaryEvidence,vehicleSummaryAudit} from './vehicle-collision-summary.mjs?v=20261221.2';

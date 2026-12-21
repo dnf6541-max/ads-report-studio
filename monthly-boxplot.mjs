@@ -64,7 +64,7 @@ export function monthlySVG({months,groups}){
   const waymo=rs[0].waymo,ink=waymo?'#126f68':'#265e93',pale=waymo?'#bde8de':'#cce3f6';
   parts.push(`<rect x="0" y="${y}" width="${W}" height="36" rx="6" fill="${waymo?'#eaf6f3':'#eff5fb'}"/>`);
   text(12,y+23,(waymo?'Waymo 전용 축':sets.length===1?'공통 축':'그 외 공통 축')+'  ·  건/월',13,ink,'start',true);
-  for(const [idx,col] of ['월평균','중앙값','기간 합계'].entries())text(770+idx*105,y+23,col,13,ink,'middle',true);
+  for(const [idx,col] of ['월평균','중앙값','기간 합계'].entries())text(770+idx*105,y+23,col,13,ink,idx===2?'end':'middle',true);
   for(let i=0;i<=4;i++){
    const v=ceiling*i/4;
    text(x(v),y+23,num(v),13,ink,'middle',true);line(x(v),y+36,x(v),y+36+rs.length*60,'#e3ebef');
