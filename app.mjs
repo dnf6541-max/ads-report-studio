@@ -1,8 +1,10 @@
+import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261222.10';
+import {classify,impactFields,summarize,rate as impactRate} from './impact.mjs?v=20261222.10';
 import {vruPanel,vruRecord} from './vru-panel.mjs?v=20261222.9';
 import {vruKey,vruLabel,vruCSV} from './vru.mjs?v=20261222.9';
 import {autoPanel,bindAuto} from './auto8-panel.mjs?v=20261222.9';
 import {engagementPanel,bindEngagement,engagementCSV,evidenceBox,reviewFields} from './engagement-panel.mjs?v=20261222.2';
-import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261222.2';
+import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261222.10';
 import {monthlyTrend,trendPanel,bindTrend,trendSVG,trendCSV,trendPNG} from './monthly-trend.mjs?v=20261222.2';
 import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.4';
 import {domesticSlide,domesticPanel,bindDomestic} from './domestic-view.mjs?v=20261222.1';
@@ -25,7 +27,7 @@ import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,v
 import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261222.9';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
 import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261222.9';
-import {buildPptx} from './export-pptx.mjs?v=20261222.9';
+import {buildPptx} from './export-pptx.mjs?v=20261222.10';
 
 import {otherSituationKeys,situationItems,situationListRows,reportSituationType,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
 import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.13';
@@ -38,7 +40,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=n=>Number(n).toLocaleString('ko-KR');
 const COLORS=['#148b82','#277eae','#5aaac8','#d58a3b','#83949e','#b3c1c8'];
 const SEVCOL={none:'#148b82',minor:'#358ebc',moderate:'#df9f44',serious:'#cb6a40',fatal:'#ad4357',unknown:'#b4bfc8'};
-const NAV=[['overview','01','사고유형·발생환경'],['cases','02','중상·사망 사례'],['status','03','ADS 운행상태'],['vru','04','취약도로이용자'],['domestic','05','국내 사고현황'],['contribution','06','자율차 과실 가능 사례'],['sae','07','SAE 운행 특성 분석'],['auto8','08','사고유형 자동분류'],['audit','✓','검산·표본 검토'],['records','↗','사고별 원문'],['data','＋','데이터·분석 기준']];
+const NAV=[['overview','01','사고유형·발생환경'],['cases','02','중상·사망 사례'],['status','03','ADS 운행상태'],['vru','04','취약도로이용자'],['domestic','05','국내 사고현황'],['contribution','06','자율차 과실 가능 사례'],['sae','07','SAE 운행 특성 분석'],['auto8','08','유형별 주행·충돌'],['audit','✓','검산·표본 검토'],['records','↗','사고별 원문'],['data','＋','데이터·분석 기준']];
 const state={tab:'overview',roadwayOpen:false,filter:{from:'',to:'',company:'',roadway:[],basis:'basic',vehicleReview:'live',contribution:'all',collisionBasis:'structured',collisionOtherKeys:[],collisionPage:0,...heatmapSelection()},situationQuery:'',heatmapMode:'count',heatmapOpen:false,figurePage:0,query:'',scope:'selected',page:1,seed:20261124,full:false,pkg:null,model:null,sources:null,busy:false,figureId:'',approvals:[],approvalActive:[],approvalStale:[]};
 const GROUPING_STORAGE='ads-collision-other-v1';
 let resizeObserver,figureObserver,noticeTimer,renderFigures;
@@ -72,7 +74,7 @@ async function init(){
     state.pkg=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     state.pkg.domestic=DOMESTIC;state.sources=state.pkg.sources;try{state.approvals=JSON.parse(localStorage.getItem(APPROVAL_KEY)||'[]');if(!Array.isArray(state.approvals))state.approvals=[];}catch{state.approvals=[];}await rebuildApproved();try{const saved=JSON.parse(localStorage.getItem('ads-scene-overrides-v1')||'{}');state.pkg.sceneOverrides=Object.fromEntries(Object.entries(saved).filter(([id,v])=>state.model.records.some(r=>r.id===id&&r.narrativeVersion===v.narrativeVersion&&v.sourceFingerprint===sourceFingerprint(r))));}catch{}
     if(location.hash==='#vru')state.tab='vru';
-    if(location.hash==='#auto8')state.tab='auto8';
+    if(['#auto8','#impact'].includes(location.hash))state.tab='auto8';
     if(location.hash==='#sae')state.tab='sae';
     if(location.hash==='#domestic')state.tab='domestic';
     if(['#status','#engagement'].includes(location.hash))state.tab='status';
@@ -118,23 +120,27 @@ function render(){
       ${batch?`<div>선택한 보고 중 <button class="text-button" data-action="batch">일괄 승인 ${num(batch)}건</button>은 사고 당시 운행상태를 미판정으로 구분합니다.</div>`:''}
       ${carried?`사고 식별번호만 바뀐 <button class="text-button" data-action="carried">${num(carried)}건</button>은 기존 검토 결과를 유지했습니다. `:''}
       <button class="text-button" data-action="data">집계 과정 보기 →</button></div>`:''}
-    <div class="panel-heading"><div><h2>${esc(active[2])}</h2><p>${state.tab==='domestic'?`사고조사위원회 공식 집계 · ${DOMESTIC.period} · 미국 필터와 별도`:esc(selectionLabel(state.tab))}</p></div><div class="panel-actions">${state.tab==='sae'?`<button data-action="png-one">요약 PNG</button><button data-action="pptx-one">요약 PPTX</button><button data-action="pdf-one">요약 PDF</button>`:['overview','cases','status','vru','domestic','contribution'].includes(state.tab)?`<span class="badge">${state.tab==='domestic'?'공식 통계·재집계':isReviewTab(state.tab)?'검토·승인 완료 기준':'SGO 신고 기준'}</span><button data-action="zoom">${state.full?'화면에 맞춤':'원본 크기'}</button><button data-action="png-one">페이지 PNG</button><button data-action="pptx-one">페이지 PPTX</button><button data-action="pdf-one">페이지 PDF</button>`:''}</div></div>
+    <div class="panel-heading"><div><h2>${esc(active[2])}</h2><p>${state.tab==='domestic'?`사고조사위원회 공식 집계 · ${DOMESTIC.period} · 미국 필터와 별도`:esc(selectionLabel(state.tab))}</p></div><div class="panel-actions">${state.tab==='auto8'?'<button data-action="impact-ppt">상단 선택 기준 PPTX</button>':state.tab==='sae'?`<button data-action="png-one">요약 PNG</button><button data-action="pptx-one">요약 PPTX</button><button data-action="pdf-one">요약 PDF</button>`:['overview','cases','status','vru','domestic','contribution'].includes(state.tab)?`<span class="badge">${state.tab==='domestic'?'공식 통계·재집계':isReviewTab(state.tab)?'검토·승인 완료 기준':'SGO 신고 기준'}</span><button data-action="zoom">${state.full?'화면에 맞춤':'원본 크기'}</button><button data-action="png-one">페이지 PNG</button><button data-action="pptx-one">페이지 PPTX</button><button data-action="pdf-one">페이지 PDF</button>`:''}</div></div>
     ${state.tab==='contribution'?contributionSelector():''}<div id="content">${renderContent()}</div><footer class="app-footer">Automated Driving System (ADS): 자율주행시스템. 구성비는 보고된 사고의 분포이며 사고율·법적 과실·대책 효과를 뜻하지 않습니다.<br>기존 대시보드와 분리된 독립 앱 · 수치는 선택한 파일·검수표·필터에 따라 다시 계산됩니다.</footer></main>`;
   bind();fitSlide();fitFigure();
 }
 function navButton([id,n,label]){return `<button data-tab="${id}" class="${state.tab===id?'active':''}" ${state.tab===id?'aria-current="page"':''}><span class="nav-num">${n}</span>${label}</button>`;}
+function impactRibbon(rows){
+ const {sum:t}=summarize(rows);
+ return `<div class="ip-ribbon"><a href="#impact">유형별 주행·충돌 분석 ↗</a>${['정지율','감속률','가속률','충돌률','피충돌률'].map((label,i)=>`<span>${label} <b>${impactRate(i<3?t.m[i]:t.r[i-3],t.n)}</b></span>`).join('')}</div>`;
+}
 function sgoSummary(){
   const basis=state.sources.find(s=>s.era==='current')?.snapshot||'선택한 CSV';
-  return `<div id="sgo-summary"><div class="vr-nav"><span>SGO 원자료 기반 집계 · ${esc(basis)}</span><a href="#monthly-trend">월별 사고 추이 ↓</a><a href="#vehicle-review">차대차 원자료 ↓</a><a href="#vehicle-analysis">사고 경위 반영 8유형 ↓</a></div>${vehicleSummaryPanel(selected())}</div>`;
+  return `${impactPanel(selected())}<div id="sgo-summary"><div class="vr-nav"><span>종전 비교 · SGO 원자료 기반 집계 · ${esc(basis)}</span><a href="#monthly-trend">월별 사고 추이 ↓</a><a href="#vehicle-review">차대차 원자료 ↓</a><a href="#vehicle-analysis">사고 경위 반영 8유형 ↓</a></div>${vehicleSummaryPanel(selected())}</div>`;
 }
 function renderContent(){
   if(state.tab==='domestic')return `<div class="report-stage ${state.full?'full':''}"><div class="slide-shell">${domesticReport()}</div></div>${domesticPanel()}${figurePanel('domestic')}`;
   if(state.tab==='sae')return saePanel(saeAnalysis(selected()),state.filter);
-  if(state.tab==='auto8')return autoPanel(selected(),currentReview({...state.filter,vehicleReview:'live'}));
+  if(state.tab==='auto8')return impactPanel(selected())+'<h3 class="ip-legacy">종전 차대차 8유형 · 기존 자료 대조</h3>'+autoPanel(selected(),currentReview({...state.filter,vehicleReview:'live'}));
   if(state.tab==='audit')return auditPage();
   if(state.tab==='records')return recordsPage();
   if(state.tab==='data')return dataPage();
-  return `${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?overviewPagination():''}<div class="report-stage ${state.full?'full':''}"><div class="slide-shell">${report(state.tab)}</div></div>${state.tab==='overview'?sgoSummary()+monthlyOverview():''}${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?groupingPanel(structuredSummary(selected()),state.filter,state.situationQuery,state.heatmapMode,state.heatmapOpen):''}${state.tab==='overview'?reviewedPanel(reviewRows(state.filter,state.model),state.filter,currentReview()):''}${state.tab==='status'?engagementPanel(selectedADS()):''}${figurePanel(state.tab)}${support(state.tab)}`;
+  return `${state.tab==='overview'?impactRibbon(selected()):''}${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?overviewPagination():''}<div class="report-stage ${state.full?'full':''}"><div class="slide-shell">${report(state.tab)}</div></div>${state.tab==='overview'?sgoSummary()+monthlyOverview():''}${state.tab==='overview'&&collisionBasis(state.filter)==='structured'?groupingPanel(structuredSummary(selected()),state.filter,state.situationQuery,state.heatmapMode,state.heatmapOpen):''}${state.tab==='overview'?reviewedPanel(reviewRows(state.filter,state.model),state.filter,currentReview()):''}${state.tab==='status'?engagementPanel(selectedADS()):''}${figurePanel(state.tab)}${support(state.tab)}`;
 }
 function slide(title,subtitle,chip,body,page,foot=''){
   const tab=NAV.find(x=>x[1]===page)?.[0]||'overview',basis=analysisBasis(tabFilter(state.filter,tab));
@@ -294,6 +300,7 @@ function showRecord(id){
   const r=[...state.model.records,...state.model.pending].find(r=>r.id===id);if(!r)return notify('해당 보고를 현재 자료에서 찾을 수 없습니다.');
   const c=state.pkg.cases.find(c=>c.id===r.id),d=$('#record-dialog');
   d.innerHTML=`<header class="dialog-header"><div><div class="eyebrow">SOURCE RECORD</div><h2 id="record-title">${esc(r.id)} · ${esc(r.company)}</h2></div><button data-close aria-label="원문 닫기">닫기 ×</button></header><div class="dialog-content"><div class="dialog-meta"><article><strong>집계 변수</strong>최신 v${esc(r.version)} · ${esc(r.source)}<br>발생월 ${esc(r.month||'불명')} / 시각 ${esc(value(r.raw,'Incident Time (24:00)')||'불명')}<br>상대 ${esc(COUNTERPART[r.counterpart]||r.counterpart)}<br>피해수준 ${esc(value(r.raw,'Highest Injury Severity Alleged'))}</article><article><strong>심층 검토</strong>${esc(STATUS[r.decision])}<br>${['pending','approved'].includes(r.decision)?'최신':'검토'} 경위 v${esc(r.narrativeVersion)}<br>자동차 유형: ${esc(scenarioLabel(r))}<br>연결 보고: ${esc(r.members.join(', '))}</article></div>${vruRecord(r,esc)}${r.incidentIdCarried?'<p class="data-help"><b>기존 검수 유지</b> · 사고 식별번호(Same Incident ID)만 변경됐습니다. 연결된 보고번호와 차량, 보고 버전, 사고 경위를 포함한 나머지 항목은 검수 당시와 일치합니다.</p>':''}<h3>${r.decision==='pending'?'심층 검토 대기 사유':r.decision==='approved'?'자료 포함 근거':'작동상태 판단의 근거'}</h3><p class="data-help">${esc(r.reason)}<br>${r.decision==='pending'?(r.system!=='ADS'?'ADS 기본 통계 범위 밖입니다.':r.basicRepresentative!==r.id?`대표 보고 ${esc(r.basicRepresentative)}에 합산했습니다.`:'기본 통계와 신고 항목 기준 분류에 반영했습니다. 사고 당시 운행상태와 과실 가능성 판단은 보류합니다.'):esc(r.method)}</p>${evidenceBox(r)}${c&&r.decision==='include'?`<h3>사례 설명과 원문 근거</h3><p class="data-help">${esc(c.summary)}</p><blockquote class="narrative">${esc(c.evidence)}</blockquote><p class="data-help">${esc(c.caution)}</p>`:''}<h3>분류에 직접 쓰이는 변수</h3><table><tbody>${['Automation System Engaged?','Engagement Status','Driver / Operator Type','SV Pre-Crash Movement','CP Pre-Crash Movement','Incident Time (24:00)','Lighting','Roadway Type'].map(k=>`<tr><th>${esc(k)}</th><td>${esc(hasField(r,k)?(value(r.raw,k)||'열은 있으나 미기재'):'해당 양식에 열 없음')}</td></tr>`).join('')}</tbody></table>${recordEvidence(r)}<h3>사고 경위 원문 · v${esc(r.narrativeVersion)}</h3><div class="narrative">${esc(r.narrative||'경위 미기재')}</div><details><summary>최신 보고의 분석 변수 전체</summary><table><tbody>${Object.entries(r.raw).filter(([k])=>k!=='Narrative').map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(hasField(r,k)?(String(v).trim()||'열은 있으나 미기재'):'해당 양식에 열 없음')}</td></tr>`).join('')}</tbody></table></details>${r.narrativeVersion!==r.version?`<details><summary>최신 버전의 사고 경위와 비교</summary><div class="narrative">${esc(value(r.raw,'Narrative'))}</div></details>`:''}</div>`;
+  if(r.system==='ADS')d.querySelector('.dialog-content').insertAdjacentHTML('afterbegin',impactRecord(r));
   d.querySelector('.dialog-content').insertAdjacentHTML('beforeend',approvalForm(r));bindApprovalForm(r,d);d.querySelector('[data-close]').onclick=()=>d.close();d.showModal();
 }
 
@@ -352,10 +359,18 @@ function changeReviewCohort(e){
 }
 
 function bind(){
+  if($('#impact'))bindImpact($('#impact'),selected(),{
+   light:state.tab==='sae',
+   save:(label,rows)=>download(csvExport(rows.map(r=>({상단선택:selectionLabel(),...r}))),exportName(label)+'.csv','text/csv;charset=utf-8'),
+   open:(label,rows)=>{
+    const list=rows.map(r=>{const x=classify(r);return `<tr><td><button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button></td><td>${esc(r.month)} · ${esc(r.company)}</td><td>${x.typeName}</td><td>${x.group}</td><td>${x.movement}</td><td>${x.contact}</td></tr>`}).join('');
+    showReviewModal(`<header class="dialog-header"><h2 id="record-title">${esc(label)} · ${num(rows.length)}건</h2><button data-close>닫기 ×</button></header><div class="dialog-content"><p>보고번호를 눌러 주행·역할 판정 근거와 경위 전문을 확인하세요.</p><div class="table-scroll"><table><thead><tr><th>보고번호</th><th>발생월 · 보고사</th><th>사고유형</th><th>충돌 상대</th><th>주행 상태</th><th>충돌 역할</th></tr></thead><tbody>${list}</tbody></table></div></div>`);
+   }
+  });
  if(state.tab==='auto8'){
   const live=currentReview({...state.filter,vehicleReview:'live'});
   bindAuto($('#auto8'),selected(),live,{
-   csv:data=>download(csvExport(data),exportName('사고유형_자동분류_'+data.length+'건')+'.csv','text/csv;charset=utf-8'),
+   csv:data=>download(csvExport(data),exportName('종전_8유형_자동분류_'+data.length+'건')+'.csv','text/csv;charset=utf-8'),
    upload:async(files)=>{if(await importCSV(files,true))$('#auto8')?.scrollIntoView({block:'start'})},
    pptx:()=>exportPPTX({scope:'figures',figureId:REVIEW_ID}),
    open:(id,car)=>car?showReviewModal(sourceRecord(live,id)):showRecord(id)
@@ -383,8 +398,8 @@ function bind(){
   if($('#heatmap-mode'))bindHeatmap(movementHeatmap(structuredSummary(selected()),state.filter),{onMode:mode=>{state.heatmapMode=mode;},onApply:applyHeatmapSelection,onBasis:selection=>applyHeatmapSelection(selection,state.heatmapOpen),onToggle:open=>{state.heatmapOpen=open;}});
 }
 function openSaeSection(){
-  if(!state.model||!['#auto8','#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#vehicle-review','#vehicle-analysis'].includes(location.hash))return;
-  const next=location.hash==='#auto8'?'auto8':location.hash==='#sae'?'sae':location.hash==='#domestic'?'domestic':['#status','#engagement'].includes(location.hash)?'status':'overview';
+  if(!state.model||!['#auto8','#impact','#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#vehicle-review','#vehicle-analysis'].includes(location.hash))return;
+  const next=['#auto8','#impact'].includes(location.hash)?'auto8':location.hash==='#sae'?'sae':location.hash==='#domestic'?'domestic':['#status','#engagement'].includes(location.hash)?'status':'overview';
   if(state.tab!==next){state.tab=next;state.full=false;render();}
   if(next==='auto8'||next==='domestic'||location.hash==='#status')window.scrollTo(0,0);
   else requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
@@ -396,8 +411,8 @@ document.addEventListener('click',async e=>{
   if(state.busy)return;
   if(target.dataset.tab){
     state.tab=target.dataset.tab;state.page=1;state.full=false;
-    if(state.tab==='auto8'||state.tab==='sae'||state.tab==='domestic'||state.tab==='status'||['#auto8','#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#sgo-summary','#vehicle-analysis','#vehicle-review'].includes(location.hash)){
-      history.replaceState(null,'',location.pathname+location.search+(state.tab==='auto8'?'#auto8':state.tab==='sae'?'#sae':state.tab==='domestic'?'#domestic':state.tab==='status'?'#status':''));
+    if(state.tab==='auto8'||state.tab==='sae'||state.tab==='domestic'||state.tab==='status'||['#auto8','#impact','#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#sgo-summary','#vehicle-analysis','#vehicle-review'].includes(location.hash)){
+      history.replaceState(null,'',location.pathname+location.search+(state.tab==='auto8'?'#impact':state.tab==='sae'?'#sae':state.tab==='domestic'?'#domestic':state.tab==='status'?'#status':''));
     }
     render();window.scrollTo(0,0);return;
   }
@@ -439,6 +454,7 @@ document.addEventListener('click',async e=>{
     }
     return;
   }
+  if(action==='impact-ppt'){await exportPPTX({tab:'impact',scope:'main'});return;}
   if(action==='monthly-csv'||action==='sae-csv'){
     const list=action==='monthly-csv'?monthlyCSV(monthly()):saeCSV(saeAnalysis(selected()));
     download(csvExport(list.map(r=>({분석범위:selectionLabel(),...r}))),exportName(action==='monthly-csv'?'회사별_사고발생월':'SAE_운행특성')+'.csv','text/csv;charset=utf-8');return;
@@ -518,7 +534,7 @@ function fitSlide(){
   resizeObserver=new ResizeObserver(fit);resizeObserver.observe(shell);fit();
 }
 function fitFigure(){figureObserver?.disconnect();const shell=$('.figure-shell');if(!shell)return;const fit=()=>{const scale=Math.min(1,shell.clientWidth/1200);shell.style.height=675*scale+'px';shell.querySelector('.figure-sheet').style.transform=`scale(${scale})`;};figureObserver=new ResizeObserver(fit);figureObserver.observe(shell);fit();}
-function exportRow(r){const waiting=r.decision==='pending',c=controlEvidence(r),f=collisionEvidence(r),k=caseEvidence(r),con=contributionEvidence(r);return {...caseAnalysisDataRow(r),...(waiting||r.decision==='approved'?{사례상세_상태:STATUS[r.decision]}:{}),심층검토:waiting?'대기':r.decision==='approved'?'일괄 승인 · 상태 미판정':'완료',일괄승인일:r.approvalDate||'',동일경위확인:r.sameNarrative?'확인 필요':'',...structuredDataRow(r,state.filter),자동차분류기준:COLLISION_BASES[collisionBasis(state.filter)],분석기준:analysisBasis(state.filter).label,발생장소필터:roadwayFilterLabel(state.filter),보고번호:r.id,최신버전:r.version,경위버전:r.narrativeVersion,연결보고:r.members.join(';'),발생월:r.month,보고회사:r.company,시스템:value(r.raw,'Automation System Engaged?'),상태변수:value(r.raw,'Engagement Status'),사용자승인:state.approvalActive.find(a=>a.id===r.id)?.reviewer||'',검수판정:STATUS[r.decision],검수근거:r.reason,...reviewFields(r),사고상대:r.counterpart,장소유형원값:value(r.raw,'Roadway Type'),장소유형:placeSummary([r]).counts[0]?.label||'',장소기재상태:COVERAGE[placeStatus(r)],도시:value(r.raw,'City'),주:value(r.raw,'State'),차량행동:value(r.raw,'SV Pre-Crash Movement'),상대행동:value(r.raw,'CP Pre-Crash Movement'),자동차유형:scenarioLabel(r),자동차상황검수상태:SCENARIO_REVIEW_STATUS[scenarioEvidence(r)?.status||'unreviewed'],자동차상황검토이유:scenarioEvidence(r)?.reasonKo||'',자동차상황원문근거:scenarioEvidence(r)?.evidence.join('\n')||'',보고차접촉부위:contactAreas(r,'SV').join(';'),상대차접촉부위:contactAreas(r,'CP').join(';'),이전상황분류:r.scenarioLegacy,시각:value(r.raw,'Incident Time (24:00)'),주야간:r.time,조명:value(r.raw,'Lighting'),피해수준원값:value(r.raw,'Highest Injury Severity Alleged'),피해수준:SEVERITY[r.severity],심각도비교_제어방식:r.decision==='approved'?STATUS.approved:waiting?STATUS.pending:OPERATING_STATES[operatingStateKey(r)],사고경위:r.narrative,양식:r.schema,세부운행상태:c?CONTROL[c.controlCategory]:'',운행상태세부분류:c?.controlDetail||'',수동전환사유:c?.reasonCategories.map(k=>REASONS[k]).join(';')||'',세부운행근거:(c?.controlEvidence||c?.evidence||[]).join('\n'),충돌형태:collisionBasis(state.filter)==='structured'?(structuredDataRow(r,state.filter).보고자료분류||'자동차 상대 아님'):(f?FORMS[f.form]:'충돌 형태 미검토'),충돌형태근거:collisionBasis(state.filter)==='structured'?JSON.stringify(structuredDataRow(r,state.filter)):(f?JSON.stringify(f.evidence):''),...structuredDataRow(r,state.filter),기존원문충돌형태:f?FORMS[f.form]:'',피해당사자:k?JSON.stringify(k.injuredParties):'',중상사망귀속:k?JSON.stringify(k.highestSeverityAttribution):'',발생환경항목:JSON.stringify(environmentEvidence(r)),필요자료:k?JSON.stringify(k.recommendedMaterials):'',기여검토유형:con?.typeLabelKo||'',기여검토범위:r.decision==='approved'?'일괄 승인 · 과실 미판정':waiting?STATUS.pending:con?TIERS[con.tier]:'검토 후보로 선정되지 않음',기여검토근거:con?.evidence.join('\n')||'',예방검토가설:con?JSON.stringify(con.prevention):''};}
+function exportRow(r){const waiting=r.decision==='pending',c=controlEvidence(r),f=collisionEvidence(r),k=caseEvidence(r),con=contributionEvidence(r);return {...impactFields(r),...caseAnalysisDataRow(r),...(waiting||r.decision==='approved'?{사례상세_상태:STATUS[r.decision]}:{}),심층검토:waiting?'대기':r.decision==='approved'?'일괄 승인 · 상태 미판정':'완료',일괄승인일:r.approvalDate||'',동일경위확인:r.sameNarrative?'확인 필요':'',...structuredDataRow(r,state.filter),자동차분류기준:COLLISION_BASES[collisionBasis(state.filter)],분석기준:analysisBasis(state.filter).label,발생장소필터:roadwayFilterLabel(state.filter),보고번호:r.id,최신버전:r.version,경위버전:r.narrativeVersion,연결보고:r.members.join(';'),발생월:r.month,보고회사:r.company,시스템:value(r.raw,'Automation System Engaged?'),상태변수:value(r.raw,'Engagement Status'),사용자승인:state.approvalActive.find(a=>a.id===r.id)?.reviewer||'',검수판정:STATUS[r.decision],검수근거:r.reason,...reviewFields(r),사고상대:r.counterpart,장소유형원값:value(r.raw,'Roadway Type'),장소유형:placeSummary([r]).counts[0]?.label||'',장소기재상태:COVERAGE[placeStatus(r)],도시:value(r.raw,'City'),주:value(r.raw,'State'),차량행동:value(r.raw,'SV Pre-Crash Movement'),상대행동:value(r.raw,'CP Pre-Crash Movement'),자동차유형:scenarioLabel(r),자동차상황검수상태:SCENARIO_REVIEW_STATUS[scenarioEvidence(r)?.status||'unreviewed'],자동차상황검토이유:scenarioEvidence(r)?.reasonKo||'',자동차상황원문근거:scenarioEvidence(r)?.evidence.join('\n')||'',보고차접촉부위:contactAreas(r,'SV').join(';'),상대차접촉부위:contactAreas(r,'CP').join(';'),이전상황분류:r.scenarioLegacy,시각:value(r.raw,'Incident Time (24:00)'),주야간:r.time,조명:value(r.raw,'Lighting'),피해수준원값:value(r.raw,'Highest Injury Severity Alleged'),피해수준:SEVERITY[r.severity],심각도비교_제어방식:r.decision==='approved'?STATUS.approved:waiting?STATUS.pending:OPERATING_STATES[operatingStateKey(r)],사고경위:r.narrative,양식:r.schema,세부운행상태:c?CONTROL[c.controlCategory]:'',운행상태세부분류:c?.controlDetail||'',수동전환사유:c?.reasonCategories.map(k=>REASONS[k]).join(';')||'',세부운행근거:(c?.controlEvidence||c?.evidence||[]).join('\n'),충돌형태:collisionBasis(state.filter)==='structured'?(structuredDataRow(r,state.filter).보고자료분류||'자동차 상대 아님'):(f?FORMS[f.form]:'충돌 형태 미검토'),충돌형태근거:collisionBasis(state.filter)==='structured'?JSON.stringify(structuredDataRow(r,state.filter)):(f?JSON.stringify(f.evidence):''),...structuredDataRow(r,state.filter),기존원문충돌형태:f?FORMS[f.form]:'',피해당사자:k?JSON.stringify(k.injuredParties):'',중상사망귀속:k?JSON.stringify(k.highestSeverityAttribution):'',발생환경항목:JSON.stringify(environmentEvidence(r)),필요자료:k?JSON.stringify(k.recommendedMaterials):'',기여검토유형:con?.typeLabelKo||'',기여검토범위:r.decision==='approved'?'일괄 승인 · 과실 미판정':waiting?STATUS.pending:con?TIERS[con.tier]:'검토 후보로 선정되지 않음',기여검토근거:con?.evidence.join('\n')||'',예방검토가설:con?JSON.stringify(con.prevention):''};}
 function downloadCSV(rows,label,basisLabel=analysisBasis(state.filter).label){download(csvExport(rows.map(r=>({...exportRow(r),분석기준:basisLabel}))),exportName(label)+'.csv','text/csv;charset=utf-8');notify(`${num(rows.length)}건을 CSV로 저장했습니다.`);}
 function download(body,name,type){const url=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 async function importCSV(files,append=false){

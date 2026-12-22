@@ -1,6 +1,7 @@
+import {summarize,rate as impactRate} from './impact.mjs?v=20261222.10';
 import {DOMESTIC} from './domestic-data.mjs?v=20261222.1';
 import {contact as domesticContact,share as domesticShare} from './domestic-breakdown.mjs?v=20261222.1';
-import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261222.2';
+import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261222.10';
 import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure,heatmapRatio,heatmapPercent} from './structured-collision.mjs?v=20261207.13';
 import {heatColor} from './movement-heatmap.mjs?v=20261207.13';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
@@ -21,6 +22,7 @@ const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
 const names={overview:'ADS 사고유형 및 충돌특성',cases:'ADS 중상·사망 사고 사례',status:'ADS 운행상태별 사고 특성',vru:'보행자·자전거·이륜차 등 사고',domestic:'국내 자율주행차 사고현황 및 운행 특성',contribution:'자율차 과실 가능 사례 검토'};
 const tabs=Object.keys(names);
+names.impact='유형별 주행 상태와 충돌 역할';
 names.sae='ADS 사고 직전 움직임과 충돌 특성';
 const font='Malgun Gothic';
 const fmt=n=>Number(n).toLocaleString('ko-KR');
@@ -110,6 +112,13 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    const rows=scopeFor(tab);
    const s=base(names[tab],tab==='domestic'?`자율주행모드 ${domesticStats.ads}건 기준 · 지표 간 중복 가능 · 미국 필터와 별도`:isReviewTab(tab)?'검토·승인 완료 보고 기준':'최신 신고 기준 · 사고와 차량이 같은 보고는 한 번만 집계',index,tab==='domestic'?domesticStats.period:`N=${fmt(tab==='contribution'?contributionSummary(rows,filter).n:tab==='status'?ads.length:tab==='vru'?a.vru.length:tab==='cases'?rows.filter(r=>['serious','fatal'].includes(r.severity)).length:rows.length)}`,false,tab);
    if(tab!=='domestic'&&!rows.length){empty(s);notes(s,[],'',tab);return;}
+   if(tab==='impact'){
+     const a=summarize(rows);
+     const data=[['사고유형','건수','정지율','감속률','가속률','정속률','변화 미확인','충돌률','피충돌률','판단 불가','비접촉'],...a.rows.map(t=>[t.label,fmt(t.n),...[...t.m,...t.r].map(n=>impactRate(n,t.n))])];
+     s.addTable(data.map((row,i)=>row.map((v,j)=>({text:v,options:{bold:i===0||i===12||j===0,align:j?'right':'left',color:i===0?'FFFFFF':C.navy,fill:i===0?C.navy:i===12?'D5ECEB':j>=7?'EAF3F9':j>1&&j<5?'EAF7F4':'FFFFFF'}}))),{x:.55,y:1.6,w:14.9,h:6.1,rowH:.46,colW:[2.5,1.1,1.18,1.18,1.18,1.18,1.44,1.24,1.34,1.36,1.2],fontFace:font,fontSize:12,margin:4,border:{type:'solid',pt:.5,color:C.line},vertAnchor:'middle',autoPage:false});
+     txt(s,'각 행 전체가 분모입니다. 주행 상태와 충돌 역할은 각각 100%이며, 최초 접촉 방향은 과실을 뜻하지 않습니다.',.55,7.93,14.85,.33,12,{color:C.muted});
+     notes(s,[],'사고 직전 마지막 동작과 자율차가 관여한 최초 접촉으로 분류한 보고 구성비.',tab);return;
+   }
    if(tab==='sae'){
      const metrics=saeHighlights(saeAnalysis(rows));
      for(const [i,[label,v,d,detail]] of metrics.entries()){
@@ -217,6 +226,6 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
  }
  const scope=options.scope||'pages';
  if(scope==='figures'||scope==='cases'){const pool=scope==='cases'?figures.filter(f=>f.kind==='case'):figures;const chosen=options.figureId?pool.filter(f=>f.id===options.figureId):options.tab?pool.filter(f=>f.tab===options.tab):pool;if(!chosen.length)throw new Error('내보낼 그림이 없습니다.');let page=1;chosen.forEach(f=>{for(const part of paginateCollisionFigure(f))figurePage(part,page++);if(f.analysis)analysisDetailPage(f,page++);});}
- else {const selectedTabs=options.tab?[options.tab]:options.includeSAE?[...tabs,'sae']:tabs;if(selectedTabs.some(t=>!Object.hasOwn(names,t)))throw new Error('분석 페이지에서 PPTX를 저장해 주세요.');selectedTabs.forEach((t,i)=>mainPage(t,i+1));}
+ else {const selectedTabs=options.tab?[options.tab]:options.includeSAE?[...tabs,'sae','impact']:tabs;if(selectedTabs.some(t=>!Object.hasOwn(names,t)))throw new Error('분석 페이지에서 PPTX를 저장해 주세요.');selectedTabs.forEach((t,i)=>mainPage(t,i+1));}
  return pptx;
 }
