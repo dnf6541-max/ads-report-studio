@@ -8,7 +8,8 @@ export const STATUS = {include:'ADS 운행 분류',non_ads:'사고 당시 수동
 export const SEVERITY = {none:'부상 보고 없음',minor:'경상 (Minor)',moderate:'중등도 (Moderate)',serious:'중상 (Serious)',fatal:'사망 (Fatality)',unknown:'불명'};
 export const SCENARIOS = {'01':'정지 중 후미추돌','02':'주행·감속 중 후미추돌','03':'상대차 후진','04':'상대차 통과·추월','05':'상대차 회전','06':'상대차 진로변경·합류','07':'반대차로 진입·역주행','08':'상대차 도로 진입','R':'그 외 자동차 사고'};
 export const CAR = new Set(['Passenger Car','SUV','Pickup Truck','Heavy Truck','Van','Bus','First Responder Vehicle']);
-export const VRU = new Map([['Non-Motorist: Pedestrian','보행자'],['Non-Motorist: Cyclist','자전거'],['Motorcycle','이륜차'],['Non-Motorist: Scooter - Skateboard','스쿠터·스케이트보드']]);
+import {VRU,vruKey} from './vru.mjs?v=20261222.9';
+export {VRU};
 export const COUNTERPART = {'Passenger Car':'승용차','SUV':'SUV','Pickup Truck':'픽업트럭','Heavy Truck':'대형 화물차','Van':'밴','Bus':'버스','First Responder Vehicle':'긴급차량','Other, see Narrative':'기타 상대 (경위 참고)','Other Fixed Object':'기타 고정물','Pole / Tree':'기둥·나무','Non-Motorist: Cyclist':'자전거','Motorcycle':'이륜차','Animal':'동물','Non-Motorist: Pedestrian':'보행자','Non-Motorist: Other':'기타 비자동차 이용자','Non-Motorist: Scooter - Skateboard':'스쿠터·스케이트보드','Unknown':'불명'};
 export const MOVEMENT = {'Stopped':'정지','Parked':'주차','Proceeding Straight':'직진','Making Left Turn':'좌회전','Making Right Turn':'우회전','Making U-Turn':'유턴','Changing Lanes':'차로변경','Merging':'합류','Passing':'통과·추월','Backing':'후진','Entering Traffic':'도로 진입','Crossing into Opposing Lane':'반대차로 진입','Traveling Wrong Way':'역주행','Parking Maneuver':'주차 조작','Lane / Road Departure':'차로·도로 이탈','Other, see Narrative':'기타 (경위 참고)','Unknown':'불명','NM Crossing Roadway':'도로 횡단','NM Moving Alongside Roadway':'도로 옆 이동','NM Moving on Sidewalk':'보도 이동','NM in Roadway - Other':'도로 내 기타','NM Waiting to Cross Roadway':'횡단 대기'};
 export const DRIVER = {'None':'운전업무 담당자 없음','In-Vehicle (Commercial / Test)':'차내 담당자','Remote (Commercial / Test)':'원격 담당자','In-Vehicle and Remote (Commercial / Test)':'차내＋원격 담당자','Consumer':'소비자 운전자','Other, see Narrative':'기타','Unknown':'불명','':'미기재'};
@@ -326,15 +327,15 @@ export function counterpartGroup(r){
   if(['Pickup Truck','Heavy Truck','Van'].includes(c))return '화물차·밴';
   if(['Bus','First Responder Vehicle'].includes(c))return '버스·긴급차량';
   if(['Other Fixed Object','Pole / Tree'].includes(c))return '고정물';
-  if(VRU.has(c))return '보행자·자전거·이륜차 등';
+  if(vruKey(r))return '보행자·자전거·이륜차 등';
   if(c==='Animal')return '동물';
-  if(c==='Non-Motorist: Other')return '기타 비자동차 이용자';
+  // VRU exclusions remain in the total under 기타·불명.
   return '기타·불명';
 }
 export function movementGroup(r){const m=value(r.raw,'SV Pre-Crash Movement');if(m==='Proceeding Straight')return '직진';if(['Making Right Turn','Making Left Turn','Making U-Turn'].includes(m))return '회전';if(['Changing Lanes','Merging'].includes(m))return '변경·합류';if(['Stopped','Parked'].includes(m))return '정지·주차';return '기타·불명';}
 export function contactCounts(rows){const areas={전면:['Front Left','Front','Front Right'],측면:['Left','Right'],후면:['Rear Left','Rear','Rear Right'],상하부:['Top','Bottom']};const out=Object.entries(areas).map(([key,parts])=>({key,count:rows.filter(r=>parts.some(p=>value(r.raw,`SV Contact Area - ${p}`)==='Y')).length}));out.push({key:'미기재·불명',count:rows.filter(r=>!Object.values(areas).flat().some(p=>value(r.raw,`SV Contact Area - ${p}`)==='Y')).length});return out;}
 export function aggregate(rows){
-  const cars=rows.filter(r=>CAR.has(r.counterpart)),vru=rows.filter(r=>VRU.has(r.counterpart));
+  const cars=rows.filter(r=>CAR.has(r.counterpart)),vru=rows.filter(vruKey);
   const scenarios=countBy(cars,scenarioKey,[...Object.keys(SCENARIOS),...Object.keys(SCENARIO_PENDING_LABELS)]);
   return {n:rows.length,cars,vru,counterparts:countBy(rows,counterpartGroup).sort((a,b)=>b.count-a.count),
     scenarios:scenarios.map(x=>({...x,label:SCENARIOS[x.key]||SCENARIO_PENDING_LABELS[x.key]})),
@@ -362,6 +363,7 @@ export function audit(model,rows=model.impact){
   check('신고값 추정은 Verified Engaged로 한정',reassessed.filter(r=>r.engagement.level==='V'&&r.engagement.status!=='Verified Engaged').length,0);
   check('운행 분류와 근거별 합계 일치',reassessed.filter(r=>['A','B','V'].includes(r.engagement.level)).length,model.impact.filter(r=>r.engagement).length);
   check('ADS 상태별 건수 합계',countBy(model.ads,'decision').reduce((n,x)=>n+x.count,0),model.ads.length);
+  check('취약도로이용자 구성과 개요 일치',a.vru.length,a.counterparts.find(t=>t.key==='보행자·자전거·이륜차 등')?.count||0);
   check('사고 상대 분류 합계',a.counterparts.reduce((n,x)=>n+x.count,0),rows.length);
   check('주·야간·시간 불명 합계',a.time.reduce((n,x)=>n+x.count,0),rows.length);
   check('피해수준 분류 합계',a.severity.reduce((n,x)=>n+x.count,0),rows.length);

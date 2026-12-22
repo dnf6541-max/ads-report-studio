@@ -410,3 +410,14 @@
 .a8-pager{justify-content:center;margin-top:15px;gap:15px;font-size:13px}
 @media(max-width:1190px){.a8-columns{grid-template-columns:1fr}}
 @media(max-width:610px){#auto8 .a8-bar,#auto8 .a8-scale{grid-template-columns:88px minmax(20px,1fr) 35px 41px 25px;gap:4px;padding:10px 3px;font-size:12px}#auto8 .a8-bar b,#auto8 .a8-bar small{font-size:12px}#auto8 .a8-notes{padding:14px}.a8-title .panel-actions{display:flex;flex-wrap:wrap;gap:6px}}
+
+.vru-evidence .vru-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.vru-title h3{margin:0}.vru-evidence .definition-grid{margin:15px 0}
+.vru-evidence details{border-top:1px solid #dae5ea;padding:12px 0}
+.vru-evidence summary{cursor:pointer;font-weight:700;color:#12536a}
+.vru-evidence th,.vru-evidence td{text-align:left;vertical-align:middle}
+.vru-evidence td:not(:last-child){white-space:nowrap}
+.vru-evidence td:last-child{white-space:normal;min-width:290px;line-height:1.55}
+.vru-evidence .table-scroll{margin-top:10px;max-height:440px}
+.vru-record{margin:14px 0;padding:14px;background:#eef6f8;line-height:1.5;border-left:3px solid #11768b}
+.vru-record p{margin:6px 0}.vru-record small{color:#426071}

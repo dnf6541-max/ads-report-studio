@@ -1,8 +1,9 @@
+import {vruKey} from './vru.mjs?v=20261222.9';
 import {domesticInsights} from './domestic-data.mjs?v=20261222.1';
 import {placeGroup} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.2';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.9';
 /* Shared insight and evidence calculations for HTML, CSV and native PPTX. */
-import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261222.2';
+import {CAR,VRU,COUNTERPART,SEVERITY,SCENARIOS,value,countBy,pct,aggregate,filtered} from './analysis.mjs?v=20261222.9';
 import {environmentSummary,environmentAudit,ROADWAY,COVERAGE} from './environment.mjs?v=20261203.02';
 import {CONTROL_REVIEW,CASE_REVIEW,COLLISION_REVIEW} from './review-data.mjs?v=20261124.10';
 import {collisionBasis,structuredSummary,structuredFigures,censusComparison,situationItems,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
@@ -77,8 +78,8 @@ export function insightSummary(model,filter={},tab='overview'){
   ]};
  }
  if(tab==='vru'){
-  const vr=a.vru,vh=severeSummary(vr),types=countBy(vr,'counterpart').sort((a,b)=>b.count-a.count),top=types[0],ni=vr.filter(r=>r.time==='night'&&r.roadway==='Intersection');
-  return {title:'취약도로이용자 사고 특징',note,items:[[top?`${COUNTERPART[top.key]} 상대가 가장 많음`:'선택 범위 자료 없음',top?`총 ${vr.length}건 중 ${share(top.count,vr.length)}. 보행자·자전거·이륜차·스쿠터를 원자료대로 구분합니다.`:'선택 범위에 해당 사고가 없습니다.'],['야간 교차로에서 발생한 사고',`${ni.length}건이며, 이 중 중상·사망 ${share(ni.filter(isHigh).length,ni.length)}입니다. 시간과 장소가 모두 확인된 조건으로 계산합니다.`],['중상·사망 사고 상대 구성',vh.rows.length?`총 ${vh.rows.length}건: ${vh.types.map(x=>`${x.label} ${x.count}건`).join(', ')}. 상대 유형별 전체 건수와 피해수준을 아래에서 함께 비교합니다.`:'선택 범위에 중상·사망 보고가 없습니다.']]};
+  const vr=a.vru,vh=severeSummary(vr.map(r=>({...r,counterpart:vruKey(r)}))),types=countBy(vr,vruKey).sort((a,b)=>b.count-a.count),top=types[0],ni=vr.filter(r=>r.time==='night'&&r.roadway==='Intersection');
+  return {title:'취약도로이용자 사고 특징',note,items:[[top?`${COUNTERPART[top.key]} 상대가 가장 많음`:'선택 범위 자료 없음',top?`총 ${vr.length}건 중 ${share(top.count,vr.length)}. 이륜차와 기타 비자동차 신고는 경위에 기록된 실제 이용자에 따라 구분합니다.`:'선택 범위에 해당 사고가 없습니다.'],['야간 교차로에서 발생한 사고',`${ni.length}건이며, 이 중 중상·사망 ${share(ni.filter(isHigh).length,ni.length)}입니다. 시간과 장소가 모두 확인된 조건으로 계산합니다.`],['중상·사망 사고 상대 구성',vh.rows.length?`총 ${vh.rows.length}건: ${vh.types.map(x=>`${x.label} ${x.count}건`).join(', ')}. 상대 유형별 전체 건수와 피해수준을 아래에서 함께 비교합니다.`:'선택 범위에 중상·사망 보고가 없습니다.']]};
  }
  if(tab==='cases')return {title:'중상·사망 사고의 구성',note,items:[['보고된 피해수준',`중상 ${high.serious}건, 사망 ${high.fatal}건. 선택한 ${analysisBasis(filter).label} ${n}건 중 ${share(high.rows.length,n)}입니다.`],['신고된 충돌 상대',types?`${types}. 상대 유형은 Crash With 원값입니다.`:'해당 보고가 없습니다.'],['접촉 순서와 피해자는 별도',`다른 차량과 먼저 충돌한 뒤 ADS에 접촉하는 경우도 있어, 각 사건의 첫 충돌·후속 접촉·피해 당사자를 원문과 함께 제공합니다.`]]};
  return domesticInsights();
@@ -88,7 +89,7 @@ const table=(id,tab,title,columns,rows,note='',extra={})=>({id,tab,title,kind:'t
 export function extendedFigures(model,filter={}){
  const rows=analysisRows(model,filter),ads=reviewedRows(rows),a=aggregate(rows),c=controlSummary(ads),e=environmentSummary(rows),h=severeSummary(ads),v=a.vru;
  const sev=rs=>countBy(rs,'severity',Object.keys(SEVERITY)).map(x=>({...x,label:SEVERITY[x.key]}));
- const vtable=[...VRU].map(([key,label])=>{const rs=v.filter(r=>r.counterpart===key);return [label,rs.length,rs.filter(r=>r.severity==='serious').length,rs.filter(r=>r.severity==='fatal').length,rs.filter(isHigh).length,`${pct(rs.filter(isHigh).length,rs.length)}%`];});
+ const vtable=[...VRU].map(([key,label])=>{const rs=v.filter(r=>vruKey(r)===key);return [label,rs.length,rs.filter(r=>r.severity==='serious').length,rs.filter(r=>r.severity==='fatal').length,rs.filter(isHigh).length,`${pct(rs.filter(isHigh).length,rs.length)}%`];});
  const ni=[['주간·교차로',r=>r.time==='day'&&r.roadway==='Intersection'],['야간·교차로',r=>r.time==='night'&&r.roadway==='Intersection'],['주간·그 외 장소',r=>r.time==='day'&&placeGroup(r)==='other_known'],['야간·그 외 장소',r=>r.time==='night'&&placeGroup(r)==='other_known'],['주간·장소 미상·미기재',r=>r.time==='day'&&placeGroup(r)==='unavailable'],['야간·장소 미상·미기재',r=>r.time==='night'&&placeGroup(r)==='unavailable'],['시간 불명',r=>r.time==='unknown']].map(([label,fn])=>{const rs=v.filter(fn);return [label,rs.length,rs.filter(isHigh).length,`${pct(rs.filter(isHigh).length,rs.length)}%`];});
  const confirmed=rows.filter(r=>r.decision==='include'),proxy=confirmed.filter(r=>r.driver==='None');
  return [

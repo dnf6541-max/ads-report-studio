@@ -7,15 +7,15 @@ import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261222.2';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261222.9';
 import {contributionSummary,contributionInsights,compactContributionItems} from './contribution.mjs?v=20261218.2';
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261218.2';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
-import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261222.2';
+import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261222.9';
 import {BASE_REVIEW_ID,REVIEW_ID} from './vehicle-review.mjs?v=20261222.8';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261222.8';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261222.9';
 
-import {insightSummary} from './extended.mjs?v=20261222.2';
+import {insightSummary} from './extended.mjs?v=20261222.9';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -149,7 +149,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    }else if(tab==='vru'){
      if(!a.vru.length){empty(s);notes(s,[]);return;}
      section(s,'01','취약도로이용자 유형별 구성',.55,1.47,10.5);bar(s,byId.get('vru-types'),.55,1.97,10.5,1.92,14);
-     const high=a.vru.filter(r=>['serious','fatal'].includes(r.severity)).length;rect(s,.6,4.03,10.4,.37,'FFF4E4');txt(s,`중상·사망 ${high}건 (${pct(high,a.vru.length)}%) · 피해 인원이 아닌 차량별 사고보고`,.74,4.11,10.0,.22,12,{color:'996328'});
+     const high=a.vru.filter(r=>['serious','fatal'].includes(r.severity)).length;rect(s,.6,4.03,10.4,.37,'FFF4E4');txt(s,`중상·사망 ${high}건 (${pct(high,a.vru.length)}%) · 차량별 사고보고 기준 · 이륜차와 기타 비자동차는 사고 경위 반영`,.74,4.11,10.0,.22,12,{color:'996328'});
      section(s,'02','ADS 행동·발생환경',.55,4.62,5.1);table(s,byId.get('vru-movement'),.55,5.16,5.1,1.38,9.3);table(s,byId.get('vru-environment'),.55,6.85,5.1,1.12,10.5);txt(s,'주간 06:00–17:59 / 야간 18:00–05:59',.6,8.08,5,.2,9.5,{color:C.muted});
      section(s,'03','접촉부위·피해수준',5.95,4.62,5.1);bar(s,byId.get('vru-contact'),5.9,5.13,5.2,1.88,10.5);txt(s,'복수 접촉부위 가능. 합계가 사고 건수보다 클 수 있음.',5.98,7.09,5,.22,9.5,{color:C.muted});stack(s,byId.get('vru-severity').items,a.vru.length,5.98,7.51,5,.32);txt(s,byId.get('vru-severity').items.filter(x=>x.count).map(x=>`${x.label} ${x.count}`).join(' / '),5.98,7.94,5,.27,9,{color:C.muted});
      {const i=insightSummary(model,filter,'vru');insights(s,i.title,i.items,i.note);}notes(s,figures.filter(f=>f.tab===tab));

@@ -1,3 +1,4 @@
+import {vruLabel} from './vru.mjs?v=20261222.9';
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
 import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261222.8';
 import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261221.2';
@@ -5,13 +6,13 @@ import {domesticFigures} from './domestic-data.mjs?v=20261222.1';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,placeGroup,placeAnnual,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.2';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.9';
 import {figureInsight} from './figure-insights.mjs?v=20261221.5';
 import {contributionFigures} from './contribution.mjs?v=20261218.2';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
-import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261222.2';
+import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261222.9';
 
-import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261222.2';
+import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261222.9';
 import {TIMING_CONTROL} from './review-data.mjs?v=20261124.10';
 import {environmentSummary,ROADWAY} from './environment.mjs?v=20261203.02';
 export const TIMING_REVIEW=TIMING_CONTROL.records;
@@ -71,8 +72,8 @@ export function figureCatalog(model,filter={}) {
  chart('operator','status','보고된 운전·운영인력 유형',countBy(ads,'driver').sort((a,b)=>b.count-a.count).map(x=>({...x,label:DRIVER[x.key]||x.key})),ads.length,'Driver / Operator Type의 인력 위치·구성 신고값. 실제 제어 주체와 별도이며 차내 담당자를 운전자·안전관리자로 나눌 수 없음.'),
  chart('transition-time','status','수동전환 후 충돌까지의 보고 시차',timing.counts,timing.base.length,`차내 수동전환 확인 ${timing.base.length}건 중 시차 구분 ${timing.known.length}건. 단순 ADS 해제와 수동 지속시간은 제외. 약 표현·하한을 보존.`),
  {id:'state-severity',tab:'status',title:'제어 방식별 사고 심각도',kind:'grouped',groups:operating.groups.map(({rows,...g})=>g),note:OPERATING_NOTE+` 원격 제어 ${controlSummary(ads).remote.length}건 = 원격 운전 ${controlSummary(ads).remoteDriving}건 + 기어 조작만 확인 ${controlSummary(ads).remoteGear}건.`},
- chart('vru-types','vru','취약도로이용자 유형별 사고',countBy(vru,r=>VRU.get(r.counterpart),[...VRU.values()]),vru.length,'이륜차와 스쿠터·스케이트보드를 구분. 기타 비자동차 이용자는 별도.'),
- table('vru-movement','vru','취약도로이용자 유형과 ADS 행동',['상대',...cols],[...VRU.values()].map(v=>[v,...cols.map(m=>vru.filter(r=>VRU.get(r.counterpart)===v&&movementGroup(r)===m).length)]),'SV Pre-Crash Movement 기준. 정지·주차를 정지 시작 행동으로 해석하지 않음.'),
+ chart('vru-types','vru','취약도로이용자 유형별 사고',countBy(vru,r=>vruLabel(r),[...VRU.values()]),vru.length,'이륜차·기타 비자동차 신고는 경위를 대조했습니다. 이용자의 비접촉 전도는 포함하고, 무인 차체만 접촉한 경우와 공구 타격은 제외합니다.'),
+ table('vru-movement','vru','취약도로이용자 유형과 ADS 행동',['상대',...cols],[...VRU.values()].map(v=>[v,...cols.map(m=>vru.filter(r=>vruLabel(r)===v&&movementGroup(r)===m).length)]),'SV Pre-Crash Movement 기준. 정지·주차를 정지 시작 행동으로 해석하지 않음.'),
  table('vru-environment','vru','취약도로이용자 사고의 시간·장소',['시간','교차로','그 외 명시 장소','장소 미상·미기재'],[['day','주간'],['night','야간'],['unknown','시간 불명']].map(([k,label])=>[label,vru.filter(r=>r.time===k&&r.roadway==='Intersection').length,vru.filter(r=>r.time===k&&placeGroup(r)==='other_known').length,vru.filter(r=>r.time===k&&placeGroup(r)==='unavailable').length]),'주간 06:00–17:59 / 야간 18:00–05:59.'),
  chart('vru-contact','vru','취약도로이용자 사고의 ADS 접촉부위',contactCounts(vru),vru.length,'복수 부위 기재 가능. 합계가 사고 건수를 초과할 수 있음.'),
  chart('vru-severity','vru','취약도로이용자 사고의 피해수준',sev(vru),vru.length,'최고 피해수준 기준. Moderate를 중상에 포함하지 않음.'),

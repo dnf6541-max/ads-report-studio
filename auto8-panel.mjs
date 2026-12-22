@@ -1,3 +1,4 @@
+import {VRU,vruDecision} from './vru.mjs?v=20261222.9';
 import {names,definitions,otherKinds} from './auto8-rules.mjs?v=20261222.8';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('ko-KR');
@@ -27,7 +28,7 @@ export function autoPanel(rows,s){
  <p>차량 한 대 이상이 후진으로 신고된 사고를 충돌 당시 움직임에 따라 구분했습니다.</p>
  <div class="a8-back">${[['K','후진충돌',s.finalBacking.length],['A','교차충돌',s.crossing.length],['X','기타',s.other.length]].map(([k,l,n])=>`<button data-a8-group="back-${k}" aria-pressed="false"><span>${l}</span><b>${fmt(n)}건</b></button>`).join('')}</div>
  <p>옆 진입로에서 후진해 진로가 교차하면 교차충돌로, 차량 밀림이나 후진 시점이 불분명하면 기타로 분류합니다.</p>
- <h4>자동차 외 상대 ${fmt(other)}건</h4>
+ <h4>자동차 외 상대 ${fmt(other)}건 · 원신고 기준</h4><p>취약도로이용자 여부와 유형은 04 탭에서 사고 경위에 따라 별도 집계합니다.</p>
  <div class="a8-chips">${byOther.map(([label,n])=>button('t-'+label,label,n)).join('')||'<span>선택한 자료에는 없습니다.</span>'}</div>
  </div></div>
  <details class="a8-criteria"><summary>분류기준과 판정 순서 보기</summary><p>양쪽 움직임, 접촉 부위와 사고 경위의 표현을 차례로 대조합니다. 방위는 접근 방향을 추정하는 단서이며 실제 충돌각과 다를 수 있습니다. 원문과 신고 버전이 일치하는 기존 개별 판정 842건은 그 판정을 우선합니다. 새 신고는 아래에서 처음 일치한 규칙으로 분류합니다.</p>
@@ -48,8 +49,9 @@ export function autoRecords(rows,s){
  const byId=new Map(s.details.map(d=>[d.r.id,d]));
  return rows.map(r=>{
  const d=byId.get(r.id),ty=d?names[d.key]:otherKinds[r.counterpart]||'기타 신고 대상';
- const reason=d?d.reason:'신고된 충돌 상대가 '+r.counterpart+'로, '+ty+' 항목에 집계합니다.';
- const data={'Report ID':r.id,'Report Version':r.version,사고발생월:r.month,보고회사:r.company,분류범위:d?'차대차':'그 외',최종유형:ty,판정근거:reason,이전유형:d?.priorName||'',규칙단독:d?names[d.algorithm.key]:'',자동규칙번호:d?.algorithm.rule||'',규칙근거:d?.algorithm.reason||'',상대종류:r.counterpart,자율차동작:r.raw['SV Pre-Crash Movement'],상대동작:r.raw['CP Pre-Crash Movement'],자율차접촉:d?.c?.sv.label||'',상대접촉:d?.c?.cp.label||'',경위버전:r.narrativeVersion,사고경위:r.narrative};
+ const v=vruDecision(r);
+ const reason=d?d.reason:v?('VRU '+v.status+(v.key?' · '+VRU.get(v.key):'')+' / '+v.reason):'신고된 충돌 상대가 '+r.counterpart+'로, '+ty+' 항목에 집계합니다.';
+ const data={'Report ID':r.id,'Report Version':r.version,사고발생월:r.month,보고회사:r.company,분류범위:d?'차대차':'그 외',최종유형:ty,판정근거:reason,이전유형:d?.priorName||'',규칙단독:d?names[d.algorithm.key]:'',자동규칙번호:d?.algorithm.rule||'',규칙근거:d?.algorithm.reason||'',상대종류:r.counterpart,VRU판정:v?.status||'',이용자유형:VRU.get(v?.key)||'',자율차동작:r.raw['SV Pre-Crash Movement'],상대동작:r.raw['CP Pre-Crash Movement'],자율차접촉:d?.c?.sv.label||'',상대접촉:d?.c?.cp.label||'',경위버전:r.narrativeVersion,사고경위:r.narrative};
  return {r,d,ty,reason,data,hay:Object.values(data).join(' ').toLowerCase()}
  }).sort((a,b)=>b.r.month.localeCompare(a.r.month)||b.r.id.localeCompare(a.r.id,'en',{numeric:true}));
 }
