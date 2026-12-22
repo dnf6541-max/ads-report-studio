@@ -1,4 +1,4 @@
-import {buildModel,canonical,sha256,incidentVehicleKey} from './analysis.mjs?v=20261221.5';
+import {buildModel,canonical,sha256,incidentVehicleKey} from './analysis.mjs?v=20261222.2';
 export const APPROVAL_KEY='ads-user-approvals-v1';
 const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
 export async function createApproval(pkg,sources,id,input){

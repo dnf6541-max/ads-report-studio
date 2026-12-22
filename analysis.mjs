@@ -1,9 +1,10 @@
+import {reviewKey,assignEngagement,normalizedNarrative} from './engagement-review.mjs?v=20261222.2';
 import {approvedSource} from './approval-20261221.mjs?v=1';
 import {DOMESTIC} from './domestic-data.mjs?v=20261222.1';
 import restorations from './review-restorations.mjs?v=20261125.27';
 import {scenarioClassification,SCENARIO_PENDING_LABELS} from './scenario-review.mjs?v=20261125.27';
 /* Deterministic SGO aggregation. Shared by the browser and Node verification. */
-export const STATUS = {include:'사고 당시 ADS 운행 확인',non_ads:'사고 당시 수동·원격·해제 상태',insufficient:'사고 당시 상태 확인 부족',conflict:'운행상태 자료 불일치',outside:'ADS 시스템 분석 밖',pending:'심층 검토 대기',approved:'일괄 승인 · 사고 당시 운행상태 미판정'};
+export const STATUS = {include:'ADS 운행 분류',non_ads:'사고 당시 수동·원격·해제 상태',insufficient:'사고 당시 상태 확인 부족',conflict:'운행상태 자료 불일치',outside:'ADS 시스템 분석 밖',pending:'심층 검토 대기',approved:'일괄 승인 · 사고 당시 운행상태 미판정'};
 export const SEVERITY = {none:'부상 보고 없음',minor:'경상 (Minor)',moderate:'중등도 (Moderate)',serious:'중상 (Serious)',fatal:'사망 (Fatality)',unknown:'불명'};
 export const SCENARIOS = {'01':'정지 중 후미추돌','02':'주행·감속 중 후미추돌','03':'상대차 후진','04':'상대차 통과·추월','05':'상대차 회전','06':'상대차 진로변경·합류','07':'반대차로 진입·역주행','08':'상대차 도로 진입','R':'그 외 자동차 사고'};
 export const CAR = new Set(['Passenger Car','SUV','Pickup Truck','Heavy Truck','Van','Bus','First Responder Vehicle']);
@@ -172,7 +173,7 @@ function representative(g){
     method:'2026-12-21 · 운영사와 제작사 원문 대조',
     reason:'Aurora 30530-5289와 PACCAR 988-5310은 사건·차량 식별값과 사고 경위가 일치합니다. ADS를 명시한 운영사 보고로 한 번 집계하며 충돌 전에 ADS를 해제해 충돌 시 작동 확인에서는 제외합니다.'};
 }
-export async function buildModel(pkg,sources=pkg.sources,{applyBatch=true}={}) {
+export async function buildModel(pkg,sources=pkg.sources,{applyBatch=true,applyEngagement=true}={}) {
   pkg={...pkg,domestic:DOMESTIC,reviews:pkg.reviews.map(g=>representative(restorations.find(x=>x.id===g.id&&String(g.narrativeVersion)==='1'&&!g.userApproval)||g))};
   const latest=new Map(), versions=new Map(), rawSource=new Map(), sourceMeta=new Map(), duplicates=[];let rawCount=0,compliance=0;
   for(const s of sources)for(const raw of s.rows){
@@ -231,7 +232,7 @@ export async function buildModel(pkg,sources=pkg.sources,{applyBatch=true}={}) {
     records.splice(i,1);
     for(const id of r.members)pending.push(pendingRecord(latest.get(id),reason,rawSource,sourceMeta,r));
   }
-  const ads=records.filter(r=>r.system==='ADS'),impact=ads.filter(r=>r.decision==='include');
+  const ads=records.filter(r=>r.system==='ADS');
   const {basic,basicPending}=basicRepresentatives(ads,pending);
   // Approval is attached to an exact, single source revision. It does not
   // sign a narrative interpretation or insert the row into the impact set.
@@ -260,6 +261,14 @@ export async function buildModel(pkg,sources=pkg.sources,{applyBatch=true}={}) {
       for(let i=list.length-1;i>=0;i--)if(accepted.has(list[i].id))list.splice(i,1);
     }
   }
+  // This separate review does not change group membership or the historical approval ledger.
+  if(applyEngagement&&pkg.sourceSnapshot){
+    const local=new Set(pkg.reviews.filter(g=>g.userApproval).map(g=>g.id));
+    await Promise.all(ads.map(async r=>{
+      if(!local.has(r.id))assignEngagement(r,await reviewKey(r,latest,hashes,sha256));
+    }));
+  }
+  const impact=ads.filter(r=>r.decision==='include');
   // Mixed-system links are classified by the signed representative. Account
   // separately for ADS members attached to a non-ADS representative.
   const linkedOutsideADS=records.filter(r=>r.system!=='ADS').flatMap(r=>r.members)
@@ -298,8 +307,8 @@ export function filtered(rows,{from='',to='',company='',roadway=[]}={}){
 }
 export const ANALYSIS_BASES={
   basic:{label:'기본 통계 · 전체 ADS 보고',short:'기본 통계',description:'최신 신고를 사고·차량별로 한 번씩 집계합니다. 심층 검토 대기 건도 기본 통계와 신고 항목 기준 사고 유형에 포함합니다.',source:'basic'},
-  reported:{label:'검토·승인 완료',short:'검토·승인',description:'개별 검토 또는 일괄 승인을 마친 보고입니다. 일괄 승인 건의 사고 당시 운행상태는 미판정으로 구분합니다.',source:'ads'},
-  confirmed:{label:'사고 당시 ADS 운행 확인',short:'ADS 운행 확인',description:'검토 완료 보고 중 사고 당시 ADS 운행이 확인된 보고만 포함합니다.',source:'impact'}
+  reported:{label:'검토·승인 완료',short:'검토·승인',description:'검토·승인이 완료된 보고입니다. 운행 분류에는 신고값과 사고 경위를 사용하며 근거 부족과 자료 상충도 포함합니다.',source:'ads'},
+  confirmed:{label:'ADS 운행 분류 · 추정 포함',short:'ADS 운행 분류',description:'사고 시점 명시, 운행 경위 판단, Verified Engaged 신고값 기준 추정을 포함합니다. 사고 전 수동·원격 직접제어와 해제, 근거 부족, 상충 사례는 제외합니다.',source:'impact'}
 };
 export function analysisBasis(filter={}){const key=filter.basis??'basic';if(!Object.hasOwn(ANALYSIS_BASES,key))throw new Error('유효하지 않은 분석 기준입니다.');return {key,...ANALYSIS_BASES[key]};}
 export function analysisRows(model,filter={}){return filtered(model[analysisBasis(filter).source],filter);}
@@ -347,7 +356,11 @@ export function audit(model,rows=model.impact){
   check('기본 집계에 연결한 보고번호 중복 없음',new Set(basicIDs).size,basicIDs.length);
   check('기본 통계 = 검토·승인 완료 + 대기 대표 보고',model.basic.length,model.ads.length+model.basicPending.length);
   check('대기 보고의 최신 버전·원문 일치',model.basicPending.filter(r=>r.raw===model.latest.get(r.id)&&r.version===r.narrativeVersion&&r.evidenceRaw===r.raw&&!r.autoReview).length,model.basicPending.length);
-  check('일괄 승인 원문·버전 및 상태 미판정 확인',model.batchApproved.filter(r=>r.decision==='approved'&&r.raw===model.latest.get(r.id)&&r.version===r.narrativeVersion&&!r.autoReview&&!model.impact.includes(r)).length,model.batchApproved.length);
+  check('일괄 승인 원문·버전 및 별도 재검토 이력 대조',model.batchApproved.filter(r=>(r.engagement?.previous||r.decision)==='approved'&&r.raw===model.latest.get(r.id)&&r.version===r.narrativeVersion&&!r.autoReview).length,model.batchApproved.length);
+  const reassessed=model.ads.filter(r=>r.engagement);
+  check('운행상태 재검토 발췌문과 경위 일치',reassessed.filter(r=>r.engagement.quote&&normalizedNarrative(r.narrative).includes(r.engagement.quote)).length,reassessed.length);
+  check('신고값 추정은 Verified Engaged로 한정',reassessed.filter(r=>r.engagement.level==='V'&&r.engagement.status!=='Verified Engaged').length,0);
+  check('운행 분류와 근거별 합계 일치',reassessed.filter(r=>['A','B','V'].includes(r.engagement.level)).length,model.impact.filter(r=>r.engagement).length);
   check('ADS 상태별 건수 합계',countBy(model.ads,'decision').reduce((n,x)=>n+x.count,0),model.ads.length);
   check('사고 상대 분류 합계',a.counterparts.reduce((n,x)=>n+x.count,0),rows.length);
   check('주·야간·시간 불명 합계',a.time.reduce((n,x)=>n+x.count,0),rows.length);

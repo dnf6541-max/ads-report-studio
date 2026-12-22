@@ -1,5 +1,5 @@
 import savedDates from './submission-months.mjs?v=20261221.5';
-import {analysisRows,analysisBasis,parseMonth,CAR} from './analysis.mjs?v=20261221.5';
+import {analysisRows,analysisBasis,parseMonth,CAR} from './analysis.mjs?v=20261222.2';
 import {roadwayFilterLabel} from './environment.mjs?v=20261203.02';
 
 // The last observation is censored only for this release. A later import
@@ -45,7 +45,7 @@ export function monthlyTrend(model,filter={}){
    event[1]++;
    if(CAR.has(r.counterpart))event[2]++;
    if(r.decision==='include')event[3]++;
-   if(r.decision==='approved')event[4]++;
+   if(!['include','non_ads'].includes(r.decision))event[4]++;
   }else if(!valid(r.month)&&!filter.from&&!filter.to)missing++;
   if(submission)submission[5]++;
   if(!first.get(r.id)?.date)missingSubmitted++;
@@ -54,8 +54,8 @@ export function monthlyTrend(model,filter={}){
 }
 export function trendCSV({rows,label,release}){
  return rows.map(([m,total,cars,on,unknown,submitted])=>({
-  분석범위:label,연월:m,'발생월 전체':total,'발생월 차대차':cars,'충돌 시 ADS 작동 확인':on,
-  '일괄 승인 미판정':unknown,'최초 사고 제출월 전체':submitted,
+  분석범위:label,연월:m,'발생월 전체':total,'발생월 차대차':cars,'ADS 운행 분류':on,
+  '운행 미확정':unknown,'최초 사고 제출월 전체':submitted,
   비고:release&&m==='2026-11'?'11월 16일 접수분까지 잠정':''
  }));
 }
@@ -65,10 +65,10 @@ const sum=(rows,i)=>rows.reduce((a,r)=>a+r[i],0);
 const series={
  both:[[1,'전체','#11766e'],[2,'차대차','#3568ae']],
  total:[[1,'전체','#11766e']],cars:[[2,'차대차','#3568ae']],
- status:[[3,'충돌 시 작동 확인','#3568ae'],[4,'일괄 승인 미판정','#c45d23']],
+ status:[[3,'ADS 운행 분류','#3568ae'],[4,'운행 미확정','#c45d23']],
  dates:[[1,'사고 발생월','#11766e'],[5,'최초 제출월','#804e92']]
 };
-const labels={both:'전체와 차대차',total:'전체',cars:'차대차',status:'ADS 작동 확인과 미판정',dates:'발생월과 최초 제출월'};
+const labels={both:'전체와 차대차',total:'전체',cars:'차대차',status:'ADS 운행과 미확정',dates:'발생월과 최초 제출월'};
 function readout(row,sets,partial=false){
  return [row[0]+(partial?' (잠정)':''),...sets.map(([index,name])=>name+' '+format(row[index])+'건')].join('  ·  ');
 }
@@ -119,7 +119,7 @@ export function trendSVG(info,metric='both',kind='line'){
    pieces.push(txt(x,384,row[0],n>13?13:14,last?'#a64b0d':'#4f6879','middle',last?700:500));
   pieces.push(rect(x-step/2,T,step,B-T,'transparent'),'</g>');
  }
- const foot=metric==='status'?'일괄 승인 건의 작동 여부는 미판정입니다.':metric==='dates'?'같은 대표 보고를 발생월과 최초 사고 제출월로 각각 집계했습니다.':'사고 발생월 기준 · 사고와 차량이 같은 보고는 한 번 집계했습니다.';
+ const foot=metric==='status'?'ADS 운행은 추정을 포함합니다. 미확정은 근거 부족·상충·미판정·검토 대기입니다.':metric==='dates'?'같은 대표 보고를 발생월과 최초 사고 제출월로 각각 집계했습니다.':'사고 발생월 기준 · 사고와 차량이 같은 보고는 한 번 집계했습니다.';
  const cutoff=partial?'2026년 11월 16일 접수분까지 잠정 집계. ':release?'2026년 11월 16일 접수분까지. ':'';
  pieces.push(line(24,408,1116,408,'#d6e3e9'),txt(24,438,cutoff+foot,14),txt(1110,438,'NHTSA · SGO',14,'#4f6879','end',700),'</svg>');
  return pieces.join('');
@@ -131,7 +131,7 @@ export function trendPanel(info,metric='both',kind='line'){
  const notes=[];
  if(partial)notes.push('2026년 11월은 16일까지 접수된 보고만 반영했습니다. 직전 달과의 차이를 사고 감소로 해석하기 어렵습니다.');
  if(metric==='dates')notes.push('최초 제출월은 무사고 정기 보고를 제외하고 대표 보고번호에 사고가 처음 기재된 달입니다. 두 날짜에 기간 필터를 각각 적용합니다.');
- if(metric==='status')notes.push('충돌 시 ADS 작동 확인과 일괄 승인 미판정만 표시합니다. 미판정이 많은 달에는 작동 확인 건수가 낮게 나타날 수 있습니다.');
+ if(metric==='status')notes.push('ADS 운행에는 신고값 기준 추정을 포함합니다. 미확정은 근거 부족·자료 상충·미판정·검토 대기이며, 수동·원격 제어 및 해제는 두 선에서 제외합니다.');
  if(info.missingSubmitted)notes.push('제출월이 없는 보고 '+format(info.missingSubmitted)+'건은 최초 제출월 시리즈에서 제외했습니다.');
  if(missing)notes.push('발생월 미상 '+format(missing)+'건은 발생월 집계에서 제외했습니다.');
  const sets=series[metric];
@@ -147,8 +147,8 @@ export function trendPanel(info,metric='both',kind='line'){
   <output id="trend-tip" aria-live="polite">${esc(readout(rows.at(-1),sets,partial))}</output>
   ${notes.length?'<p class="trend-note">'+esc(notes.join(' '))+'</p>':''}
   <details><summary>월별 수치 보기 · ${rows.length}개월</summary>
-   <p class="data-help">차대차와 ADS 작동 확인은 각각 전체에 포함되며 서로 겹칠 수 있습니다. 최초 제출월 열만 사고가 처음 신고된 달을 사용합니다.</p>
-   <div class="table-scroll"><table aria-label="월별 사고와 최초 제출 건수"><thead><tr>${['연월','발생월 전체','차대차','작동 확인','일괄 승인 미판정','최초 제출월 전체'].map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead>
+   <p class="data-help">차대차와 ADS 운행 분류은 각각 전체에 포함되며 서로 겹칠 수 있습니다. 최초 제출월 열만 사고가 처음 신고된 달을 사용합니다.</p>
+   <div class="table-scroll"><table aria-label="월별 사고와 최초 제출 건수"><thead><tr>${['연월','발생월 전체','차대차','ADS 운행','운행 미확정','최초 제출월 전체'].map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead>
    <tbody>${rows.slice().reverse().map((r,i)=>tr(r,partial&&i===0)).join('')}</tbody><tfoot>${tr(['합계',...[1,2,3,4,5].map(k=>sum(rows,k))])}</tfoot></table></div>
   </details></section>`;
 }

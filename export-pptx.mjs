@@ -1,21 +1,21 @@
 import {DOMESTIC} from './domestic-data.mjs?v=20261222.1';
 import {contact as domesticContact,share as domesticShare} from './domestic-breakdown.mjs?v=20261222.1';
-import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261221.2';
+import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261222.2';
 import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure,heatmapRatio,heatmapPercent} from './structured-collision.mjs?v=20261207.13';
 import {heatColor} from './movement-heatmap.mjs?v=20261207.13';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
 import {CONTACT_POINTS,CONTACT_LABELS} from './contact-diagram.mjs?v=20261203.02';
 import {SCENARIO_SCHEMES} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261222.1';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter,isReviewTab} from './analysis.mjs?v=20261222.2';
 import {contributionSummary,contributionInsights,compactContributionItems} from './contribution.mjs?v=20261218.2';
 import {sceneFor,locationInfo} from './scenes.mjs?v=20261218.2';
 /* Editable PowerPoint export. Native charts include their Excel workbooks. */
-import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261222.1';
+import {aggregate,filtered,pct,SEVERITY,CAR,VRU,countBy} from './analysis.mjs?v=20261222.2';
 import {BASE_REVIEW_ID,REVIEW_ID} from './vehicle-review.mjs?v=20261221.1';
-import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261222.1';
+import {figureCatalog,figureDataRows,transitionSummary,surfaceSummary} from './supplement.mjs?v=20261222.2';
 
-import {insightSummary} from './extended.mjs?v=20261222.1';
+import {insightSummary} from './extended.mjs?v=20261222.2';
 const C={navy:'193D50',teal:'148B82',blue:'277EAE',sky:'5AAAC8',amber:'D58A3B',muted:'637D8B',line:'D7E2E8',wash:'F3F7F9',grey:'83949E',white:'FFFFFF'};
 const palette=[C.teal,C.blue,C.sky,C.amber,C.grey,'B3C1C8'];
 const sevColor={none:C.teal,minor:'358EBC',moderate:'DF9F44',serious:'CB6A40',fatal:'AD4357',unknown:'B4BFC8'};
@@ -68,7 +68,7 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    items.forEach(([head,body],i)=>{const y=2.37+i*1.42;txt(s,String(i+1).padStart(2,'0'),11.63,y,.36,.3,14,{bold:true,color:C.teal});txt(s,head,12.02,y,3.45,.37,17,{bold:true});txt(s,body,11.63,y+.45,3.85,.83,12.7,{color:C.muted,breakLine:false});line(s,11.63,y+1.25,15.5,y+1.25);});
    rect(s,11.63,7.25,3.87,.95,'EAF5F2');rect(s,11.63,7.25,.04,.95,C.teal);txt(s,note,11.8,7.38,3.5,.65,12.5,{color:C.muted});
  }
- function notes(s,used,extra='',tab=used[0]?.tab||'overview') {const rows=scopeFor(tab);if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · ${domesticStats.checked} 확인\n범위 · ${domesticStats.period} 공식 집계. 미국 필터와 별도.\n출처: ${domesticStats.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(tabFilter(filter,tab))}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 확인: ${rows.filter(r=>r.decision==='include').length}건\n검토·승인 완료 ${ads.length}건 (일괄 승인 ${ads.filter(r=>r.decision==='approved').length}건은 상태 미판정) · 선택 분석대상 중 심층 검토 대기 ${rows.length-ads.length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
+ function notes(s,used,extra='',tab=used[0]?.tab||'overview') {const rows=scopeFor(tab);if(used.length&&used.every(f=>f.tab==='domestic')){s.addNotes(`자료: 사고조사위원회 공식 통계 · ${domesticStats.checked} 확인\n범위 · ${domesticStats.period} 공식 집계. 미국 필터와 별도.\n출처: ${domesticStats.sourceUrl}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);return;}s.addNotes(`자료: NHTSA SGO ADS 제공 CSV와 기존 검수 기록\n범위: ${period(tabFilter(filter,tab))}\n자동차 분류: ${used.length===1&&used[0].collisionBasisLabel&&used[0].collisionBasisLabel!=='해당 없음'?used[0].collisionBasisLabel:COLLISION_BASES[collisionBasis(filter)]}\n선택 분석대상: ${rows.length}건 / 이 중 ADS 운행 분류 ${rows.filter(r=>r.decision==='include').length}건 (신고값 기준 추정 ${rows.filter(r=>r.engagement?.level==='V').length}건 포함)\n검토·승인 완료 ${ads.length}건 (근거 부족·상충 등 ${ads.filter(r=>!['include','non_ads'].includes(r.decision)).length}건) · 선택 분석대상 중 심층 검토 대기 ${rows.length-ads.length}건\n단위: 차량별 사고보고. 사고율·과실·감소율을 의미하지 않음.\n${extra}\n${used.map(f=>JSON.stringify({id:f.id,title:f.title,insight:f.insight,note:f.note,data:figureDataRows(f)})).join('\n')}`);}
  // Requested accident diagrams use editable native PowerPoint objects.
  function nativeScene(s,r,x,y,w,h){
   h=Math.min(h,w*450/800);

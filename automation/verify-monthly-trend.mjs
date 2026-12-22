@@ -24,14 +24,14 @@ test('linked operator report is counted once without assuming ADS at contact',{s
  for(const key of ['Same Vehicle ID','Same Incident ID','Narrative'])
   assert.equal(a.raw[key].replace(/\s+/g,' ').trim(),p[key].replace(/\s+/g,' ').trim());
  assert.deepEqual(m.linkedOutsideADS,[]);
- assert.deepEqual([m.rawCount,m.basic.length,m.ads.length,m.impact.length,m.batchApproved.length],[4303,3429,3429,2773,374]);
+ assert.deepEqual([m.rawCount,m.basic.length,m.ads.length,m.impact.length,m.batchApproved.length],[4303,3429,3429,3127,374]);
 });
 
 test('each calendar is filtered independently, including the Ford no-incident version',{skip:!ref},()=>{
  const info=monthlyTrend(m);
- assert.deepEqual([1,2,3,4,5].map(k=>sum(info.rows,k)),[3429,2797,2773,374,3429]);
+ assert.deepEqual([1,2,3,4,5].map(k=>sum(info.rows,k)),[3429,2797,3127,50,3429]);
  assert.equal(info.rows.length,65);
- assert.deepEqual(info.rows.at(-1),['2026-11',35,29,0,35,155]);
+ assert.deepEqual(info.rows.at(-1),['2026-11',35,29,32,0,155]);
  assert.deepEqual(info.rows.find(r=>r[0]==='2023-03').slice(1,4),[22,15,18]);
  const a=m.basic.find(x=>x.id==='30530-5289');
  const pair=monthlyTrend(m,{company:a.company,from:'2023-03',to:'2023-04'}).rows;
@@ -57,6 +57,7 @@ test('graph, CSV and table follow analysis basis, company, dates, roadway and ze
   assert.equal(sum(a.rows,1)+a.missing,r.length);
   assert.equal(sum(a.rows,2),r.filter(x=>x.month&&CAR.has(x.counterpart)).length);
   assert.equal(sum(a.rows,3),r.filter(x=>x.month&&x.decision==='include').length);
+  assert.equal(sum(a.rows,4),r.filter(x=>x.month&&!['include','non_ads'].includes(x.decision)).length);
   assert.equal(trendCSV(a).length,a.rows.length);
   assert.match(trendPanel(a),/월별 사고 추이/);
   for(const key of ['both','total','cars','status','dates'])for(const kind of ['line','bar']){
@@ -74,6 +75,6 @@ test('Korean totals and mode distributions stay independent from the US basis',(
  const figures=domesticFigures();
  assert.equal(figures.find(f=>f.id==='domestic-ads').denominator,241);
  assert.equal(figures.find(f=>f.id==='domestic-speed').denominator,102);
- assert.deepEqual(figures.find(f=>f.id==='domestic-mode-years').rows.at(-1),[2026,47,47,94]);
+ assert.deepEqual(figures.find(f=>f.id==='domestic-mode-years').rows.at(-1),['2026년 1~9월',47,47,94]);
  assert.doesNotMatch(JSON.stringify(figures),/2025년 9월|36\/99건|2026-11-25/);
 });

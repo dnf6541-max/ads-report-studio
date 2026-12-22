@@ -9,15 +9,17 @@ import {approvedSource} from '../approval-20261221.mjs';
 const pkg=JSON.parse(gunzipSync(Buffer.from(encoded,'base64')));
 const m=await buildModel(pkg);
 test('approval never supplies engagement evidence or changes the source population',async()=>{
- const prior=await buildModel(pkg,pkg.sources,{applyBatch:false});
+ const prior=await buildModel(pkg,pkg.sources,{applyBatch:false,applyEngagement:false});
+ const approvalOnly=await buildModel(pkg,pkg.sources,{applyEngagement:false});
  const ids=xs=>xs.map(x=>x.id).sort();
  assert.deepEqual(ids(m.basic),ids(prior.basic));
- assert.deepEqual(ids(m.impact),ids(prior.impact));
+ assert.deepEqual(ids(approvalOnly.impact),ids(prior.impact));
+ assert.ok(m.impact.filter(r=>r.approvalDate).every(r=>r.engagement?.previous==='approved'&&r.engagement.quote));
  assert.equal(m.pending.length+m.batchApproved.length,prior.pending.length);
- assert.ok(m.batchApproved.every(r=>r.decision==='approved'&&r.scenario!=='01'&&!r.autoReview));
+ assert.ok(approvalOnly.batchApproved.every(r=>r.decision==='approved'&&r.scenario!=='01'&&!r.autoReview));
  for(const r of m.batchApproved)assert.ok(approvedSource(await sha256(canonical(r.raw))));
  if(pkg.sourceSnapshot==='공식 CSV 확인 2026-12-18'){
-   assert.deepEqual([m.basic.length,m.batchApproved.length,m.pending.length,m.impact.length],[3429,374,0,2773]);
+   assert.deepEqual([m.basic.length,m.batchApproved.length,m.pending.length,m.impact.length],[3429,374,0,3127]);
    assert.equal(m.batchApproved.filter(r=>r.version==='2').length,13);
  }
 });
@@ -117,7 +119,7 @@ test('reference numbers stay distinct from the current vehicle-report counts',t=
  if(pkg.sourceSnapshot!=='공식 CSV 확인 2026-12-18')return t.skip('historical source snapshot');
  const a=saeAnalysis(m.basic);
  assert.deepEqual([a.same.length,a.cars.length,a.actor.length,a.back.length,a.side.length],[1542,2797,399,381,723]);
- assert.deepEqual(saeHighlights(a).map(row=>row.slice(1,3)),[[744,755],[544,744],[372,399],[1582,2765]]);
+ assert.deepEqual(saeHighlights(a).map(row=>row.slice(1,3)),[[744,755],[544,744],[372,399],[1777,3119]]);
  const info=monthlyGroups(m.basic);assert.equal(info.months.length,65);
  assert.deepEqual(info.groups.map(g=>g.total),[2705,191,155,378]);
  const other=info.groups[3];

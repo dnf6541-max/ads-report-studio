@@ -5,13 +5,13 @@ import {domesticFigures} from './domestic-data.mjs?v=20261222.1';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';
 import {scenarioFigures} from './scenario-viz.mjs?v=20261203.02';
 import {placeSummary,placeGroup,placeAnnual,roadwayFilterLabel} from './environment.mjs?v=20261203.02';
-import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.1';
+import {analysisRows,analysisBasis,reviewedRows,tabFilter} from './analysis.mjs?v=20261222.2';
 import {figureInsight} from './figure-insights.mjs?v=20261221.5';
 import {contributionFigures} from './contribution.mjs?v=20261218.2';
 /* Additional evidence-based summaries. The original dataset/reviews are unchanged. */
-import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261222.1';
+import {value,countBy,contactCounts,CAR,VRU,MOVEMENT,movementGroup,SEVERITY,DRIVER,LIGHTING,SCENARIOS,aggregate,filtered,pct} from './analysis.mjs?v=20261222.2';
 
-import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261222.1';
+import {extendedFigures,controlSummary,controlEvidence,operatingStateSummary,OPERATING_NOTE} from './extended.mjs?v=20261222.2';
 import {TIMING_CONTROL} from './review-data.mjs?v=20261124.10';
 import {environmentSummary,ROADWAY} from './environment.mjs?v=20261203.02';
 export const TIMING_REVIEW=TIMING_CONTROL.records;

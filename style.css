@@ -313,3 +313,46 @@
  #monthly-trend .trend-stats b{font-size:16px}
  #monthly-trend .monthly-plot:before{content:"그래프를 좌우로 밀어 전체 기간을 확인하세요.";font-size:12px;color:#557180}
 }
+
+/* Engagement review and linked evidence */
+#engagement{scroll-margin:16px}
+.eng-head,.eng-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eng-head .eyebrow{color:#247774;letter-spacing:.6px;margin-bottom:6px}
+.eng-head h3{margin:0}
+.eng-result strong{color:#0d706c}
+.eng-evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 25px}
+.eng-evidence button{background:#f1f8f7;border:1px solid #c9e1df;border-left:4px solid #148b82;padding:16px 18px;display:flex;align-items:flex-start;flex-direction:column;text-align:left;gap:6px;line-height:1.45;word-break:keep-all}
+.eng-evidence button:nth-child(2){background:#f1f7fa;border-color:#cfdee8;border-left-color:#267db0}
+.eng-evidence button:nth-child(3){background:#fcf7ef;border-color:#e9dbbf;border-left-color:#c68022}
+.eng-evidence button strong{font-size:26px;font-variant-numeric:tabular-nums}
+.eng-evidence button small{font-size:13px;font-weight:400;color:#456073}
+.eng-evidence strong small{margin-left:4px}
+.eng-evidence button:is(:hover,[aria-pressed]),.eng-count:is(:hover,[aria-pressed]){outline:2px solid #267db0;outline-offset:-2px}
+.eng-matrix th,.eng-matrix td{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eng-matrix th:first-child{text-align:left!important}
+.eng-matrix tbody th{background:white;color:var(--navy);font-weight:500}
+.eng-matrix tfoot td,.eng-matrix tfoot th{font-weight:700;background:#eaf4f4;color:#143e52}
+.eng-matrix td:nth-child(2) .eng-count{color:#087469}
+.eng-matrix td:nth-child(5) .eng-count{color:#a24d1f}
+.eng-count{font-variant-numeric:tabular-nums;color:#176895;padding:4px 7px;margin-right:-7px;min-width:32px;background:transparent;border:0}
+.eng-method{border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:15px 0}
+.eng-method summary{font-size:14px;color:#20516a;cursor:pointer;font-weight:700}
+.eng-tools{margin-top:20px;gap:8px}
+.eng-tools input{margin-right:auto;min-width:0;width:min(330px,100%);padding:10px 12px;border:1px solid #b4cbd7;border-radius:8px}
+#eng-list .pagination{font-size:14px;margin:10px 0;gap:8px;flex-wrap:wrap}
+#eng-list .pagination div{display:flex;align-items:center;gap:10px}
+#eng-list table{min-width:750px}
+#eng-list td:first-child{white-space:nowrap}
+.eng-proof{margin:14px 0 20px;padding:16px;background:#eef6f7;border-left:3px solid #18847c}
+.eng-proof p{font-size:13px;margin:5px 0 12px}
+.eng-proof blockquote{font-size:14px;line-height:1.6;color:#243e4e;margin:0;overflow-wrap:anywhere}
+@media(max-width:850px){.eng-evidence{grid-template-columns:1fr;gap:7px}.eng-evidence button{display:grid;grid-template-columns:1fr auto;align-items:center;padding:9px 13px;gap:2px}.eng-evidence button strong{font-size:21px}.eng-evidence button>small{grid-column:1/-1}.eng-head{gap:10px}.eng-method{padding:12px}.eng-tools input{width:100%}}
+
+.eng-panel .eng-result{margin-top:10px;word-break:keep-all}
+@media(max-width:850px){.eng-panel .eng-matrix td,.eng-panel .eng-matrix th{padding:8px 7px;font-size:12px}.eng-panel .eng-matrix th:first-child{position:sticky;left:0;background:#edf4f6;color:#24475b;white-space:normal;text-align:left;min-width:107px;max-width:129px;z-index:1}.eng-panel .eng-matrix .eng-count{font-size:12px}}
+@media(max-width:620px){
+ #engagement~.support-panel .detail-chart .hbar{grid-template-columns:minmax(0,43%) minmax(0,1fr) 88px;gap:6px}
+ #engagement~.support-panel .detail-chart .hbar-label,#engagement~.support-panel .detail-chart .hbar-value{font-size:12px;word-break:keep-all}
+ #engagement~.support-panel .detail-chart .hbar-value em{min-width:42px;margin-left:3px}
+ #engagement~.support-panel .detail-chart{overflow-x:auto}
+}
