@@ -356,3 +356,10 @@
  #engagement~.support-panel .detail-chart .hbar-value em{min-width:42px;margin-left:3px}
  #engagement~.support-panel .detail-chart{overflow-x:auto}
 }
+
+.vr-live-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0 4px;color:var(--muted,#536b7b);font-size:13px}
+#vr-add{background:#08665f;border-color:#08665f;color:white;font-weight:700}
+#vr-add:hover{background:#07504c}
+#vehicle-review,#vehicle-analysis{scroll-margin-top:74px}
+#vehicle-review .vr-head label{flex-wrap:wrap}
+#vehicle-review .vr-head select{max-width:100%}

@@ -1,3 +1,5 @@
+import {currentDecision} from './vehicle-live.mjs?v=20261222.3';
+import {analysisRows} from './analysis.mjs?v=20261222.2';
 // A closed, version-checked review cohort. The existing structured five-way
 // summary remains available separately for arbitrary years and uploads.
 import {CAR,pct} from './analysis.mjs?v=20261221.1';
@@ -8,7 +10,14 @@ import {patterns,reviews} from './vehicle-review-data.mjs?v=20261215.1';
 import {backingDecisions,reviewedDecision} from './vehicle-review-decisions.mjs?v=20261216.1';
 
 import {SOURCE_DATE,sourceReady} from './vehicle-review-source.mjs?v=20261221.1';
-export {reviewRows} from './vehicle-review-source.mjs?v=20261221.1';
+import {reviewRows as historicalRows} from './vehicle-review-source.mjs?v=20261221.1';
+export function reviewRows(filter={},model){
+ if(filter.vehicleReview!=='live')return historicalRows(filter);
+ if(!model)throw Error('전체 분석에는 현재 보고 자료가 필요합니다.');
+ const rows=analysisRows(model,filter);
+ return Object.assign(rows.slice(),{liveSource:model.sources.every(s=>s.snapshot!=='사용자 업데이트'&&s.snapshot!=='사용자 통합')?
+  (model.sources.find(s=>s.era==='current')?.sha256==='0256261c37ca9149325205cd73afe8e84d9569a6b2d0c735736d082c6688c8f5'?'NHTSA 공개분 2026-11-16까지 · 12월 22일 대조':'기본 제공 자료'):'브라우저에 반영한 CSV'});
+}
 export const BASE_REVIEW_ID='vehicle-review-8-original';
 export const REVIEW_ID='vehicle-review-8';
 export const REVIEW_DATE='2026-12-16';
@@ -35,9 +44,14 @@ function backingActor(r){
  return sv&&cp?'양쪽 모두':sv?'자율차만':cp?'상대차만':'';
 }
 export function reviewedSummary(rows,filter={}){
- const expanded=filter.vehicleReview==='extended';
+ const expanded=filter.vehicleReview==='extended',live=filter.vehicleReview==='live';
  const details=[],stale=[],extra=[],cars=rows.filter(r=>CAR.has(r.counterpart));
  for(const r of cars){
+  if(live){
+   const actor=backingActor(r),backing=!!actor;
+   details.push({r,c:structuredCollision(r),backing,actor,...currentDecision(r,backing)});
+   continue;
+  }
   const rec=index.get(r.id);
   if(!rec)continue;
   if(!rec.previous&&!expanded){extra.push(r.id);continue;}
@@ -51,6 +65,7 @@ export function reviewedSummary(rows,filter={}){
   const actor=backingActor(r),backing=!!actor;
   details.push({r,c,...rec,seven:rec.key,backing,actor,...reviewedDecision(r,rec,backing)});
  }
+ if(live)details.sort((a,b)=>b.r.month.localeCompare(a.r.month)||b.r.id.localeCompare(a.r.id,'en',{numeric:true}));
  const total=details.length,base=details.filter(x=>x.previous),changed=base.filter(x=>x.seven!==x.previous);
  const items=TYPES.map(t=>{
   const group=details.filter(x=>x.key===t.key),count=group.length;
@@ -71,9 +86,13 @@ export function reviewedSummary(rows,filter={}){
  const rear=items.find(t=>t.key==='R').count;
  const otherGroups=new Map();
  for(const x of details)if(x.key==='X')otherGroups.set(x.sub,(otherGroups.get(x.sub)||0)+1);
- const scope=expanded?'추가 신고 포함 811건':'기존 790건';
+ const months=rows.map(r=>r.month).filter(Boolean).sort();
+ const range=months.length?months[0]+' ~ '+months.at(-1):'해당 기간 자료 없음';
+ const basis=live?(rows.liveSource||'현재 자료'):SOURCE_DATE;
+ const scope=live?'전체 자료':expanded?'추가 신고 포함 811건':'기존 790건';
  const insight=total?`후진충돌 ${finalBacking.length}건(${rate(finalBacking.length,total)}) · ${countsText(finalActors)}. 추돌과 양방향 스침은 합계 ${rear+sides}건(${rate(rear+sides,total)})입니다.`:'선택한 조건에 맞는 검토 보고가 없습니다.';
- return {total,scope,expanded,details,items,changed,stale,extra,cars:cars.length,base:base.length,
+ const flagged=details.filter(d=>d.status==='우선 검토'||d.auto),estimated=details.filter(d=>d.status==='규칙 추정'||d.auto);
+ return {live,range,basis,flagged,estimated,denominator:rows.length,total,scope,expanded,details,items,changed,stale,extra,cars:cars.length,base:base.length,
    backing,byActor,fromTypes,finalBacking,finalActors,reassigned,crossing,other,
    added:total-base.length,clarified:base.filter(x=>x.change==='근거 보완'),insight,
    indirect:details.filter(x=>x.caution==='보고 차량 직접 접촉 미확인'),
@@ -100,16 +119,16 @@ export function reviewFigure(rows,filter,initial=false,summary=reviewedSummary(r
  const insight=initial?(s.total?`후진 신고 ${s.backing.length}건(${rate(s.backing.length,s.total)}) · ${s.byActor.map(x=>x.label+' '+x.count+'건').join(' · ')}`:'선택한 조건에 맞는 검토 보고가 없습니다.'):s.insight;
  const changes=initial?'':`후진 신고 ${s.backing.length}건 중 후진충돌 ${s.finalBacking.length}건, 교차충돌 ${s.crossing.length}건, 기타 ${s.other.length}건. `;
  return {id:initial?BASE_REVIEW_ID:REVIEW_ID,tab:'overview',collisionBasisLabel:initial?'기존 집계 · 후진 신고 우선':'후진 신고와 사고 경위 대조 8유형',title:title+' · '+s.scope+' 중 선택 범위',kind:'table',dense:true,
-   columns:['사고유형','한글 구분','건수','구성비'],denominator:s.total,scope:s.scope,summaryItems:items,initial,
+   columns:['사고유형','한글 구분','건수','구성비'],live:s.live,basis:s.basis,denominator:s.total,scope:s.scope,summaryItems:items,initial,
    rows:[...items.map(x=>[x.en,x.label,x.count,rate(x.count,s.total)]),['Total','합계',s.total,s.total?'100.0%':'—']],
-   insight,note:`SGO ${SOURCE_DATE} 기준 · 2026년 1~9월 · 주차장 내부 제외. ${changes}${rule}`};
+   insight,note:s.live?`발생월 ${s.range} · 현재 필터 기준. ${changes}규칙 추정 포함. 우선 검토 ${s.flagged.length}건.`:`SGO ${SOURCE_DATE} 기준 · 2026년 1~9월 · 주차장 내부 제외. ${changes}${rule}`};
 }
 export function reviewFigures(rows,filter){
  const s=reviewedSummary(rows,filter);
  return [reviewFigure(rows,filter,true,s),reviewFigure(rows,filter,false,s)];
 }
 export function reviewSummaryCSV(f){
- const row=(en,label,n,ratio,rule,ids)=>({원자료기준일:SOURCE_DATE,검토범위:f.scope,사고유형:en,한글구분:label,건수:n,'구성비(%)':ratio??'',분모:f.denominator,분류기준:rule,보고번호:ids.join(';'),검토일:f.initial?SOURCE_DATE:REVIEW_DATE});
+ const row=(en,label,n,ratio,rule,ids)=>({원자료기준일:f.basis||SOURCE_DATE,검토범위:f.scope,사고유형:en,한글구분:label,건수:n,'구성비(%)':ratio??'',분모:f.denominator,분류기준:rule,보고번호:ids.join(';'),검토일:f.live?'':f.initial?SOURCE_DATE:REVIEW_DATE});
  return [...f.summaryItems.map(x=>row(x.en,x.label,x.count,x.percentage,f.initial?x.rule:[x.rule,x.fields,x.boundary].join(' '),x.ids)),row('Total','합계',f.denominator,f.denominator?'100.0':'',f.note,[])];
 }
 // Only the columns the report actually kept from the original SGO schema.
@@ -121,13 +140,13 @@ export function sourceCSV(s){
  return s.details.map(({r})=>Object.fromEntries(sourceFields(r).map(k=>[k,r.raw[k]])));
 }
 export function reviewEvidence(s,raw=false){
- return s.details.map(({r,c,key,initial,seven,previous,change,sub,reason,backing,actor,six,five,caution})=>({
+ return s.details.map(({r,c,key,initial,seven,previous,change,sub,reason,backing,actor,six,five,caution,status,group})=>({
    'Report ID':r.id,사고유형:type.get(key).en,'사고유형(한글)':type.get(key).label,재검토:key!==initial?'변경':'유지',
    '직전 8유형':type.get(initial).en,'기존 유형(한글)':type.get(initial).label,
-   '직전 7유형':type.get(seven).en,'후진 주체':actor,'7유형 검토 이력':change,'7유형 재검토 전':type.get(previous)?.en||'',
+   '직전 7유형':s.live?'':type.get(seven).en,'후진 주체':actor,'7유형 검토 이력':change,'7유형 재검토 전':type.get(previous)?.en||'',
    '세부 구분':sub,'분류 근거':reason,'확인 사항':caution,'기존 6유형':six,'최초 5유형':five,'후진 신고':backing?'예':'아니요',
    'ADS 접촉부위':c.sv.label,'상대차 접촉부위':c.cp.label,'사고 당시 ADS':r.decision==='include'?'운행 확인':r.decision==='non_ads'?'수동·원격·해제':'확인 불충분',
-   검토범위:s.scope,원자료기준일:SOURCE_DATE,검토일:REVIEW_DATE,경위버전:r.narrativeVersion,
+   검토범위:s.scope,원자료기준일:s.basis,검토일:s.live?'':REVIEW_DATE,경위버전:r.narrativeVersion,...(s.live?{분류출처:group,검토구분:status,분석경위:r.narrative}:{}),
    ...(raw?r.raw:{발생월:r.month,보고회사:r.company,보고버전:r.version,ADS움직임:c.svMovement.raw,상대차움직임:c.cpMovement.raw,Narrative:r.narrative})
  }));
 }
@@ -140,9 +159,9 @@ export function reviewAudit(rows,filter){
   check('기존 집계의 후진 신고 건수',s.details.filter(x=>x.initial==='K').length,s.backing.length),
   check('차대차 8유형 검토표 보고번호 중복 없음',new Set(ids).size,s.total),
   check('차대차 8유형 합계',ids.length,s.total),
-  check('차대차 8유형 검토 범위 대조',s.total+s.stale.length+s.extra.length,rows.filter(r=>CAR.has(r.counterpart)&&index.has(r.id)).length),
+  check('차대차 8유형 검토 범위 대조',s.total+s.stale.length+s.extra.length,s.live?s.cars:rows.filter(r=>CAR.has(r.counterpart)&&index.has(r.id)).length),
   check('후진 신고와 원본 움직임 일치',s.details.filter(x=>x.backing!==[x.r.raw['SV Pre-Crash Movement'],x.r.raw['CP Pre-Crash Movement']].includes('Backing')).length,0),
-  check('후진 신고별 최종 유형 대조',s.details.filter(x=>x.key!==(x.backing?(backingDecisions.get(x.r.id)?.key??'K'):x.seven)).length,0),
+  check('후진 신고별 최종 유형 대조',s.live?s.details.filter(x=>x.backing?!['A','X','K'].includes(x.key):x.key==='K').length:s.details.filter(x=>x.key!==(x.backing?(backingDecisions.get(x.r.id)?.key??'K'):x.seven)).length,0),
   check('후진 신고의 최종 유형 합계',s.finalBacking.length+s.crossing.length+s.other.length,s.backing.length),
   check('원본 후진 주체별 합계',s.byActor.reduce((n,t)=>n+t.count,0),s.backing.length),
   check('후진충돌 주체별 합계',s.finalActors.reduce((n,t)=>n+t.count,0),s.items.find(t=>t.key==='K').count),
@@ -196,8 +215,8 @@ export function sourceList(s,query='',page=0){
 function sourceDialog(s,key){
  const t=type.get(key);if(!t)return '';
  const group=s.details.filter(x=>x.initial===key);if(!group.length)return '';
- return `<header class="dialog-header"><div><div class="eyebrow">SGO ${SOURCE_DATE} · 기존 집계</div><h2 id="record-title">기존 ${esc(t.label)} ${group.length}건</h2></div><button data-close aria-label="상세 닫기">닫기 ×</button></header>
- <div class="dialog-content" data-review-list><p class="data-help">${esc(beforeRules[key]||t.rule)} 보고번호를 누르면 검토 당시 원문을 볼 수 있습니다.</p>
+ return `<header class="dialog-header"><div><div class="eyebrow">SGO ${esc(s.basis)} · 기존 집계</div><h2 id="record-title">기존 ${esc(t.label)} ${group.length}건</h2></div><button data-close aria-label="상세 닫기">닫기 ×</button></header>
+ <div class="dialog-content" data-review-list><p class="data-help">${esc(beforeRules[key]||t.rule)} 보고번호를 누르면 신고 원문을 볼 수 있습니다.</p>
  <div class="table-scroll"><table class="vr-evidence"><thead><tr><th>보고번호</th><th>자율차 움직임</th><th>상대차 움직임</th><th>접촉 부위 · 자율차 / 상대차</th></tr></thead><tbody>
  ${group.map(({r,c})=>`<tr><td><button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button></td><td>${esc(r.raw['SV Pre-Crash Movement'])}</td><td>${esc(r.raw['CP Pre-Crash Movement'])}</td><td>${esc(c.sv.label)} / ${esc(c.cp.label)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -205,28 +224,31 @@ export function sourceRecord(s,id){
  const x=s.details.find(x=>x.r.id===id);if(!x)return '';
  const r=x.r,fields=sourceFields(r);
  const table=keys=>`<table><tbody>${keys.map(k=>`<tr><th scope="row">${esc(k)}</th><td>${esc(r.raw[k])}</td></tr>`).join('')}</tbody></table>`;
- return `<header class="dialog-header"><div><div class="eyebrow">SGO 원자료 · ${SOURCE_DATE} 기준</div><h2 id="record-title">${esc(r.id)} · v${esc(r.version)} · ${esc(r.company)}</h2></div><button data-close aria-label="원문 닫기">닫기 ×</button></header>
+ return `<header class="dialog-header"><div><div class="eyebrow">SGO 원자료 · ${esc(s.basis)}</div><h2 id="record-title">${esc(r.id)} · v${esc(r.version)} · ${esc(r.company)}</h2></div><button data-close aria-label="원문 닫기">닫기 ×</button></header>
  <div class="dialog-content"><h3>SGO 신고 항목</h3>
  ${table(['Incident Date','Roadway Type','Crash With','SV Pre-Crash Movement','CP Pre-Crash Movement',...fields.filter(k=>/^(SV|CP) Contact Area - /.test(k)&&r.raw[k]==='Y')])}
  <h3>사고 경위 원문 · Narrative</h3><div class="narrative">${esc(r.raw.Narrative)}</div>
  <details><summary>보존된 원자료 ${fields.length}개 항목 전체 보기</summary>${table(fields)}</details>
- <div class="vr-interpretation"><h3>추가 분석 · ${esc(type.get(x.key).label)} (${esc(type.get(x.key).en)})</h3>
+ ${s.live&&r.narrativeVersion!==r.version?`<h3>분석 경위 · v${esc(r.narrativeVersion)}</h3><div class="narrative">${esc(r.narrative)}</div>`:''}
+ <div class="vr-interpretation">${s.live?`<p>${esc(x.group)} · ${esc(x.status)} · ${esc(r.month)}</p>`:''}<h3>추가 분석 · ${esc(type.get(x.key).label)} (${esc(type.get(x.key).en)})</h3>
  <p><strong>기존 집계</strong> ${esc(type.get(x.initial).label)} &nbsp; → &nbsp; <strong>경위 반영</strong> ${esc(type.get(x.key).label)}</p>
  <p>${esc(x.sub)} · ${esc(x.reason)}</p>${x.caution?`<p class="data-help">확인 사항 · ${esc(x.caution)}</p>`:''}</div></div>`;
 }
 export function reviewedPanel(rows,filter,provided){
- if(!sourceReady)return '<section id="vehicle-review" class="support-panel"><h3>SGO 검토 표본</h3><p>기준 자료를 확인하지 못해 비교표를 표시할 수 없습니다. 위의 SGO 집계는 계속 이용할 수 있습니다.</p></section>';
+ if(!sourceReady&&filter.vehicleReview!=='live')return '<section id="vehicle-review" class="support-panel"><h3>SGO 검토 표본</h3><p>기준 자료를 확인하지 못해 비교표를 표시할 수 없습니다. 위의 SGO 집계는 계속 이용할 수 있습니다.</p></section>';
  const s=provided??reviewedSummary(rows,filter),updated=s.changed.length,disabled=s.total?'':'disabled';
  const fields=s.total?sourceFields(s.details[0].r).length:0;
  return `<div id="vehicle-review">
  <section class="support-panel vr-panel" aria-labelledby="vr-title">
  <div class="vr-head"><div><h3 id="vr-title">SGO 원자료 · 차대차 사고 보고</h3>
- <p>2026년 1~9월 · 주차장 내부 제외 · 원자료 기준일 ${SOURCE_DATE}</p></div>
- <label>검토 표본 <select id="vr-cohort"><option value="original"${!s.expanded?' selected':''}>기존 790건</option><option value="extended"${s.expanded?' selected':''}>추가 21건 포함 · 811건</option></select></label></div>
- <p>당시 신고 버전으로 보존한 ${s.scope} 중 상단 조건에 맞는 <strong>${s.total}건</strong>입니다. 원자료와 아래 두 집계에 같은 보고번호를 사용합니다. 최신 자료나 업로드한 CSV로 이 표본을 덮어쓰지 않습니다.</p>
+ <p>${s.live?`사고 발생월 ${s.range} · ${esc(s.basis)}`:`보존 표본 · 2026년 1~9월 · 주차장 내부 제외 · 원자료 기준일 ${SOURCE_DATE}`}</p></div>
+ <label>분석 범위 <select id="vr-cohort"><option value="live"${s.live?' selected':''}>전체 자료 · 업로드 반영</option><option value="original"${!s.live&&!s.expanded?' selected':''}>기존 790건</option><option value="extended"${s.expanded?' selected':''}>추가 21건 포함 · 811건</option></select></label></div>
+ ${s.live?`<p><strong>선택 사고 ${s.denominator.toLocaleString('ko-KR')}건 중 차대차 ${s.total.toLocaleString('ko-KR')}건</strong>입니다. 보행자, 고정물 등 ${s.denominator-s.total}건은 제외했습니다. 보고번호별 최신 버전과 중복 정리 결과를 반영합니다.</p>
+ <div class="vr-live-actions"><button type="button" id="vr-add">SGO CSV 추가</button><input id="vr-add-file" type="file" accept=".csv,text/csv" hidden multiple><span>현재 자료와 합쳐 이 브라우저에서만 계산합니다. 새로고침하면 기본 자료로 돌아갑니다.</span></div>
+ <p class="data-help">기존 790건과 811건은 9월까지의 비교용 표본입니다. 전체 자료를 선택하면 화면 상단의 사고 발생월, 회사, 운행 기준, 도로 필터를 따릅니다.</p>`:`<p>당시 신고 버전으로 보존한 ${s.scope} 중 상단 조건에 맞는 <strong>${s.total}건</strong>입니다. 원자료와 아래 두 집계에 같은 보고번호를 사용합니다. 최신 자료나 업로드한 CSV로 이 표본을 덮어쓰지 않습니다.</p>`}
  ${s.stale.length?`<p class="warning-banner">검토 당시 버전과 일치하지 않는 ${s.stale.length}건을 제외했습니다.</p>`:''}
  <div class="vr-source-tools"><label>원자료 검색 <input id="vr-search" type="search" placeholder="보고번호 또는 보고 회사" autocomplete="off" /></label>
- <button data-action="review-raw" ${disabled}>SGO 원자료 CSV${fields?' · '+fields+'개 항목':''}</button></div>
+ <button data-action="review-raw" ${disabled}>SGO 원자료 CSV${fields&&!s.live?' · '+fields+'개 항목':''}</button></div>
  <div id="vr-source-list">${sourceList(s)}</div>
  <p class="data-help">보고번호를 누르면 사고 경위와 원본 항목이 먼저 열립니다. 원자료 CSV에는 웹에 보존된 SGO 신고 항목만 담았습니다.</p>
  <h3 class="vr-before">기존 집계 · 후진 신고 우선</h3>
@@ -236,25 +258,27 @@ export function reviewedPanel(rows,filter,provided){
  </section>
  <section class="support-panel vr-panel vr-analysis" id="vehicle-analysis" aria-labelledby="vr-analysis-title">
  <div class="vr-head"><div><h3 id="vr-analysis-title">추가 분석 · 사고 경위를 반영한 차대차 8유형</h3>
- <p>동일 표본 ${s.total}건 · 원자료 기준일 ${SOURCE_DATE} · 검토일 ${REVIEW_DATE}</p></div><a href="#vehicle-review">SGO 원자료 보기 ↑</a></div>
+ <p>${s.live?`발생월 ${s.range} · 차대차 ${s.total.toLocaleString('ko-KR')}건 · 규칙 추정 포함`:`동일 표본 ${s.total}건 · 원자료 기준일 ${SOURCE_DATE} · 검토일 ${REVIEW_DATE}`}</p></div><a href="#vehicle-review">SGO 원자료 보기 ↑</a></div>
+ ${s.live?`<div class="notice-strip">우선 검토 ${listButton('flagged','우선 검토',s.flagged.length)} · 신규 추정 ${listButton('added','신규 추정',s.details.filter(x=>x.auto).length)}<br>기존 판정은 원문과 버전이 일치할 때만 유지합니다. 새 신고는 사고 전 움직임, 접촉 부위, 영문 경위의 단서로 유형을 제안합니다. 숫자를 누르면 개별 근거를 확인할 수 있습니다.</div>`:''}
  ${backingBreakdown(s)}
  ${typeTable(s,false)}
  <p class="notice-strip">${esc(s.insight)}</p>
  <p class="data-help">${note} ${s.indirect.length?`보고 차량의 직접 접촉을 확인하기 어려운 ${listButton('indirect','직접 접촉 미확인',s.indirect.length)}은 기타에 포함했습니다.`:''} 구성비는 반올림해 합계가 100%와 다를 수 있습니다.</p>
  <div class="panel-actions"><button data-action="review-totals">추가 분석 CSV</button><button data-action="review-evidence" ${s.total?'':'disabled'}>원자료와 추가 분석 근거 CSV</button><button data-action="review-pptx" ${s.total?'':'disabled'}>추가 분석 PPTX</button></div>
  <details class="vehicle-summary-rules"><summary>8유형별 사고 그림과 판정 기준 · 기타 세부 내역</summary>
- <p>사고 전 움직임(SV·CP Pre-Crash Movement), 두 차량의 접촉 부위(SV·CP Contact Area), 도로 유형(Roadway Type)을 사고 경위(Narrative)와 대조합니다. SV는 자율차, CP는 상대차입니다. 주차장과 주차 건물 내부 신고는 제외하며 도로에서 진출입 차량과 부딪힌 사고는 포함합니다.</p>
+ <p>사고 전 움직임(SV·CP Pre-Crash Movement), 두 차량의 접촉 부위(SV·CP Contact Area), 도로 유형(Roadway Type)을 사고 경위(Narrative)와 대조합니다. SV는 자율차, CP는 상대차입니다. ${s.live?'주차장과 주차 건물도 상단 도로 필터에 따라 포함합니다.':'주차장과 주차 건물 내부 신고는 제외하며 도로에서 진출입 차량과 부딪힌 사고는 포함합니다.'}</p>
  <p>연쇄 사고는 자율차와 직접 접촉한 시점을 우선합니다. 접촉 부위만으로 손상이나 과실을 판단할 수 없습니다.</p>
  <p class="data-help">흰색은 자율차, 파란색은 상대차입니다. 화살표는 이동 방향, 주황색 원은 접촉 지점입니다. 그림은 실제 보고를 바탕으로 그린 개략도입니다. 현재 선택 범위에 있는 대표 보고번호를 누르면 원문이 열립니다.</p>
  <div class="vr-rules">${TYPES.map(t=>ruleExample(t,s)).join('')}</div>
  ${s.otherGroups.length?`<h4>기타 ${s.items.at(-1).count}건의 세부 내역</h4><ul class="vr-other">${s.otherGroups.map(([k,n])=>`<li>${esc(k)} ${n}건</li>`).join('')}</ul>`:''}
- <p>후진 분리 전 7유형 재검토 기록 · 기존 ${s.base}건 중 유형 변경 ${listButton('changes','유형 변경',updated)} · 근거 보완 ${listButton('notes','근거 보완',s.clarified.length)}</p>
+ ${s.live?'':`<p>후진 분리 전 7유형 재검토 기록 · 기존 ${s.base}건 중 유형 변경 ${listButton('changes','유형 변경',updated)} · 근거 보완 ${listButton('notes','근거 보완',s.clarified.length)}</p>`}
  <p>차량별 보고를 세므로 같은 사고가 두 번 이상 보고될 수 있습니다. 이 표의 비율은 상단 필터에 남은 검토 보고를 기준으로 하며, 히트맵이나 사용자 선택 기타 묶기의 영향을 받지 않습니다.</p></details></section></div>`;
 }
 export function reviewDialog(s,key){
  if(key.startsWith('base-'))return sourceDialog(s,key.slice(5));
  const history=key==='changes'||key==='notes';
  const groups={
+  flagged:['우선 검토',s.flagged],added:['신규 추정',s.details.filter(x=>x.auto)],
   changes:['기존 7유형 변경',s.changed],notes:['기존 7유형 근거 보완',s.clarified],
   indirect:['직접 접촉 미확인',s.indirect],reported:['후진 신고 전체',s.backing],
   reassigned:['후진충돌에서 변경',s.reassigned],crossing:['후진 신고 중 교차충돌',s.crossing],other:['후진 신고 중 기타',s.other]
@@ -264,7 +288,7 @@ export function reviewDialog(s,key){
  return `<header class="dialog-header"><div><div class="eyebrow">추가 분석 · ${s.scope}</div><h2 id="record-title">${esc(label)} ${rows.length}건</h2></div><button data-close aria-label="상세 닫기">닫기 ×</button></header>
  <div class="dialog-content" data-review-list><p class="data-help">보고번호를 누르면 원문을 볼 수 있습니다. 접촉부위와 움직임은 자율차, 상대차 순서로 표시합니다.</p>
  <div class="table-scroll"><table class="vr-evidence"><thead><tr><th>보고번호</th><th>${history?'7유형 재검토 이력':'기존 집계 → 추가 분석'}</th><th>접촉부위와 움직임</th><th>분류 근거</th></tr></thead><tbody>
- ${rows.map(x=>`<tr><td><button class="text-button" data-record="${esc(x.r.id)}">${esc(x.r.id)}</button><br>${esc(x.r.month)}</td><td>${history?`${esc(type.get(x.previous)?.label||'신규')} → ${esc(type.get(x.seven).label)}<br>현재 &nbsp;`:esc(type.get(x.initial).label)+' → '}<strong>${esc(type.get(x.key).label)}</strong><br>${esc(x.sub)}${history?'':`<br><small>기존 7유형 · ${esc(type.get(x.seven).label)}</small>`}</td>
+ ${rows.map(x=>`<tr><td><button class="text-button" data-record="${esc(x.r.id)}">${esc(x.r.id)}</button><br>${esc(x.r.month)}</td><td>${history?`${esc(type.get(x.previous)?.label||'신규')} → ${esc(type.get(x.seven).label)}<br>현재 &nbsp;`:esc(type.get(x.initial).label)+' → '}<strong>${esc(type.get(x.key).label)}</strong><br>${esc(x.sub)}${s.live?`<br><small>${esc(x.group)} · ${esc(x.status)}</small>`:history?'':`<br><small>기존 7유형 · ${esc(type.get(x.seven).label)}</small>`}</td>
  <td>${esc(x.c.sv.label)} / ${esc(x.c.cp.label)}<br>${esc(x.c.svMovement.label)} / ${esc(x.c.cpMovement.label)}</td>
  <td>${x.actor?`<small>후진 신고 · ${esc(x.actor)}</small><br>`:''}${esc(x.reason)}${x.caution?`<br><strong>${esc(x.caution)}</strong>`:''}</td></tr>`).join('')}</tbody></table></div></div>`;
 }

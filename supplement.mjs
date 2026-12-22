@@ -1,5 +1,5 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
-import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261221.1';
+import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261222.3';
 import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261221.2';
 import {domesticFigures} from './domestic-data.mjs?v=20261222.1';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';
@@ -60,7 +60,7 @@ export function figureCatalog(model,filter={}) {
  const figs=[
  chart('counterparts','overview','충돌대상별 사고 구성',a.counterparts,n,`분모: ${analysisBasis(filter).label}. 차량별 사고보고 기준.`),
  vehicleSummaryFigure(rows),
- ...reviewFigures(reviewRows(filter),filter),
+ ...reviewFigures(reviewRows(filter,model),filter),
  chart('car-situations','overview','자동차 상대 8가지 대표 상황 · 기존 원문 대조',a.scenarios,a.cars.length,'전체 경위·양쪽 행동·접촉부위의 대조 확인 사례만 대표 상황에 포함. 자료 상충·근거 부족·미검토를 별도 표시. 분모는 선택 자동차 상대 전체.'),
  chart('contact-pattern','overview','ADS 차량의 접촉부위 구성',countBy(rows,contactPattern,Object.keys(CONTACT_PATTERN)).map(x=>({...x,label:CONTACT_PATTERN[x.key]})),n,'한 사고를 한 범주에 분류. 접촉부위는 충돌 방향·가해 여부와 다름. 접촉·긁힘은 별도 사고형태로 자동 추정하지 않음.'),
  chart('roadway','overview','사고 발생 장소',placeSummary(rows).counts,n,'Roadway Type의 실제 유형별 집계. 미상 신고·미기재·양식에 항목 없음은 일반도로·주차장 등 기재된 장소와 분리.'),

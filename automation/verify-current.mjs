@@ -15,6 +15,6 @@ const checks=['basic','reported','confirmed'].flatMap(basis=>{const filter={basi
  const actual=groups.groups.reduce((n,g)=>n+g.total,groups.unknown);
  return [{name:'회사별 월간 집계 합계',actual,expected:rows.length,ok:actual===rows.length},...saeAudit(saeAnalysis(rows)),...audit(model,rows),...scenarioReviewAudit(rows),...extendedAudit(model,rows,reviewed),
    ...contributionAudit(model,reviewed),...structuredAudit(rows),...vehicleSummaryAudit(rows),
-   ...reviewAudit(snapshot,filter),...reviewAudit(snapshot,{...filter,vehicleReview:'extended'})].map(c=>({...c,basis}));
+   ...reviewAudit(rows,{...filter,vehicleReview:"live"}),...reviewAudit(snapshot,filter),...reviewAudit(snapshot,{...filter,vehicleReview:'extended'})].map(c=>({...c,basis}));
 });
 const failed=checks.filter(c=>!c.ok);if(failed.length){console.error(JSON.stringify(failed));process.exitCode=1;}else console.log(JSON.stringify({checks:checks.length,status:'passed',basic:model.basic.length,basicPending:model.basicPending.length,batchApproved:model.batchApproved.length,reported:model.ads.length,confirmed:model.impact.length,pending:model.pending.length}));
