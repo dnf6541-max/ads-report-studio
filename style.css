@@ -363,3 +363,50 @@
 #vehicle-review,#vehicle-analysis{scroll-margin-top:74px}
 #vehicle-review .vr-head label{flex-wrap:wrap}
 #vehicle-review .vr-head select{max-width:100%}
+
+/* 08. Linked summary and record explorer */
+#auto8{display:block;min-width:0;padding:clamp(14px,2.2vw,32px);font-variant-numeric:tabular-nums}
+.a8 .a8-title,.a8-sub,.a8-search,.a8-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#auto8 h3{font-size:19px;letter-spacing:-.045em;margin:0 0 5px}
+#auto8 h4{font-size:15px;margin:0 0 8px;letter-spacing:-.025em}
+#auto8 p{margin:0;color:#4d6879;line-height:1.62;font-size:13px}
+#auto8 button{cursor:pointer}
+#auto8 .a8-blue{background:#0a716b;color:white;border-color:#0a716b}
+.a8-columns{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(285px,1fr);gap:clamp(16px,2.3vw,34px);margin-top:24px}
+.a8-sub{margin-bottom:10px;color:#193d52}
+.a8-sub span,.a8-hint{font-size:12px;color:#49667b}
+#auto8 .a8-bar,.a8-scale{display:grid;align-items:center;grid-template-columns:102px minmax(50px,1fr) 46px 54px 36px;gap:10px;width:100%;text-align:right;padding:11px 9px;font-weight:500;font-size:13px;color:#22475a;background:transparent;border:0;border-radius:0;border-bottom:1px solid #dfebf0;box-shadow:none;line-height:1.29}
+#auto8 .a8-bar span:first-child,.a8-scale span:first-child,.a8-scale span:nth-child(2){text-align:left}
+#auto8 .a8-scale{padding:6px 9px;background:#eff5f7;font-size:12px;color:#4a6474}
+.a8-track{height:11px;background:#eaf2f5;overflow:hidden;border-radius:2px}
+.a8-track i{height:100%;background:#437b99;display:block;border-radius:2px}
+#auto8 .a8-bar:nth-of-type(1) i,#auto8 .a8-bar:nth-of-type(2) i{background:#008377}
+.a8-bar b{font-size:14px}.a8-bar small{font-size:12px;color:#667e8d}
+#auto8 .a8-bar:hover,#auto8 .a8-bar[aria-pressed=true]{background:#e1f2ef;color:#005c55}
+.a8-notes{padding:20px;border-radius:10px;background:#f0f6f7;border-top:3px solid #0c8379}
+#auto8 .a8-notes h4:nth-of-type(2){margin:16px 0 10px;border-top:1px solid #d4e1e6;padding-top:15px}
+.a8-back{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:13px 0}
+#auto8 .a8-back button{padding:11px 3px;display:grid;gap:4px;justify-items:center;background:white;font-size:12px;color:#35606b;white-space:nowrap}
+#auto8 .a8-back b{font-size:17px}
+.a8-criteria{border-block:1px solid #d5e3e9;padding:15px 2px;margin:25px 0 30px}
+.a8-criteria summary{font-size:14px;cursor:pointer;color:#115373;font-weight:700}
+#auto8 .a8-criteria p,#auto8 .a8-hint{margin-top:13px}
+#auto8 .a8-criteria ol{padding-left:24px;line-height:1.8;font-size:13px}
+.a8-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+.a8-notes .a8-chips{margin-top:0}
+#auto8 .a8-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:8px 11px;background:white;border:1px solid #ccdce2;color:#254a5e}
+#auto8 .a8-notes .a8-chip{font-size:12px;padding:5px 8px}
+#auto8 .a8-chip[aria-pressed=true],#auto8 .a8-back button[aria-pressed=true]{background:#125568;color:#fff;border-color:#125568}
+#auto8 .a8-chip:hover,#auto8 .a8-back button:hover{border-color:#107369}
+.a8-search{margin:16px 0 12px;scroll-margin-top:65px;font-size:13px}.a8-search label{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.a8-search input{border:1px solid #c0d4de;padding:9px 10px;border-radius:6px;width:min(330px,100%);font-size:14px}
+.a8-search strong{color:#056b66}
+#a8-list{min-width:0}#a8-list .table-scroll{overflow:auto}
+#a8-list table{min-width:735px;width:100%;font-size:13px}
+#a8-list td,#a8-list th{white-space:normal;text-align:left;padding:12px}
+#a8-list td:nth-child(1),#a8-list td:nth-child(2),#a8-list td:nth-child(4){white-space:nowrap}
+#a8-list td:last-child{width:40%;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+#a8-list small{display:block;color:#647d8a;margin-top:4px}
+.a8-pager{justify-content:center;margin-top:15px;gap:15px;font-size:13px}
+@media(max-width:1190px){.a8-columns{grid-template-columns:1fr}}
+@media(max-width:610px){#auto8 .a8-bar,#auto8 .a8-scale{grid-template-columns:88px minmax(20px,1fr) 35px 41px 25px;gap:4px;padding:10px 3px;font-size:12px}#auto8 .a8-bar b,#auto8 .a8-bar small{font-size:12px}#auto8 .a8-notes{padding:14px}.a8-title .panel-actions{display:flex;flex-wrap:wrap;gap:6px}}

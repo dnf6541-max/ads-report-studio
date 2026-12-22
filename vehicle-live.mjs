@@ -1,52 +1,26 @@
+import {analyze,names} from './auto8-rules.mjs?v=20261222.8';
 // Latest raw report mode. Reuse a saved classification only for its source revision.
-import packed from './vehicle-live-data.mjs?v=20261222.3';
+import packed from './vehicle-live-data.mjs?v=20261222.8';
 import {sourceFingerprint} from './case-analysis.mjs?v=20261218.2';
 const saved=await (async()=>{
  try{
   const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));
   const data=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-  return new Map(data.map(([id,signature,key,status,reason,group])=>[id,{signature,key,status,reason,group}]));
- }catch(error){console.warn('분류표를 열지 못해 규칙 추정으로 표시합니다.',error);return new Map()}
+  return new Map(data.map(([id,signature,key,reason,group,prior])=>[id,{signature,key,reason,group,prior}]));
+ }catch(error){console.warn('분류표를 열지 못해 자동 분류로 표시합니다.',error);return new Map()}
 })();
-const hints={"roll":["rolled back","rolling back","roll back","rolled down","drifted backward","before reversing","prior to reversing"],"door":["opened the door","opened a door","door opened","open door","door was open","opening the door","no direct contact","did not make contact","detached tire","loading ramp","liftgate"],"rear":["rear-ended","rear ended","struck from behind","hit from behind","rear-end collision"],"pass":["pass the","passed the","passing the","overtak","adjacent lane","changing lanes","changed lanes","merging","alongside","same direction","parallel to"],"back":["revers","backing","backed","back up","backs up"],"behind":["from behind","directly behind","stopped behind","following the"],"approach":["opposite direction","opposing direction","oncoming","from the front","head-on","head on","wrong way"],"enter":["driveway","perpendicular","cross traffic","t-boned","cross street","parking space","parking spot","parking stall","parking lot exit","exiting a parking lot","from a parking lot","out of a parking lot","from an alley","from a side street","crossed the path","across the path","ran a red light","ran the red light","ran a stop sign"]};
-export function predict(raw,narrative){
- const s=String(narrative||'').toLowerCase(),has=k=>hints[k].some(t=>s.includes(t));
- const moves=['SV','CP'].map(p=>String(raw[p+' Pre-Crash Movement']||'').trim());
- const movement=(...values)=>moves.some(v=>values.includes(v));
- const flag=(p,loc)=>raw[p+' Contact Area - '+loc]?.trim()==='Y';
- const face=(p,loc)=>[' Left','',' Right'].some(side=>flag(p,loc+side));
- const sf=face('SV','Front'),sr=face('SV','Rear'),cf=face('CP','Front'),cr=face('CP','Rear');
- const rr=sr&&cr&&!sf&&!cf&&!['SV','CP'].some(p=>flag(p,'Left')||flag(p,'Right'));
- const same=movement('Passing','Merging','Changing Lanes')||has('pass');
- const against=movement('Crossing into Opposing Lane','Traveling Wrong Way')||has('approach');
- const cross=has('enter')||movement('Entering Traffic')&&!same;
- if(has('roll'))return ['X','차량 밀림 또는 후진 시작 전 접촉'];
- if(movement('Backing')){
-  if(!rr&&cross&&!s.includes('parallel park'))return ['A','후진 출차 중 진로 교차 추정'];
-  if(!has('back')||!s.trim())return ['X','후진 신고가 있으나 경위에서 시점 확인 필요'];
-  return ['K','후진 신고와 후진 동작이 함께 확인됨'];
- }
- if(has('door'))return ['X','문, 부속물 또는 직접 접촉 여부 확인 필요'];
- if(rr)return ['B','두 차량의 뒤쪽만 접촉'];
- if(has('rear'))return ['R','뒤차의 추돌이 경위에 기재됨'];
- if(same&&has('behind'))return ['S','뒤에서 추월하거나 인접 차로로 이동'];
- if(against&&sf&&cf&&!same)return ['H','맞은편 접근과 양쪽 전면 접촉'];
- if(cross||against&&movement('Making Left Turn')&&!same)return ['A','진출입 또는 교차 경로 추정'];
- if(against)return ['O','반대 방향 접근 또는 교행'];
- if(same)return ['S','차로 변경, 합류 또는 같은 방향 통과'];
- if((sr&&cf||sf&&cr)&&(has('behind')||moves.every(v=>['Proceeding Straight','Stopped','Parked'].includes(v))&&moves.includes('Proceeding Straight')))return ['R','앞뒤 차량의 전후면 접촉'];
- return ['X','진행 방향 또는 충돌 순서 추가 확인 필요'];
-}
-export function currentDecision(r,backing){
- const rec=saved.get(r.id);
- const valid=rec&&rec.signature===sourceFingerprint(r);
- const [key,reason]=valid?[rec.key,rec.reason]:predict(r.raw,r.narrative);
- const status=valid?rec.status:'신규 추정',group=valid?rec.group:'추가 자료';
- const caution=!valid?'신규 또는 변경 신고의 규칙 추정입니다. 원문을 확인하세요.':status==='우선 검토'?'진행 방향, 충돌 시점 또는 접촉 부위 확인 필요':'';
- return {key,seven:key,initial:backing?'K':key,reason,sub:key==='X'?reason.split(' (')[0]:status,status,group,caution,
-   change:'',previous:null,six:'',five:'',auto:!valid};
-}
 
+export function predict(raw,narrative){const t=analyze(raw,narrative);return [t.key,t.reason]}
+export function currentDecision(r,backing){
+ const rec=saved.get(r.id),valid=!!rec&&rec.signature===sourceFingerprint(r);
+ const rule=analyze(r.raw,r.narrative);
+ const fixed=valid&&!!rec.key;
+ const key=fixed?rec.key:rule.key,reason=fixed?rec.reason:rule.reason;
+ const status=fixed?'개별 판정 적용':'자동 규칙 '+rule.rule;
+ return {key,seven:key,initial:backing?'K':key,reason,sub:key==='X'?reason.split(' (')[0]:status,status,group:valid?rec.group:'추가 자료',caution:'',
+   auto:!valid,fixed,algorithm:rule,priorName:valid?rec.prior:'',reclassified:valid&&rec.prior!==names[key],
+   change:'',previous:null,six:'',five:''};
+}
 import savedDates from './submission-months.mjs?v=20261221.5';
 import {sha256,canonical} from './analysis.mjs?v=20261222.2';
 // Additive imports never mutate either source or silently override same-version conflicts.

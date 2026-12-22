@@ -1,5 +1,5 @@
 import {COLLISION_BASES,collisionBasis,heatmapDataRows} from './structured-collision.mjs?v=20261207.13';
-import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261222.3';
+import {BASE_REVIEW_ID,REVIEW_ID,reviewRows,reviewFigures,reviewSummaryCSV} from './vehicle-review.mjs?v=20261222.8';
 import {vehicleSummaryFigure,vehicleSummaryCSV,VEHICLE_SUMMARY_ID} from './vehicle-collision-summary.mjs?v=20261221.2';
 import {domesticFigures} from './domestic-data.mjs?v=20261222.1';
 import {caseAnalysisDataRow,reportCases} from './case-analysis.mjs?v=20261218.2';

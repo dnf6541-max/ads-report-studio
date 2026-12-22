@@ -1,10 +1,11 @@
+import {autoPanel,bindAuto} from './auto8-panel.mjs?v=20261222.8';
 import {engagementPanel,bindEngagement,engagementCSV,evidenceBox,reviewFields} from './engagement-panel.mjs?v=20261222.2';
 import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261222.2';
 import {monthlyTrend,trendPanel,bindTrend,trendSVG,trendCSV,trendPNG} from './monthly-trend.mjs?v=20261222.2';
 import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.4';
 import {domesticSlide,domesticPanel,bindDomestic} from './domestic-view.mjs?v=20261222.1';
 import {DOMESTIC,domesticDetailRows} from './domestic-data.mjs?v=20261222.1';
-import {BASE_REVIEW_ID,REVIEW_ID,reviewFigures,reviewRows,sourceList,sourceCSV,sourceRecord,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261222.3';
+import {BASE_REVIEW_ID,REVIEW_ID,reviewFigures,reviewRows,sourceList,sourceCSV,sourceRecord,reviewedPanel,reviewedSummary,reviewAudit,reviewDialog,reviewEvidence} from './vehicle-review.mjs?v=20261222.8';
 import {VEHICLE_SUMMARY_ID,VEHICLE_SUMMARY_TYPES,vehicleCollisionSummary,vehicleSummaryPanel,vehicleSummaryEvidence,vehicleSummaryAudit} from './vehicle-collision-summary.mjs?v=20261221.2';
 import {APPROVAL_KEY,createApproval,applyApprovals} from './manual-review.mjs?v=20261222.2';
 import {reportCases} from './case-analysis.mjs?v=20261218.3';
@@ -19,10 +20,10 @@ import {COLLISION_AUDIT,CONTROL_AUDIT} from './review-data.mjs?v=20261124.10';
 import {contributionSummary,contributionEvidence,contributionInsights,contributionAudit,TIERS,CONTRIBUTION_SCOPES,compactContributionItems} from './contribution.mjs?v=20261218.2';
 import {sceneFor,sceneSVG,locationInfo} from './scenes.mjs?v=20261218.2';
 import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,value,pct,parseCSV,selectFields,sha256,buildModel,filtered,countBy,aggregate,contactCounts,movementGroup,sample,audit,csvExport} from './analysis.mjs?v=20261222.2';
-import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261222.3';
+import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261222.8';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
 import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261222.2';
-import {buildPptx} from './export-pptx.mjs?v=20261222.3';
+import {buildPptx} from './export-pptx.mjs?v=20261222.8';
 
 import {otherSituationKeys,situationItems,situationListRows,reportSituationType,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
 import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.13';
@@ -35,7 +36,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=n=>Number(n).toLocaleString('ko-KR');
 const COLORS=['#148b82','#277eae','#5aaac8','#d58a3b','#83949e','#b3c1c8'];
 const SEVCOL={none:'#148b82',minor:'#358ebc',moderate:'#df9f44',serious:'#cb6a40',fatal:'#ad4357',unknown:'#b4bfc8'};
-const NAV=[['overview','01','사고유형·발생환경'],['cases','02','중상·사망 사례'],['status','03','ADS 운행상태'],['vru','04','취약도로이용자'],['domestic','05','국내 사고현황'],['contribution','06','자율차 과실 가능 사례'],['sae','07','SAE 운행 특성 분석'],['audit','✓','검산·표본 검토'],['records','↗','사고별 원문'],['data','＋','데이터·분석 기준']];
+const NAV=[['overview','01','사고유형·발생환경'],['cases','02','중상·사망 사례'],['status','03','ADS 운행상태'],['vru','04','취약도로이용자'],['domestic','05','국내 사고현황'],['contribution','06','자율차 과실 가능 사례'],['sae','07','SAE 운행 특성 분석'],['auto8','08','사고유형 자동분류'],['audit','✓','검산·표본 검토'],['records','↗','사고별 원문'],['data','＋','데이터·분석 기준']];
 const state={tab:'overview',roadwayOpen:false,filter:{from:'',to:'',company:'',roadway:[],basis:'basic',vehicleReview:'live',contribution:'all',collisionBasis:'structured',collisionOtherKeys:[],collisionPage:0,...heatmapSelection()},situationQuery:'',heatmapMode:'count',heatmapOpen:false,figurePage:0,query:'',scope:'selected',page:1,seed:20261124,full:false,pkg:null,model:null,sources:null,busy:false,figureId:'',approvals:[],approvalActive:[],approvalStale:[]};
 const GROUPING_STORAGE='ads-collision-other-v1';
 let resizeObserver,figureObserver,noticeTimer,renderFigures;
@@ -68,6 +69,7 @@ async function init(){
     const packed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
     state.pkg=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     state.pkg.domestic=DOMESTIC;state.sources=state.pkg.sources;try{state.approvals=JSON.parse(localStorage.getItem(APPROVAL_KEY)||'[]');if(!Array.isArray(state.approvals))state.approvals=[];}catch{state.approvals=[];}await rebuildApproved();try{const saved=JSON.parse(localStorage.getItem('ads-scene-overrides-v1')||'{}');state.pkg.sceneOverrides=Object.fromEntries(Object.entries(saved).filter(([id,v])=>state.model.records.some(r=>r.id===id&&r.narrativeVersion===v.narrativeVersion&&v.sourceFingerprint===sourceFingerprint(r))));}catch{}
+    if(location.hash==='#auto8')state.tab='auto8';
     if(location.hash==='#sae')state.tab='sae';
     if(location.hash==='#domestic')state.tab='domestic';
     if(['#status','#engagement'].includes(location.hash))state.tab='status';
@@ -102,7 +104,7 @@ function render(){
   const places=roadwayOptions(roadwayRows,state.filter.roadway),selectedPlaces=roadwayKeys(state.filter);
   const active=NAV.find(n=>n[0]===state.tab);
   $('#app').innerHTML=`
-    <aside class="sidebar"><div class="brand"><div class="brandmark">A</div><div><strong>ADS 리포트</strong><small>REPORT STUDIO</small></div></div><div class="nav-label">ANALYSIS REPORTS</div><nav class="nav" aria-label="분석 페이지">${NAV.slice(0,7).map(navButton).join('')}</nav><div class="nav-label">DATA & VERIFICATION</div><nav class="nav" aria-label="데이터와 검증">${NAV.slice(7).map(navButton).join('')}</nav><div class="sidebar-bottom"><span class="dot"></span>브라우저에서 직접 계산<br>SGO ADS · 독립형 리포트<br>자료 스냅샷 ${esc(state.pkg.sourceSnapshot)}${link(NHTSA,'NHTSA 원자료 안내 ↗')}</div></aside>
+    <aside class="sidebar"><div class="brand"><div class="brandmark">A</div><div><strong>ADS 리포트</strong><small>REPORT STUDIO</small></div></div><div class="nav-label">ANALYSIS REPORTS</div><nav class="nav" aria-label="분석 페이지">${NAV.slice(0,8).map(navButton).join('')}</nav><div class="nav-label">DATA & VERIFICATION</div><nav class="nav" aria-label="데이터와 검증">${NAV.slice(8).map(navButton).join('')}</nav><div class="sidebar-bottom"><span class="dot"></span>브라우저에서 직접 계산<br>SGO ADS · 독립형 리포트<br>자료 스냅샷 ${esc(state.pkg.sourceSnapshot)}${link(NHTSA,'NHTSA 원자료 안내 ↗')}</div></aside>
     <main class="workspace" id="workspace"><header class="topbar"><div><div class="eyebrow">EVIDENCE BEFORE INSIGHT</div><h1>ADS 사고분석 리포트 스튜디오</h1><p>사고 집계에서 실제 경위까지, 같은 근거로 확인합니다.</p></div><div class="top-actions">${state.tab==='domestic'?'<button data-action="domestic-csv">국내 연도별 CSV</button>':'<button data-action="data">CSV 업데이트</button><button data-action="csv">분석대상 CSV</button>'}<button data-action="pdf-all">7페이지 PDF</button><button class="primary" data-action="pptx-all">7페이지 PPTX</button></div></header>
     <form class="filter-panel" id="filters" ${state.tab==='domestic'?'hidden style="display:none"':''}><label class="basis-filter">분석 기준<select name="basis" aria-label="분석 기준">${Object.entries(ANALYSIS_BASES).map(([k,v])=>`<option value="${k}" ${analysisBasis(state.filter).key===k?'selected':''}>${esc(v.label)} · ${num(filtered(state.model[v.source],state.filter).length)}건</option>`).join('')}</select></label><label class="collision-basis-filter">자동차 분류 기준<select name="collisionBasis" aria-label="자동차 분류 기준">${Object.entries(COLLISION_BASES).map(([k,v])=>`<option value="${k}" ${collisionBasis(state.filter)===k?'selected':''}>${esc(v)}</option>`).join('')}</select></label><label>발생월 · 시작<input type="month" name="from" aria-label="발생월 시작" value="${esc(state.filter.from)}"></label><label>발생월 · 종료<input type="month" name="to" aria-label="발생월 종료" value="${esc(state.filter.to)}"></label><label>보고 회사<select name="company" aria-label="보고 회사"><option value="">전체 보고 회사</option>${companies.map(c=>`<option value="${esc(c)}" ${state.filter.company===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><div class="roadway-filter"><span class="filter-label">사고 발생 장소 · Roadway</span><details id="roadway-options" class="roadway-multiselect" ${state.roadwayOpen?'open':''}><summary aria-label="사고 발생 장소 · Roadway 복수 선택" title="${esc(roadwaySelectionLabel(state.filter))}">${esc(roadwaySelectionLabel(state.filter))}</summary><div class="roadway-options" role="group" aria-label="사고 발생 장소 복수 선택"><button type="button" class="text-button" data-action="reset-roadway">전체 장소로 초기화 · ${num(roadwayRows.length)}건</button>${places.map((p,i)=>`<label class="roadway-choice" for="roadway-choice-${i}"><input id="roadway-choice-${i}" type="checkbox" name="roadway" value="${esc(p.key)}" ${selectedPlaces.includes(p.key)?'checked':''}><span>${esc(p.label)} · ${num(p.count)}건</span></label>`).join('')}<p class="roadway-help">여러 장소를 함께 선택합니다.<br>선택이 없으면 전체 장소를 포함합니다.</p></div></details></div><button type="submit">적용</button><button type="button" class="ghost" data-action="reset-filter">초기화</button><div class="filter-note">미국 분석: 사고·차량 보고 기준<br>국내 공식 통계는 별도 집계</div><p class="basis-description">${esc(analysisBasis(state.filter).description)}</p></form>
     ${state.tab==='domestic'?domesticKPIs():`<section class="kpis" aria-label="선택 범위 요약"><article class="kpi"><div class="kpi-label">선택한 분석대상 · ${esc(analysisBasis(state.filter).short)}</div><strong>${num(rows.length)}<small>건</small></strong><p>${esc(periodLabel(rows))}</p></article><article class="kpi"><div class="kpi-label">ADS 운행 분류 · 추정 포함</div><strong>${num(rows.filter(r=>r.decision==='include').length)}<small>건</small></strong><p>신고값 기준 추정 ${num(ads.filter(r=>r.engagement?.level==='V').length)}건 포함</p></article><article class="kpi"><div class="kpi-label">중상·사망 보고</div><strong>${num(rows.filter(r=>['serious','fatal'].includes(r.severity)).length)}<small>건</small></strong><p>최고 피해수준 · Serious / Fatality</p></article><article class="kpi"><div class="kpi-label">검산 / 심층 검토 대기</div><strong>${failed?'확인 필요':'통과'}<small>/ ${num(pending.length)}건</small></strong><p>같은 기간·회사·장소 기준</p></article></section>`}
@@ -125,6 +127,7 @@ function sgoSummary(){
 function renderContent(){
   if(state.tab==='domestic')return `<div class="report-stage ${state.full?'full':''}"><div class="slide-shell">${domesticReport()}</div></div>${domesticPanel()}${figurePanel('domestic')}`;
   if(state.tab==='sae')return saePanel(saeAnalysis(selected()),state.filter);
+  if(state.tab==='auto8')return autoPanel(selected(),currentReview({...state.filter,vehicleReview:'live'}));
   if(state.tab==='audit')return auditPage();
   if(state.tab==='records')return recordsPage();
   if(state.tab==='data')return dataPage();
@@ -347,6 +350,15 @@ function changeReviewCohort(e){
 }
 
 function bind(){
+ if(state.tab==='auto8'){
+  const live=currentReview({...state.filter,vehicleReview:'live'});
+  bindAuto($('#auto8'),selected(),live,{
+   csv:data=>download(csvExport(data),exportName('사고유형_자동분류_'+data.length+'건')+'.csv','text/csv;charset=utf-8'),
+   upload:async(files)=>{if(await importCSV(files,true))$('#auto8')?.scrollIntoView({block:'start'})},
+   pptx:()=>exportPPTX({scope:'figures',figureId:REVIEW_ID}),
+   open:(id,car)=>car?showReviewModal(sourceRecord(live,id)):showRecord(id)
+  });
+ }
   if(state.tab==='status')bindEngagement($('#engagement'),selectedADS(),rows=>{
     download(csvExport(engagementCSV(rows)),exportName('운행재분류')+'.csv','text/csv;charset=utf-8');
     notify('운행상태 판정과 원문 '+num(rows.length)+'건을 저장했습니다.');
@@ -369,10 +381,10 @@ function bind(){
   if($('#heatmap-mode'))bindHeatmap(movementHeatmap(structuredSummary(selected()),state.filter),{onMode:mode=>{state.heatmapMode=mode;},onApply:applyHeatmapSelection,onBasis:selection=>applyHeatmapSelection(selection,state.heatmapOpen),onToggle:open=>{state.heatmapOpen=open;}});
 }
 function openSaeSection(){
-  if(!state.model||!['#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box'].includes(location.hash))return;
-  const next=location.hash==='#sae'?'sae':location.hash==='#domestic'?'domestic':['#status','#engagement'].includes(location.hash)?'status':'overview';
+  if(!state.model||!['#auto8','#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#vehicle-review','#vehicle-analysis'].includes(location.hash))return;
+  const next=location.hash==='#auto8'?'auto8':location.hash==='#sae'?'sae':location.hash==='#domestic'?'domestic':['#status','#engagement'].includes(location.hash)?'status':'overview';
   if(state.tab!==next){state.tab=next;state.full=false;render();}
-  if(next==='domestic'||location.hash==='#status')window.scrollTo(0,0);
+  if(next==='auto8'||next==='domestic'||location.hash==='#status')window.scrollTo(0,0);
   else requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
 }
 globalThis.addEventListener?.('hashchange',openSaeSection);
@@ -382,8 +394,8 @@ document.addEventListener('click',async e=>{
   if(state.busy)return;
   if(target.dataset.tab){
     state.tab=target.dataset.tab;state.page=1;state.full=false;
-    if(state.tab==='sae'||state.tab==='domestic'||state.tab==='status'||['#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#sgo-summary','#vehicle-analysis','#vehicle-review'].includes(location.hash)){
-      history.replaceState(null,'',location.pathname+location.search+(state.tab==='sae'?'#sae':state.tab==='domestic'?'#domestic':state.tab==='status'?'#status':''));
+    if(state.tab==='auto8'||state.tab==='sae'||state.tab==='domestic'||state.tab==='status'||['#auto8','#sae','#domestic','#status','#engagement','#monthly-trend','#monthly-box','#sgo-summary','#vehicle-analysis','#vehicle-review'].includes(location.hash)){
+      history.replaceState(null,'',location.pathname+location.search+(state.tab==='auto8'?'#auto8':state.tab==='sae'?'#sae':state.tab==='domestic'?'#domestic':state.tab==='status'?'#status':''));
     }
     render();window.scrollTo(0,0);return;
   }
@@ -515,7 +527,7 @@ async function importCSV(files,append=false){
       changes.push({era,name:f.name,snapshot:'사용자 업데이트',sha256:await sha256(bytes),rowCount:parsed.rows.length,headers:parsed.headers,submissionDates:parsed.rows.map(r=>r['Report Submission Date']||''),rows:parsed.rows.map(r=>selectFields(r,state.pkg.fields))});
     }
     if(append){
-      const {mergeReports}=await import('./vehicle-live.mjs?v=20261222.3');
+      const {mergeReports}=await import('./vehicle-live.mjs?v=20261222.8');
       for(const [i,c] of changes.entries())changes[i]=await mergeReports(state.sources.find(s=>s.era===c.era),c);
     }
     const sources=state.sources.map(s=>changes.find(c=>c.era===s.era)||s);
@@ -538,7 +550,7 @@ async function exportPPTX(options){
  try{
   if(!window.PptxGenJS)throw new Error('PPTX 모듈을 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요.');
   notify('편집 가능한 PPTX를 만들고 있습니다.');
-  const pptx=buildPptx(window.PptxGenJS,state.model,state.filter,{...options,includeSAE:true});
+  const pptx=buildPptx(window.PptxGenJS,state.model,state.tab==='auto8'?{...state.filter,vehicleReview:'live'}:state.filter,{...options,includeSAE:true});
   await pptx.writeFile({fileName:exportName(options.scope==='figures'?(options.figureId||'전체그림'):options.scope==='cases'?'전체사례_'+options.tab:(options.tab||'7페이지_리포트'))+'.pptx',compression:true});
   notify('PPTX를 저장했습니다. PowerPoint에서 글자·표·차트·개략도를 편집할 수 있습니다.');
  }catch(e){notify(`PPTX 생성 실패: ${e.message}`);}finally{unlock();}

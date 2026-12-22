@@ -1,4 +1,4 @@
-import {currentDecision} from './vehicle-live.mjs?v=20261222.3';
+import {currentDecision} from './vehicle-live.mjs?v=20261222.8';
 import {analysisRows} from './analysis.mjs?v=20261222.2';
 // A closed, version-checked review cohort. The existing structured five-way
 // summary remains available separately for arbitrary years and uploads.
@@ -91,8 +91,7 @@ export function reviewedSummary(rows,filter={}){
  const basis=live?(rows.liveSource||'현재 자료'):SOURCE_DATE;
  const scope=live?'전체 자료':expanded?'추가 신고 포함 811건':'기존 790건';
  const insight=total?`후진충돌 ${finalBacking.length}건(${rate(finalBacking.length,total)}) · ${countsText(finalActors)}. 추돌과 양방향 스침은 합계 ${rear+sides}건(${rate(rear+sides,total)})입니다.`:'선택한 조건에 맞는 검토 보고가 없습니다.';
- const flagged=details.filter(d=>d.status==='우선 검토'||d.auto),estimated=details.filter(d=>d.status==='규칙 추정'||d.auto);
- return {live,range,basis,flagged,estimated,denominator:rows.length,total,scope,expanded,details,items,changed,stale,extra,cars:cars.length,base:base.length,
+ return {live,range,basis,denominator:rows.length,total,scope,expanded,details,items,changed,stale,extra,cars:cars.length,base:base.length,
    backing,byActor,fromTypes,finalBacking,finalActors,reassigned,crossing,other,
    added:total-base.length,clarified:base.filter(x=>x.change==='근거 보완'),insight,
    indirect:details.filter(x=>x.caution==='보고 차량 직접 접촉 미확인'),
@@ -121,7 +120,7 @@ export function reviewFigure(rows,filter,initial=false,summary=reviewedSummary(r
  return {id:initial?BASE_REVIEW_ID:REVIEW_ID,tab:'overview',collisionBasisLabel:initial?'기존 집계 · 후진 신고 우선':'후진 신고와 사고 경위 대조 8유형',title:title+' · '+s.scope+' 중 선택 범위',kind:'table',dense:true,
    columns:['사고유형','한글 구분','건수','구성비'],live:s.live,basis:s.basis,denominator:s.total,scope:s.scope,summaryItems:items,initial,
    rows:[...items.map(x=>[x.en,x.label,x.count,rate(x.count,s.total)]),['Total','합계',s.total,s.total?'100.0%':'—']],
-   insight,note:s.live?`발생월 ${s.range} · 현재 필터 기준. ${changes}규칙 추정 포함. 우선 검토 ${s.flagged.length}건.`:`SGO ${SOURCE_DATE} 기준 · 2026년 1~9월 · 주차장 내부 제외. ${changes}${rule}`};
+   insight,note:s.live?`발생월 ${s.range} · 현재 필터 기준. ${changes}접촉 부위 · 사고 전 동작 · 경위를 대조한 8유형.`:`SGO ${SOURCE_DATE} 기준 · 2026년 1~9월 · 주차장 내부 제외. ${changes}${rule}`};
 }
 export function reviewFigures(rows,filter){
  const s=reviewedSummary(rows,filter);
@@ -146,7 +145,7 @@ export function reviewEvidence(s,raw=false){
    '직전 7유형':s.live?'':type.get(seven).en,'후진 주체':actor,'7유형 검토 이력':change,'7유형 재검토 전':type.get(previous)?.en||'',
    '세부 구분':sub,'분류 근거':reason,'확인 사항':caution,'기존 6유형':six,'최초 5유형':five,'후진 신고':backing?'예':'아니요',
    'ADS 접촉부위':c.sv.label,'상대차 접촉부위':c.cp.label,'사고 당시 ADS':r.decision==='include'?'운행 확인':r.decision==='non_ads'?'수동·원격·해제':'확인 불충분',
-   검토범위:s.scope,원자료기준일:s.basis,검토일:s.live?'':REVIEW_DATE,경위버전:r.narrativeVersion,...(s.live?{분류출처:group,검토구분:status,분석경위:r.narrative}:{}),
+   검토범위:s.scope,원자료기준일:s.basis,검토일:s.live?'':REVIEW_DATE,경위버전:r.narrativeVersion,...(s.live?{자료범위:group,판정근거구분:status,분석경위:r.narrative}:{}),
    ...(raw?r.raw:{발생월:r.month,보고회사:r.company,보고버전:r.version,ADS움직임:c.svMovement.raw,상대차움직임:c.cpMovement.raw,Narrative:r.narrative})
  }));
 }
@@ -232,7 +231,7 @@ export function sourceRecord(s,id){
  ${s.live&&r.narrativeVersion!==r.version?`<h3>분석 경위 · v${esc(r.narrativeVersion)}</h3><div class="narrative">${esc(r.narrative)}</div>`:''}
  <div class="vr-interpretation">${s.live?`<p>${esc(x.group)} · ${esc(x.status)} · ${esc(r.month)}</p>`:''}<h3>추가 분석 · ${esc(type.get(x.key).label)} (${esc(type.get(x.key).en)})</h3>
  <p><strong>기존 집계</strong> ${esc(type.get(x.initial).label)} &nbsp; → &nbsp; <strong>경위 반영</strong> ${esc(type.get(x.key).label)}</p>
- <p>${esc(x.sub)} · ${esc(x.reason)}</p>${x.caution?`<p class="data-help">확인 사항 · ${esc(x.caution)}</p>`:''}</div></div>`;
+ <p>${esc(x.reason)}</p>${s.live&&x.algorithm?`<p>규칙 ${x.algorithm.rule} · ${esc(type.get(x.algorithm.key).label)} · ${esc(x.algorithm.reason)}</p>${x.priorName?`<p>이전 파일의 유형 · ${esc(x.priorName)}</p>`:''}`:''}${x.caution?`<p class="data-help">확인 사항 · ${esc(x.caution)}</p>`:''}</div></div>`;
 }
 export function reviewedPanel(rows,filter,provided){
  if(!sourceReady&&filter.vehicleReview!=='live')return '<section id="vehicle-review" class="support-panel"><h3>SGO 검토 표본</h3><p>기준 자료를 확인하지 못해 비교표를 표시할 수 없습니다. 위의 SGO 집계는 계속 이용할 수 있습니다.</p></section>';
@@ -258,8 +257,8 @@ export function reviewedPanel(rows,filter,provided){
  </section>
  <section class="support-panel vr-panel vr-analysis" id="vehicle-analysis" aria-labelledby="vr-analysis-title">
  <div class="vr-head"><div><h3 id="vr-analysis-title">추가 분석 · 사고 경위를 반영한 차대차 8유형</h3>
- <p>${s.live?`발생월 ${s.range} · 차대차 ${s.total.toLocaleString('ko-KR')}건 · 규칙 추정 포함`:`동일 표본 ${s.total}건 · 원자료 기준일 ${SOURCE_DATE} · 검토일 ${REVIEW_DATE}`}</p></div><a href="#vehicle-review">SGO 원자료 보기 ↑</a></div>
- ${s.live?`<div class="notice-strip">우선 검토 ${listButton('flagged','우선 검토',s.flagged.length)} · 신규 추정 ${listButton('added','신규 추정',s.details.filter(x=>x.auto).length)}<br>기존 판정은 원문과 버전이 일치할 때만 유지합니다. 새 신고는 사고 전 움직임, 접촉 부위, 영문 경위의 단서로 유형을 제안합니다. 숫자를 누르면 개별 근거를 확인할 수 있습니다.</div>`:''}
+ <p>${s.live?`발생월 ${s.range} · 차대차 ${s.total.toLocaleString('ko-KR')}건 · 자동 분류 적용`:`동일 표본 ${s.total}건 · 원자료 기준일 ${SOURCE_DATE} · 검토일 ${REVIEW_DATE}`}</p></div><a href="#vehicle-review">SGO 원자료 보기 ↑</a></div>
+ ${s.live?`<div class="notice-strip">원문과 버전이 같은 개별 판정은 유지하고 나머지는 동작, 접촉 부위, 경위에 따라 분류합니다. <a href="#auto8">08 사고유형 자동분류에서 근거 확인 →</a></div>`:''}
  ${backingBreakdown(s)}
  ${typeTable(s,false)}
  <p class="notice-strip">${esc(s.insight)}</p>
@@ -278,7 +277,7 @@ export function reviewDialog(s,key){
  if(key.startsWith('base-'))return sourceDialog(s,key.slice(5));
  const history=key==='changes'||key==='notes';
  const groups={
-  flagged:['우선 검토',s.flagged],added:['신규 추정',s.details.filter(x=>x.auto)],
+  added:['추가 자료',s.details.filter(x=>x.auto)],
   changes:['기존 7유형 변경',s.changed],notes:['기존 7유형 근거 보완',s.clarified],
   indirect:['직접 접촉 미확인',s.indirect],reported:['후진 신고 전체',s.backing],
   reassigned:['후진충돌에서 변경',s.reassigned],crossing:['후진 신고 중 교차충돌',s.crossing],other:['후진 신고 중 기타',s.other]
