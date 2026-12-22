@@ -1,7 +1,7 @@
-import {summarize,rate as impactRate} from './impact.mjs?v=20261222.10';
+import {impactLabels,impactCounts,summarize,rate as impactRate} from './impact.mjs?v=20261222.11';
 import {DOMESTIC} from './domestic-data.mjs?v=20261222.1';
 import {contact as domesticContact,share as domesticShare} from './domestic-breakdown.mjs?v=20261222.1';
-import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261222.10';
+import {saeAnalysis,saeHighlights} from './sae-performance.mjs?v=20261222.11';
 import {COLLISION_BASES,collisionBasis,structuredSummary,compactStructuredItems,overviewSituationPage,paginateCollisionFigure,heatmapRatio,heatmapPercent} from './structured-collision.mjs?v=20261207.13';
 import {heatColor} from './movement-heatmap.mjs?v=20261207.13';
 import {reconstructionPrimitives} from './reconstruction-diagram.mjs?v=20261125.27';
@@ -114,9 +114,9 @@ export function buildPptx(PptxGenJS,model,filter={},options={}) {
    if(tab!=='domestic'&&!rows.length){empty(s);notes(s,[],'',tab);return;}
    if(tab==='impact'){
      const a=summarize(rows);
-     const data=[['사고유형','건수','정지율','감속률','가속률','정속률','변화 미확인','충돌률','피충돌률','판단 불가','비접촉'],...a.rows.map(t=>[t.label,fmt(t.n),...[...t.m,...t.r].map(n=>impactRate(n,t.n))])];
-     s.addTable(data.map((row,i)=>row.map((v,j)=>({text:v,options:{bold:i===0||i===12||j===0,align:j?'right':'left',color:i===0?'FFFFFF':C.navy,fill:i===0?C.navy:i===12?'D5ECEB':j>=7?'EAF3F9':j>1&&j<5?'EAF7F4':'FFFFFF'}}))),{x:.55,y:1.6,w:14.9,h:6.1,rowH:.46,colW:[2.5,1.1,1.18,1.18,1.18,1.18,1.44,1.24,1.34,1.36,1.2],fontFace:font,fontSize:12,margin:4,border:{type:'solid',pt:.5,color:C.line},vertAnchor:'middle',autoPage:false});
-     txt(s,'각 행 전체가 분모입니다. 주행 상태와 충돌 역할은 각각 100%이며, 최초 접촉 방향은 과실을 뜻하지 않습니다.',.55,7.93,14.85,.33,12,{color:C.muted});
+     const data=[['사고유형','건수',...impactLabels],...a.rows.map(t=>[t.label,fmt(t.n),...impactCounts(t).map(n=>impactRate(n,t.n))])];
+     s.addTable(data.map((row,i)=>row.map((v,j)=>({text:v,options:{bold:i===0||i===12||j===0,align:j?'right':'left',color:i===0?'FFFFFF':C.navy,fill:i===0?C.navy:i===12?'D5ECEB':j>=4?'EAF3F9':j>1&&j<4?'EAF7F4':'FFFFFF'}}))),{x:.55,y:1.6,w:14.9,h:6.1,rowH:.46,colW:[3.65,1.65,2.25,2.85,2.25,2.25],fontFace:font,fontSize:12,margin:4,border:{type:'solid',pt:.5,color:C.line},vertAnchor:'middle',autoPage:false});
+     txt(s,'네 지표는 각 행의 전체 건수를 기준으로 합니다. 감속 후 멈춘 경우는 정지로만 셉니다. 최초 접촉 역할은 과실을 뜻하지 않습니다.',.55,7.93,14.85,.33,12,{color:C.muted});
      notes(s,[],'사고 직전 마지막 동작과 자율차가 관여한 최초 접촉으로 분류한 보고 구성비.',tab);return;
    }
    if(tab==='sae'){

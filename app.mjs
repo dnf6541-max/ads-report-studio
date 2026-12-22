@@ -1,10 +1,10 @@
-import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261222.10';
-import {classify,impactFields,summarize,rate as impactRate} from './impact.mjs?v=20261222.10';
+import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261222.11';
+import {impactLabels,impactCounts,classify,impactFields,summarize,rate as impactRate} from './impact.mjs?v=20261222.11';
 import {vruPanel,vruRecord} from './vru-panel.mjs?v=20261222.9';
 import {vruKey,vruLabel,vruCSV} from './vru.mjs?v=20261222.9';
 import {autoPanel,bindAuto} from './auto8-panel.mjs?v=20261222.9';
 import {engagementPanel,bindEngagement,engagementCSV,evidenceBox,reviewFields} from './engagement-panel.mjs?v=20261222.2';
-import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261222.10';
+import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261222.11';
 import {monthlyTrend,trendPanel,bindTrend,trendSVG,trendCSV,trendPNG} from './monthly-trend.mjs?v=20261222.2';
 import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.4';
 import {domesticSlide,domesticPanel,bindDomestic} from './domestic-view.mjs?v=20261222.1';
@@ -27,7 +27,7 @@ import {STATUS,SEVERITY,SCENARIOS,CAR,VRU,COUNTERPART,MOVEMENT,DRIVER,LIGHTING,v
 import {surfaceSummary,transitionSummary,timingEvidence,figureCatalog,figureDataRows,extraAudit} from './supplement.mjs?v=20261222.9';
 import {environmentSummary,environmentEvidence,hasField,COVERAGE,ROADWAY,ENV_SOURCES} from './environment.mjs?v=20261203.02';
 import {extendedAudit,insightSummary,operatingStateSummary,operatingStateKey,OPERATING_STATES,controlSummary,controlEvidence,collisionEvidence,caseEvidence,severeSummary,isHigh,CONTROL,REASONS,FORMS} from './extended.mjs?v=20261222.9';
-import {buildPptx} from './export-pptx.mjs?v=20261222.10';
+import {buildPptx} from './export-pptx.mjs?v=20261222.11';
 
 import {otherSituationKeys,situationItems,situationListRows,reportSituationType,situationGroupingNote,overviewSituationPage,paginateCollisionFigure,USER_OTHER_KEY} from './structured-collision.mjs?v=20261207.13';
 import {groupingPanel,bindGroupingPanel} from './collision-grouping-ui.mjs?v=20261207.13';
@@ -127,7 +127,7 @@ function render(){
 function navButton([id,n,label]){return `<button data-tab="${id}" class="${state.tab===id?'active':''}" ${state.tab===id?'aria-current="page"':''}><span class="nav-num">${n}</span>${label}</button>`;}
 function impactRibbon(rows){
  const {sum:t}=summarize(rows);
- return `<div class="ip-ribbon"><a href="#impact">유형별 주행·충돌 분석 ↗</a>${['정지율','감속률','가속률','충돌률','피충돌률'].map((label,i)=>`<span>${label} <b>${impactRate(i<3?t.m[i]:t.r[i-3],t.n)}</b></span>`).join('')}</div>`;
+ return `<div class="ip-ribbon"><a href="#impact">유형별 주행·충돌 분석 ↗</a>${impactLabels.map((label,i)=>`<span>${label} <b>${impactRate(impactCounts(t)[i],t.n)}</b></span>`).join('')}</div>`;
 }
 function sgoSummary(){
   const basis=state.sources.find(s=>s.era==='current')?.snapshot||'선택한 CSV';

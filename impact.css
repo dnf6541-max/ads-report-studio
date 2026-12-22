@@ -16,15 +16,17 @@
 .ip button,.ip select{font-size:13px;color:var(--navy);padding:9px 11px}
 .ip select{width:100%;min-width:0;background:white;min-height:37px;border:1px solid #cbdce3;border-radius:6px}
 .ip :is(button,select,summary,[tabindex]):focus-visible{outline:2px solid #137ba4;outline-offset:-2px}
-.ip-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 24px}
+.ip-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 24px}
 .ip-stats button{display:grid;justify-items:start;gap:4px;background:var(--mist);color:var(--sea);border-color:#c8e7e1;padding:14px 16px}
-.ip-stats button:nth-child(n+4){background:var(--skywash);color:var(--ocean);border-color:#ccdff2}
+.ip-stats button:nth-child(n+3){background:var(--skywash);color:var(--ocean);border-color:#ccdff2}
 .ip-stats button:not(:disabled):hover{border-color:currentColor}
 .ip-stats b{font-size:clamp(20px,2.7cqi,30px);letter-spacing:-.03em}
 .ip-stats small{font-size:12px;color:#486273;font-weight:500}
 .ip-switch{gap:6px}
 .ip-switch [aria-pressed=true],.ip-actions button:first-child{background:#193d50;color:#fff;border-color:#193d50}
 .ip-scroll{overflow:auto;margin:10px 0 12px;border:1px solid var(--line);border-radius:8px;isolation:isolate}
+.ip .ip-table.ip-four{min-width:650px}
+.ip-def button[data-ip="amended"]{padding:8px 12px;border:1px solid #afcfc9;background:white;color:var(--sea);border-radius:6px;font-weight:600}
 .ip .ip-table{width:100%;min-width:928px;border-spacing:0;border-collapse:separate;table-layout:fixed}
 .ip .ip-table :is(th,td){text-align:center;vertical-align:middle;padding:6px 3px;font-size:13px;white-space:nowrap;line-height:1.35}
 .ip-table thead th{height:36px;background:#edf2f5;color:#274b5e}
@@ -62,8 +64,8 @@
  .ip-tools select,.ip-switch button{padding:8px 4px;font-size:12px}
  .ip-top{margin-bottom:10px}
  .ip-stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
- .ip-stats button{grid-column:span 2;padding:9px 6px}
- .ip-stats button:nth-child(n+4){grid-column:span 3}
+ .ip-stats button{grid-column:span 3;padding:9px 6px}
+
  .ip-table tr:first-child>th:first-child,.ip-table tbody th{width:108px;white-space:normal!important;word-break:keep-all;padding-left:6px;font-size:12px}
  .ip-switch{gap:4px}
  .ip-switch button{flex:auto}

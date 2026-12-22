@@ -1,6 +1,6 @@
 import {value,STATUS,analysisBasis} from './analysis.mjs?v=20261222.2';
-import {classify,impactAudit,impactFields,book,summarize} from './impact.mjs?v=20261222.10';
-import {impactPanel} from './impact-panel.mjs?v=20261222.10';
+import {impactLabels,impactCounts,classify,impactAudit,impactFields,book,summarize} from './impact.mjs?v=20261222.11';
+import {impactPanel} from './impact-panel.mjs?v=20261222.11';
 
 // Fixed study and locally filtered observations deliberately have different units.
 export const studyPeriod={from:'2021-07',to:'2025-06'};
@@ -92,7 +92,7 @@ function yearDrivers(a){
 function matchingTable(a){
  const {byType,sum}=summarize(a.same.filter(x=>classify(x.r).light).map(x=>x.r));
  return panel(`<h3>발표기간 경량차 · 사고유형 11종</h3><p>2021.07~2025.06 중 상단 필터와 겹치는 기간에서 30초 작동 기준을 충족한 경량차 ${nfmt(sum.n)}건입니다. 오른쪽 발표값은 전체 기간의 경량차 1,437건 기준입니다.</p>
-  ${table(['사고유형','보고 수','구성비','정지율','감속률','가속률','충돌률','피충돌률','SAE 발표 구성비'],byType.map((t,i)=>[t.label,t.n,rate(t.n,sum.n),...[...t.m.slice(0,3),...t.r.slice(0,2)].map(n=>rate(n,t.n)),refClassification[i][1]+'%']))}
+  ${table(['사고유형','보고 수','구성비',...impactLabels,'SAE 발표 구성비'],byType.map((t,i)=>[t.label,t.n,rate(t.n,sum.n),...impactCounts(t).map(n=>rate(n,t.n)),refClassification[i][1]+'%']))}
   <p>신고 당시 경위로 재구성한 분류입니다. 발표자의 개별 사고 코드를 알 수 없어 발표값과 차이가 납니다. 주행과 접촉 비율은 해당 행 전체가 분모입니다.</p>`);
 }
 function matchingNames(xs){
@@ -172,7 +172,7 @@ export function saePanel(a,filter){
  const block1=panel(`${tag('01','같은 방향 추돌과 측면 접촉에서 ADS는 어떻게 움직였나','6~8')}
  <p>발표에서 같은 방향 추돌의 97%, 같은 방향 각도 충돌·스침의 94%는 ADS 차량이 충격을 받은 경우였습니다. 이 리포트는 사고 경위의 주체와 대상, 접촉 순서 및 양측 동작을 대조합니다.</p>
  <div class="sae-grid"><div><h4>추돌 · ${nfmt(rear.length)}건</h4>${bars(rear,directions,'direction')}
- <p>ADS 운행으로 분류된 후면 접촉 ${nfmt(leadOn.length)}건에서 정지 판정는 ${fraction(count(leadOn,stood),leadOn.length)}입니다.</p>${casesButton('lead','후면 접촉')}</div>
+ <p>ADS 운행으로 분류된 후면 접촉 ${nfmt(leadOn.length)}건에서 정지 판정은 ${fraction(count(leadOn,stood),leadOn.length)}입니다.</p>${casesButton('lead','후면 접촉')}</div>
  <div><h4>동일방향 각도·스침 직전 ADS 움직임 · ${nfmt(side.length)}건</h4>${bars(side,moves,'move')}${casesButton('side','동일방향 각도·스침')}</div></div>
  ${details('ADS 작동이 확인된 사고의 운전업무 담당자별 비교',`<h4>동일방향 추돌 중 피충돌</h4>${table(['운전업무 담당자','합계','정지','주차','직진','0 mph / 속도 기재'],driverRows(leadOn))}<h4>동일방향 각도·스침</h4>${table(['운전업무 담당자','합계','정지','주차','직진','0 mph / 속도 기재'],driverRows(sideOn))}<p>발표 7쪽의 정지 비중은 안전운전자 없음 78%, 안전운전자 동승·ADS 작동 68%입니다. 정지 배경 중 적색 신호 비중은 각각 39%, 32%입니다. 8쪽에서 같은 방향 각도 충돌·스침 직전 정지 비중은 43%, 24%입니다. 승하차 목적 및 감속 여부는 리포트의 정지·주차 값만으로 추정하지 않습니다.</p>`)}
  ${details('리포트 차대차 유형과 ADS 차량 모델 구성',`<div class="sae-grid"><div><h4>선택 차대차 ${nfmt(cars.length)}건</h4>${bars(cars,Object.fromEntries(Object.entries(typeNames).filter(([k])=>k!=='outside')),'type')}</div><div><h4>보고 차량 모델 상위 5개 · 전체 보고 기준</h4>${table(['신고 모델','건수','비율'],matchingNames(all))}</div></div><p>모델명은 대소문자만 통합했습니다. 상대차의 차종으로 ADS 차량의 등급을 추정하지 않습니다.</p>`)}`);
@@ -188,14 +188,14 @@ export function saePanel(a,filter){
  <p class="data-help">단위는 건(연도 내 %)입니다. 담당자 4개 항목이 전체를 구성하며, 뒤의 두 열은 별도로 읽습니다. 처음과 마지막 연도는 일부 월만 포함할 수 있습니다.</p>
  ${details('운행군별 주요 4유형의 연도별 구성비 · Trends by Crash Type',yearDrivers(a)+`<p>분모는 해당 연도·운행군의 30초 기준 경량차 전체 보고입니다. 발표와 같은 범위를 보려면 발표 기간을 적용하세요.</p>`,true)}
  `);
- const block4=panel(`${tag('04','속도 0 mph와 정지 판정는 얼마나 겹치나','13')}
+ const block4=panel(`${tag('04','속도 0 mph와 정지 판정은 얼마나 겹치나','13')}
  <p>현재 선택한 조건에서 발표 기간에 해당하는 ADS 운행 분류 보고 중 0 mph는 ${shareZero(a.same.filter(engaged))}입니다. 발표의 경량차 표본과 비교할 때는 차량 범위와 운전 인력 구분 차이를 고려해야 합니다.</p>
  <div class="sae-grid"><div><h4>사고 당시 ADS 운행 분류 · ${nfmt(impact.length)}건</h4>${bars(impact,speedNames,'bin')}</div><div>
  <h4>정지와 주차를 구분해 읽기</h4>
  <p>속도를 기재한 ADS 운행 분류 보고 중 0 mph는 <b>${shareZero(impact)}</b>입니다. 이 중 정지(Stopped)는 ${nfmt(count(impact,x=>zero(x)&&stood(x)))}건, 주차(Parked)는 ${nfmt(count(impact,x=>zero(x)&&x.move==='parked'))}건입니다.</p>
  <p>행동은 SV Pre-Crash Movement, 속도는 SV Precrash Speed (MPH)를 사용했습니다. 속도 미기재는 0으로 처리하지 않았습니다.</p>${casesButton('impactZero','0 mph')}</div></div>
- ${details('운행상태별 속도 기재율과 정지 판정 대조',table(['구분','전체','속도 기재','0 mph / 기재 건수','정지 판정','주차 신고','정지 판정·양수 속도'],speedRows(a))+`<p>첫 행은 나머지 네 집단의 합계입니다. 정지 판정와 0 mph의 기준 시점이 다를 수 있습니다.</p>`)}
- <p class="sae-note">발표의 속도 분석 1,426건은 평균 제한속도 30 mph였습니다. 정지 비중은 안전운전자 없음 63%, 동승·작동 58%, 의도적 해제 23%, 미작동 27%였습니다. 현재 저장된 보고에는 개별 도로 제한속도가 없어 실제 속도 구간만 표시했습니다.</p>`);
+ ${details('운행상태별 속도 기재율과 정지 판정 대조',table(['구분','전체','속도 기재','0 mph / 기재 건수','정지 판정','주차 신고','정지 판정·양수 속도'],speedRows(a))+`<p>첫 행은 나머지 네 집단의 합계입니다. 정지 판정과 0 mph의 기준 시점이 다를 수 있습니다.</p>`)}
+ <p class="sae-note">발표의 속도 분석 1,426건은 평균 제한속도 30 mph였습니다. 정지 비중은 안전운전자 없음 63%, 동승·작동 58%, 의도적 해제 23%, 미작동 27%였습니다. 구양식의 도로 제한속도는 엑셀의 SAE 속도에서만 비교합니다. 여기서는 사고 직전 차량 속도를 표시합니다.</p>`);
  const takeaways=panel(`${tag('05','추가 확인이 필요한 장면','14')}
  <div class="sae-steps"><div><b>추돌 전 정지 배경</b><p>후면 접촉 중 정지 판정 ${nfmt(leadStop)}건의 신호·정체·보행자 양보 여부와 정지 전 감속 과정을 원문에서 확인해야 합니다.</p></div>
  <div><b>측면 접촉과 후진 공간</b><p>동일방향 각도·스침의 정지·주차 신고는 ${fraction(count(side,x=>stood(x)||x.move==='parked'),side.length)}입니다. 옆 차로 통과와 주차 동작은 별도로 확인해야 합니다.</p></div>

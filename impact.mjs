@@ -1,4 +1,4 @@
-import {book,snapshot} from './impact-data.mjs?v=20261222.10';
+import {book,snapshot} from './impact-data.mjs?v=20261222.11';
 import {reportedContact} from './structured-collision.mjs?v=20261207.13';
 export {book};
 const clean=s=>String(s||'').replaceAll('’',"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
@@ -77,3 +77,6 @@ export function impactAudit(rows){
  const a=summarize(rows),sum=xs=>xs.reduce((n,v)=>n+v,0);
  return [['사고유형 11종',sum(a.byType.map(t=>t.n))],['충돌 상대 8그룹',sum(a.sum.g)],['주행 상태 5종',sum(a.sum.m)],['최초 접촉 역할 4종',sum(a.sum.r)]].map(([name,actual])=>({name,actual,expected:rows.length,ok:actual===rows.length&&a.byType.every(t=>[t.g,t.r,t.m].every(v=>sum(v)===t.n))}));
 }
+
+export const impactLabels = ['정지율','감속 확인율','충돌률','피충돌률'];
+export const impactCounts = t => [t.m[0],t.m[1],t.r[0],t.r[1]];
