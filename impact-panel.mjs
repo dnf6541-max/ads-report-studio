@@ -1,4 +1,4 @@
-import {areaChart,areaKeys,areaSummary,damageSelection,areaCSV} from './impact-areas.mjs?v=20261224.1';
+import {areaChart,areaKeys,areaSummary,damageSelection,areaCSV} from './impact-areas.mjs?v=20261224.2';
 import {contactAreas} from './scenario-review.mjs?v=20261125.27';
 import {impactLabels,impactCounts,book,classify,summarize,rate,impactFields} from './impact.mjs?v=20261222.11';
 const fmt=n=>n.toLocaleString('ko-KR');
@@ -106,7 +106,7 @@ function contents(rows,p){
 export function impactPanel(rows,light=false){
  return `<section id="impact" class="support-panel ip" aria-label="사고유형별 주행 및 충돌 분석">${contents(rows,{scope:+light,group:0,type:0,engaged:0,mode:0,damageAll:false})}</section>`;
 }
-export function bindImpact(root,rows,{save,open,light=false}){
+export function bindImpact(root,rows,{save,open,saveAreas,light=false}){
  if(!root)return;
  const p={scope:+light,group:0,type:0,engaged:0,mode:0,damageAll:false};
  const refresh=()=>{root.innerHTML=contents(rows,p);};
@@ -128,8 +128,15 @@ export function bindImpact(root,rows,{save,open,light=false}){
   if(ipMode!==undefined){p.mode=Number(ipMode);refresh();return}
   if(ip==='clear'){Object.assign(p,{scope:+light,group:0,type:0,engaged:0,mode:0,damageAll:false});refresh();return}
   const rs=select(rows,p);
-  if(svPart!==undefined||ip==='areas'){
+  if(svPart!==undefined||ip==='areas'||ip==='areas-ppt'){
    const scope=damageSelection(rs,p),summary=areaSummary(scope.rows);
+   if(ip==='areas-ppt'){
+    if(!summary.n||b.disabled)return;
+    const title=b.textContent;
+    b.disabled=true;b.textContent='PPTX 생성 중…';
+    return saveAreas(summary,{label:scope.label,type:book.types[p.type-1]||'전체 사고유형',scope:p.scope,engaged:p.engaged})
+     .finally(()=>{b.disabled=false;b.textContent=title});
+   }
    if(ip==='areas'){
     save('자율차_주요_손상부위',areaCSV(summary,scope.label,book.types[p.type-1]||'전체').map(row=>({
      분석대상:p.scope?'30초 기준 경량차':'선택 보고 전체',사고시점:p.engaged?'ADS 운행':'전체',...row})));

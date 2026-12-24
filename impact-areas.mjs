@@ -57,6 +57,22 @@ const half = `<path d="M221 175Q245 159 278 157L384 154Q505 149 632 155L742 156Q
  <path d="M750 166Q779 176 783 211" stroke="#ff9e84" stroke-width="3" fill="none"/>
  <path d="M459 151h28M574 151h28" stroke="#859ca8" stroke-width="3.4" stroke-linecap="round"/>`;
 
+export const vehicleArt = `<g class="sv-car">
+ <path d="M201 260C201 176 226 148 287 145L390 142Q523 136 664 142L731 144C784 146 799 164 799 260S784 374 731 376L664 378Q523 384 390 378L287 375C226 372 201 344 201 260Z" fill="url(#sv-paint)" stroke="#7491a2" stroke-width="2.4"/>
+ ${half}<g transform="translate(0 520) scale(1 -1)">${half}</g>
+ <path d="M234 189Q271 181 349 190Q334 260 349 330Q277 338 234 331Q220 260 234 189Z" fill="url(#sv-roof)" stroke="#bdcfd9" stroke-width="1.5"/>
+ <path d="M356 171Q332 260 356 349Q396 349 458 336Q443 260 458 184Q405 173 356 171Z" fill="url(#sv-glass)" stroke="#163246" stroke-width="4"/>
+ <path d="M358 179Q403 181 448 190L444 212L350 251Q351 211 358 179" fill="#6595b1" opacity=".26"/>
+ <path d="M641 182Q664 260 641 338L718 346Q746 260 718 174Z" fill="url(#sv-glass)" stroke="#173549" stroke-width="4"/>
+ <path d="M652 190L712 183 717 206 658 235Z" fill="#679bb4" opacity=".25"/>
+ <path d="M731 178Q754 260 731 342L765 341Q792 260 765 179Z" fill="url(#sv-roof)" stroke="#a3b8c6" stroke-width="1.5"/>
+ <path d="M451 181Q537 172 642 181Q660 260 642 339Q536 348 451 339Q435 260 451 181Z" stroke="#b9cbd5" stroke-width="2" fill="url(#sv-paint)"/>
+ <path d="M460 191Q535 182 634 190M460 329Q535 338 634 330" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+ <circle cx="544" cy="260" r="25" stroke="#a2bac6" stroke-width="2" fill="#e1ebf1"/>
+ <circle cx="544" cy="260" r="19" fill="#fff"/><circle cx="544" cy="260" r="14" fill="url(#sv-glass)"/>
+ <circle cx="544" cy="260" r="7" fill="#6abbbd"/><circle cx="541" cy="257" r="3" fill="#fff"/>
+ </g>`;
+
 function vehicle(parts,peak){
  const pins=parts.slice(0,8).map(({x,y,i,rows})=>{
   const edge=i===3||i===4,bot=i>4,px=edge?(i===3?201:799):x*10,py=edge?260:bot?520-y:y;
@@ -75,21 +91,7 @@ function vehicle(parts,peak){
   </linearGradient>
   <linearGradient id="sv-roof" x2="1" y2=".15"><stop stop-color="#d7e5ed"/><stop offset=".52" stop-color="#f6fbff"/><stop offset="1" stop-color="#d5e1e9"/></linearGradient>
  </defs>
- <g class="sv-car">
- <path d="M201 260C201 176 226 148 287 145L390 142Q523 136 664 142L731 144C784 146 799 164 799 260S784 374 731 376L664 378Q523 384 390 378L287 375C226 372 201 344 201 260Z" fill="url(#sv-paint)" stroke="#7491a2" stroke-width="2.4"/>
- ${half}<g transform="translate(0 520) scale(1 -1)">${half}</g>
- <path d="M234 189Q271 181 349 190Q334 260 349 330Q277 338 234 331Q220 260 234 189Z" fill="url(#sv-roof)" stroke="#bdcfd9" stroke-width="1.5"/>
- <path d="M356 171Q332 260 356 349Q396 349 458 336Q443 260 458 184Q405 173 356 171Z" fill="url(#sv-glass)" stroke="#163246" stroke-width="4"/>
- <path d="M358 179Q403 181 448 190L444 212L350 251Q351 211 358 179" fill="#6595b1" opacity=".26"/>
- <path d="M641 182Q664 260 641 338L718 346Q746 260 718 174Z" fill="url(#sv-glass)" stroke="#173549" stroke-width="4"/>
- <path d="M652 190L712 183 717 206 658 235Z" fill="#679bb4" opacity=".25"/>
- <path d="M731 178Q754 260 731 342L765 341Q792 260 765 179Z" fill="url(#sv-roof)" stroke="#a3b8c6" stroke-width="1.5"/>
- <path d="M451 181Q537 172 642 181Q660 260 642 339Q536 348 451 339Q435 260 451 181Z" stroke="#b9cbd5" stroke-width="2" fill="url(#sv-paint)"/>
- <path d="M460 191Q535 182 634 190M460 329Q535 338 634 330" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
- <circle cx="544" cy="260" r="25" stroke="#a2bac6" stroke-width="2" fill="#e1ebf1"/>
- <circle cx="544" cy="260" r="19" fill="#fff"/><circle cx="544" cy="260" r="14" fill="url(#sv-glass)"/>
- <circle cx="544" cy="260" r="7" fill="#6abbbd"/><circle cx="541" cy="257" r="3" fill="#fff"/>
- </g>${pins}</svg>`;
+ ${vehicleArt}${pins}</svg>`;
 }
 
 export function areaChart(rows,p){
@@ -108,7 +110,8 @@ export function areaChart(rows,p){
   <div class="sv-controls">${!p.group?`<div role="group" aria-label="손상 부위 집계 범위">
    <button data-sv-scope="car" aria-pressed="${scope.onlyCar}" ${scope.hasCars?'':'disabled'}>차대차만</button>
    <button data-sv-scope="all" aria-pressed="${!scope.onlyCar}">선택 전체</button></div>`:''}
-   <button data-ip="areas" ${s.n?'':'disabled'}>부위별 CSV</button></div></div>
+   <button data-ip="areas" ${s.n?'':'disabled'}>부위별 CSV</button>
+   <button data-ip="areas-ppt" title="차량 도형과 부위별 건수, 비율을 각각 편집할 수 있습니다." ${s.n?'':'disabled'}>편집용 PPTX</button></div></div>
   ${s.n?`<div class="sv-sheet">
    <div class="sv-map">${s.parts.slice(0,8).map(part).join('')}${vehicle(s.parts,peak)}</div>
    <div class="sv-supp">${s.parts.slice(8).map(part).join('')}</div></div>

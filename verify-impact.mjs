@@ -86,8 +86,8 @@ if(control){
  const s=areaSummary(vehicleRows);
  assert.deepEqual(s.parts.map(t=>t.rows.length),[304,166,634,294,760,250,281,583,6,9,4,0]);
  assert.equal(s.marks,3272);
- const root={querySelector:()=>null};let csv,detail;
- bindImpact(root,rows,{save:(_,list)=>csv=list,open:(_,list)=>detail=list});
+ const root={querySelector:()=>null};let csv,detail,slide;
+ bindImpact(root,rows,{save:(_,list)=>csv=list,open:(_,list)=>detail=list,saveAreas:async(summary,options)=>{slide={summary,options}}});
  const click=dataset=>root.onclick({target:{closest:()=>({dataset})}});
  const select=(ipKey,value)=>root.onchange({target:{dataset:{ipKey},value}});
  click({ip:'clear'});
@@ -95,11 +95,20 @@ if(control){
  assert.match(root.innerHTML,/차대차 사고 주요 손상 부위/);
  click({svPart:'4'});assert.equal(detail.length,760);
  click({ip:'areas'});assert.equal(csv.length,12);assert.equal(csv[4].비율,'26.8%');
+ await click({ip:'areas-ppt'});assert.equal(slide.summary.n,2837);
+ assert.equal(slide.options.label,'차대차');
+ assert.deepEqual(slide.summary.parts.map(p=>p.rows.length),csv.map(p=>p.부위별보고건수));
  click({svScope:'all'});click({svPart:'4'});assert.equal(detail.length,785);
+ await click({ip:'areas-ppt'});assert.equal(slide.summary.n,3429);
+ assert.equal(slide.summary.parts[4].rows.length,785);
  click({svPart:'conflicts'});assert.equal(detail.length,2);
  select('type','1');click({ip:'areas'});assert.equal(csv[0].분모_선택보고건수,978);
+ await click({ip:'areas-ppt'});assert.equal(slide.summary.n,978);
+ assert.equal(slide.options.type,'동일방향 추돌');
  select('type','0');select('group','2');click({ip:'areas'});assert.equal(csv[0].분모_선택보고건수,402);
  select('group','3');assert.match(root.innerHTML,/선택한 조건에 해당하는 보고가 없습니다/);
+ slide=null;await click({ip:'areas-ppt'});assert.equal(slide,null);
+ assert.match(root.innerHTML,/data-ip="areas-ppt" [^>]*disabled/);
  click({ip:'clear'});click({ipList:'0||-1'});assert.equal(detail.length,978);
 }
 console.log(JSON.stringify({control,rows:stats.sum,period:period.length,light:light.length}));

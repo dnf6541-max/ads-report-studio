@@ -1,10 +1,10 @@
-import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261224.1';
+import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261224.2';
 import {impactLabels,impactCounts,classify,impactFields,summarize,rate as impactRate} from './impact.mjs?v=20261222.11';
 import {vruPanel,vruRecord} from './vru-panel.mjs?v=20261222.9';
 import {vruKey,vruLabel,vruCSV} from './vru.mjs?v=20261222.9';
 import {autoPanel,bindAuto} from './auto8-panel.mjs?v=20261224.1';
 import {engagementPanel,bindEngagement,engagementCSV,evidenceBox,reviewFields} from './engagement-panel.mjs?v=20261222.2';
-import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261224.1';
+import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261224.2';
 import {monthlyTrend,trendPanel,bindTrend,trendSVG,trendCSV,trendPNG} from './monthly-trend.mjs?v=20261222.2';
 import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.4';
 import {domesticSlide,domesticPanel,bindDomestic} from './domestic-view.mjs?v=20261222.1';
@@ -361,6 +361,19 @@ function changeReviewCohort(e){
 function bind(){
   if($('#impact'))bindImpact($('#impact'),selected(),{
    light:state.tab==='sae',
+   saveAreas:async(summary,options)=>{
+    const selection=selectionLabel(state.tab);
+    const file=exportName('주요_손상부위_'+summary.n+'건')+'.pptx';
+    try{
+     const {areaPptx}=await import('./impact-pptx.mjs?v=20261224.2');
+     const bytes=await areaPptx(summary,{...options,selection});
+     download(bytes,file,'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+     notify('차량과 부위별 건수, 비율을 각각 편집할 수 있는 PPTX를 저장했습니다.');
+    }catch(error){
+     console.error(error);
+     notify('손상 부위 PPTX를 저장하지 못했습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.');
+    }
+   },
    save:(label,rows)=>download(csvExport(rows.map(r=>({상단선택:selectionLabel(),...r}))),exportName(label)+'.csv','text/csv;charset=utf-8'),
    open:(label,rows)=>{
     const list=rows.map(r=>{const x=classify(r);return `<tr><td><button class="text-button" data-record="${esc(r.id)}">${esc(r.id)}</button></td><td>${esc(r.month)} · ${esc(r.company)}</td><td>${x.typeName}</td><td>${x.group}</td><td>${x.movement}</td><td>${x.contact}</td></tr>`}).join('');

@@ -1,6 +1,6 @@
 import {value,STATUS,analysisBasis} from './analysis.mjs?v=20261222.2';
 import {impactLabels,impactCounts,classify,impactAudit,impactFields,book,summarize} from './impact.mjs?v=20261222.11';
-import {impactPanel} from './impact-panel.mjs?v=20261224.1';
+import {impactPanel} from './impact-panel.mjs?v=20261224.2';
 
 // Fixed study and locally filtered observations deliberately have different units.
 export const studyPeriod={from:'2021-07',to:'2025-06'};
