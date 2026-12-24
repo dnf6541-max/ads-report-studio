@@ -44,7 +44,7 @@
 .sc-bars{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,.45vw,11px);background:repeating-linear-gradient(to bottom,#dfe9ed 0,#dfe9ed 1px,transparent 1px,transparent 25%);box-shadow:inset 0 -1px #8ca5af}
 .sc-stick{position:relative;width:clamp(30px,3.5vw,56px);border-radius:5px 5px 0 0;background:var(--ours)}
 .triple .sc-stick{width:clamp(27px,2.5vw,42px)}
-.sc-stick strong{position:absolute;bottom:calc(100% + 4px);font-size:12px;left:50%;transform:translateX(-50%);color:#213f4f}
+.sc-stick strong{white-space:nowrap;overflow-wrap:normal;width:max-content;position:absolute;bottom:calc(100% + 4px);font-size:12px;left:50%;transform:translateX(-50%);color:#213f4f}
 .sc-col{text-align:center}
 .sc-2023{background:#f0f7f7;border-radius:6px}
 .sc-year{font-size:13px;font-weight:700;margin-top:9px}
