@@ -1,3 +1,5 @@
+import {areaChart,areaKeys,areaSummary,damageSelection,areaCSV} from './impact-areas.mjs?v=20261224.1';
+import {contactAreas} from './scenario-review.mjs?v=20261125.27';
 import {impactLabels,impactCounts,book,classify,summarize,rate,impactFields} from './impact.mjs?v=20261222.11';
 const fmt=n=>n.toLocaleString('ko-KR');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -29,6 +31,41 @@ function select(rows,p){
   return (!p.group||x.g+1===p.group)&&(!p.scope||x.light)&&(!p.type||x.type+1===p.type)&&(!p.engaged||r.decision==='include');
  });
 }
+// Keep category indices aligned with book.types and the existing report drill-down.
+const families=[
+ ['같은 방향',[
+  [0,'선행차 후면과 뒤차 전면이 닿은 경우입니다. 앞차가 멈춰 있어도 포함합니다.'],
+  [1,'같은 방향으로 주행하거나 통과하는 중 차로 변경·합류·추월로 옆면이나 모서리가 닿습니다.']
+ ]],
+ ['반대 방향',[
+  [8,'마주 오던 두 차량의 전면끼리 부딪칩니다.'],
+  [4,'서로 반대 방향으로 지나가다 옆면이나 모서리가 닿습니다.']
+ ]],
+ ['교차와 회전',[
+  [5,'서로 다른 방향에서 직진하던 두 차량의 경로가 교차합니다.'],
+  [6,'좌회전·우회전 등 회전하는 차량이 다른 차량의 진행 경로를 가로지릅니다.'],
+  [7,'회전한 뒤 다른 차로 또는 도로에 들어오면서 기존 통행 차량과 접촉합니다.']
+ ]],
+ ['전방 접촉과 도로이탈',[
+  [3,'자율차가 전진하다 물체·노면·주차 차량·보행자·동물 등과 접촉합니다.'],
+  [9,'자율차가 진행 방향의 오른쪽 도로 경계를 벗어납니다.'],
+  [10,'자율차가 진행 방향의 왼쪽 도로 경계를 벗어납니다.']
+ ]],
+ ['후진과 특수 상황',[
+  [2,'자율차나 상대의 후진 중 접촉, 차문 개방, 비접촉, 경위 불명 등입니다. 이 항목의 전체 건수를 후진 사고 건수로 해석할 수 없습니다.']
+ ]]
+];
+function criteria(a){
+ return `<section class="ip-criteria" id="ip-criteria" tabindex="-1" aria-labelledby="criteria-title">
+  <h3 id="criteria-title">사고유형 분류기준 <small>11개 유형</small></h3>
+  <p class="ip-desc">양측의 사고 직전 움직임과 접촉 부위를 사고 경위의 진행 방향·접촉 순서와 대조합니다. 각 보고는 한 유형에만 포함합니다. 건수를 누르면 선택 범위의 사례를 볼 수 있습니다.</p>
+  <div class="ip-groups">${families.map(([label,items])=>`<section><h4>${label}</h4>
+   <dl>${items.map(([i,why])=>`<div><dt>${book.types[i]}</dt><dd>${why}</dd>
+    <dd><button data-ip-list="${i}||-1" aria-label="${book.types[i]} 사례 ${fmt(a.byType[i].n)}건" ${a.byType[i].n?'':'disabled'}>${fmt(a.byType[i].n)}건</button></dd></div>`).join('')}</dl>
+   </section>`).join('')}</div>
+  <p class="ip-desc">충돌 상대는 별도로 구분합니다. 연석·장벽 등 물체에 닿으면 차대사물, 외부 접촉 없이 이탈·전복하면 차량단독으로 집계합니다.</p>
+ </section>`;
+}
 const amended=x=>x.movementReason.startsWith('17건 재분류');
 function contents(rows,p){
  const filtered=select(rows,p),a=summarize(filtered),s=a.sum;
@@ -43,11 +80,15 @@ function contents(rows,p){
  <label>사고 시점<select data-ip-key="engaged">${opts(['전체','ADS 운행'],p.engaged)}</select></label>
  <button data-ip="clear">분석 조건 초기화</button></div>
  <div class="ip-stats">${metrics.map((n,i)=>`<button data-ip-list="-1|${i<2?'motion':'role'}|${i%2}" ${n?'':'disabled'}><span>${labels[i]}</span><b>${rate(n,s.n)}</b><small>${fmt(n)}건</small></button>`).join('')}</div>
- <div class="ip-switch">${modes.map((label,i)=>`<button data-ip-mode="${i}" aria-pressed="${i===p.mode}">${label}</button>`).join('')}</div>
+ <div class="ip-switch">${modes.map((label,i)=>`<button data-ip-mode="${i}" aria-pressed="${i===p.mode}">${label}</button>`).join('')}
+  <button class="ip-jump" data-ip-jump="ip-damage">주요 손상 부위 ↓</button>
+  <button class="ip-jump" data-ip-jump="ip-criteria">사고유형 분류기준 ↓</button></div>
  <p class="ip-desc">${p.mode===2?'해당 발생연도 전체 건수를 분모로 계산합니다. 시작·종료 연도는 일부 월만 포함할 수 있습니다.':'각 행의 전체 건수가 분모입니다. 수치를 누르면 해당 보고번호와 원문을 볼 수 있습니다.'} ${p.mode===1?'연석이나 장벽에 닿으면 차대사물, 외부 접촉 없이 이탈·전복하면 차량단독입니다.':'가속·정속·변화 미확인과 역할 판단 불가·비접촉도 분모에 포함합니다. 네 비율은 서로 합산하지 않습니다.'}</p>
  ${!s.n?'<p class="ip-empty">선택 조건에 맞는 보고가 없습니다. 기간이나 충돌 상대를 변경하세요.</p>':p.mode===2?trends(filtered):matrix(a,p.mode)}
  <p class="ip-desc">충돌은 자율차가 상대를 친 경우, 피충돌은 상대가 자율차를 친 경우입니다. 사고 원인이나 법적 책임을 뜻하지 않습니다.</p>
- <details class="ip-def"><summary>분류기준과 재분류 사례 보기</summary>
+ ${areaChart(filtered,p)}
+ ${criteria(a)}
+ <details class="ip-def"><summary>주행 상태·충돌 역할 분류기준과 재분류 사례 보기</summary>
  <div><section><h4>정지율과 감속 확인율</h4>
  <p><b>정지율</b>은 첫 접촉 직전 자율차가 완전히 멈춰 있던 비율입니다. 주차를 포함합니다. 감속한 뒤 멈춘 차량은 정지로만 셉니다.</p>
  <p><b>감속 확인율</b>은 접촉 직전까지 자율차가 속도를 줄이거나 제동 중이던 비율입니다. 상대차의 감속과 접촉 뒤 제동은 제외합니다.</p>
@@ -63,19 +104,42 @@ function contents(rows,p){
  ${auto?`<p class="ip-desc">기존 원문과 달라 자동분류한 보고가 ${fmt(auto)}건 있습니다.</p>`:''}`.replace('@운행@',fmt(rows.length)+'건');
 }
 export function impactPanel(rows,light=false){
- return `<section id="impact" class="support-panel ip" aria-label="사고유형별 주행 및 충돌 분석">${contents(rows,{scope:+light,group:0,type:0,engaged:0,mode:0})}</section>`;
+ return `<section id="impact" class="support-panel ip" aria-label="사고유형별 주행 및 충돌 분석">${contents(rows,{scope:+light,group:0,type:0,engaged:0,mode:0,damageAll:false})}</section>`;
 }
 export function bindImpact(root,rows,{save,open,light=false}){
  if(!root)return;
- const p={scope:+light,group:0,type:0,engaged:0,mode:0};
+ const p={scope:+light,group:0,type:0,engaged:0,mode:0,damageAll:false};
  const refresh=()=>{root.innerHTML=contents(rows,p);};
  root.onchange=e=>{const k=e.target.dataset.ipKey;if(!Object.hasOwn(p,k))return;p[k]=Number(e.target.value);refresh();root.querySelector('[data-ip-key="'+k+'"]')?.focus({preventScroll:true});};
  root.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  const {ipMode,ip,ipList}=b.dataset;
+  const {ipMode,ip,ipList,ipJump,svPart,svScope}=b.dataset;
+  if(ipJump){
+   const target=root.querySelector('#'+ipJump);
+   target?.focus({preventScroll:true});target?.scrollIntoView({block:'start'});return;
+  }
+  if(svScope){
+   p.damageAll=svScope==='all';
+   const section=root.querySelector('#ip-damage');
+   if(section)section.outerHTML=areaChart(select(rows,p),p);
+   root.querySelector('[data-sv-scope="'+svScope+'"]')?.focus({preventScroll:true});
+   return;
+  }
   if(ipMode!==undefined){p.mode=Number(ipMode);refresh();return}
-  if(ip==='clear'){Object.assign(p,{scope:+light,group:0,type:0,engaged:0,mode:0});refresh();return}
+  if(ip==='clear'){Object.assign(p,{scope:+light,group:0,type:0,engaged:0,mode:0,damageAll:false});refresh();return}
   const rs=select(rows,p);
+  if(svPart!==undefined||ip==='areas'){
+   const scope=damageSelection(rs,p),summary=areaSummary(scope.rows);
+   if(ip==='areas'){
+    save('자율차_주요_손상부위',areaCSV(summary,scope.label,book.types[p.type-1]||'전체').map(row=>({
+     분석대상:p.scope?'30초 기준 경량차':'선택 보고 전체',사고시점:p.engaged?'ADS 운행':'전체',...row})));
+    return;
+   }
+   const part=svPart==='multi'?{name:'복수 부위',rows:summary.multi}:
+    svPart==='conflicts'?{name:'비접촉 판정과 부위 신고 불일치',rows:summary.conflicts}:summary.parts[Number(svPart)];
+   if(part?.rows.length)open(scope.label+' · 자율차 '+part.name,part.rows);
+   return;
+  }
   if(ip==='amended'){open('주행 상태 재분류',rs.filter(r=>amended(classify(r))));return}
   if(ipList){
    const [ii,k,jj]=ipList.split('|'),i=Number(ii),j=Number(jj);
@@ -97,8 +161,9 @@ export function bindImpact(root,rows,{save,open,light=false}){
  };
 }
 export function impactRecord(r){
- const x=classify(r);
+ const x=classify(r),reported=contactAreas(r,'SV');
+ const areas=areaKeys.filter(([key])=>reported.includes(key)).map(([,name])=>name);
  return `<section class="ip-record"><h3>${x.typeName} · ${x.group}${x.subName?' · '+x.subName:''}</h3>
- <p>${esc(x.typeReason)} · ${x.source}</p><div><section><b>직전 상태　${x.movement}</b><p>${esc(x.movementReason)}</p>${x.moveClip?`<blockquote>${esc(x.moveClip)}</blockquote>`:''}</section>
+ <p>${esc(x.typeReason)} · ${x.source}</p><p><b>자율차 신고 접촉 부위</b>　${areas.join(' · ')||'미기재'}</p><div><section><b>직전 상태　${x.movement}</b><p>${esc(x.movementReason)}</p>${x.moveClip?`<blockquote>${esc(x.moveClip)}</blockquote>`:''}</section>
  <section><b>충돌 역할　${x.contact}</b><p>${esc(x.roleReason)}</p>${x.roleClip?`<blockquote>${esc(x.roleClip)}</blockquote>`:''}</section></div><small>자율차 기준 최초 접촉입니다. 가해·피해나 과실을 뜻하지 않습니다.</small></section>`;
 }

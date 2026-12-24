@@ -31,8 +31,10 @@ export function autoPanel(rows,s){
  <h4>자동차 외 상대 ${fmt(other)}건 · 원신고 기준</h4><p>취약도로이용자 여부와 유형은 04 탭에서 사고 경위에 따라 별도 집계합니다.</p>
  <div class="a8-chips">${byOther.map(([label,n])=>button('t-'+label,label,n)).join('')||'<span>선택한 자료에는 없습니다.</span>'}</div>
  </div></div>
- <details class="a8-criteria"><summary>분류기준과 판정 순서 보기</summary><p>양쪽 움직임, 접촉 부위와 사고 경위의 표현을 차례로 대조합니다. 방위는 접근 방향을 추정하는 단서이며 실제 충돌각과 다를 수 있습니다. 원문과 신고 버전이 일치하는 기존 개별 판정 842건은 그 판정을 우선합니다. 새 신고는 아래에서 처음 일치한 규칙으로 분류합니다.</p>
- <ol>${definitions.map(t=>`<li><b>${names[t.key]}</b> · ${esc(t.why)}</li>`).join('')}</ol></details>
+ <details class="a8-criteria"><summary>분류기준과 판정 순서 보기</summary><p>양쪽 움직임, 접촉 부위와 사고 경위의 표현을 차례로 대조합니다. 방위는 접근 방향을 추정하는 단서이며 실제 충돌각과 다를 수 있습니다. 원문과 신고 버전이 일치하는 기존 개별 판정 842건은 그 판정을 우선합니다. 새 신고에는 아래 판정 순서를 적용합니다.</p>
+ <p>유형별로 묶은 규칙입니다. 여러 조건에 해당하면 번호가 작은 규칙을 먼저 적용합니다.</p>
+ <div class="a8-by-type">${Object.entries(names).map(([key,label])=>`<section><h4>${label}</h4>
+ <ol>${definitions.filter(t=>t.key===key).map(t=>`<li value="${t.no}">${esc(t.why)}</li>`).join('')}</ol></section>`).join('')}</div></details>
  <div class="a8-title"><div><h3>사고별 판정과 원문</h3><p>보고번호를 누르면 신고 항목과 영문 사고 경위를 확인할 수 있습니다.</p></div>
  <button id="a8-csv">목록 CSV</button></div>
  <div class="a8-chips">${button('all','전체',rows.length)}${button('cars','차대차',s.total)}${button('other','자동차 외',other)}${button('changed','유형 변경',changed)}${button('back','후진 신고',s.backing.length)}</div>

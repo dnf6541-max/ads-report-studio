@@ -1,10 +1,10 @@
-import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261222.11';
+import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs?v=20261224.1';
 import {impactLabels,impactCounts,classify,impactFields,summarize,rate as impactRate} from './impact.mjs?v=20261222.11';
 import {vruPanel,vruRecord} from './vru-panel.mjs?v=20261222.9';
 import {vruKey,vruLabel,vruCSV} from './vru.mjs?v=20261222.9';
-import {autoPanel,bindAuto} from './auto8-panel.mjs?v=20261222.9';
+import {autoPanel,bindAuto} from './auto8-panel.mjs?v=20261224.1';
 import {engagementPanel,bindEngagement,engagementCSV,evidenceBox,reviewFields} from './engagement-panel.mjs?v=20261222.2';
-import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261222.11';
+import {saePanel,saeAnalysis,saeCSV,saeAudit,studyPeriod,saeHighlights,saeEvidence,evidenceKeys} from './sae-performance.mjs?v=20261224.1';
 import {monthlyTrend,trendPanel,bindTrend,trendSVG,trendCSV,trendPNG} from './monthly-trend.mjs?v=20261222.2';
 import {monthlyGroups,monthlyPanel,monthlyCSV,monthlySVG} from './monthly-boxplot.mjs?v=20261221.4';
 import {domesticSlide,domesticPanel,bindDomestic} from './domestic-view.mjs?v=20261222.1';

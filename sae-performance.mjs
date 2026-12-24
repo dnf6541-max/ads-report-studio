@@ -1,6 +1,6 @@
 import {value,STATUS,analysisBasis} from './analysis.mjs?v=20261222.2';
 import {impactLabels,impactCounts,classify,impactAudit,impactFields,book,summarize} from './impact.mjs?v=20261222.11';
-import {impactPanel} from './impact-panel.mjs?v=20261222.11';
+import {impactPanel} from './impact-panel.mjs?v=20261224.1';
 
 // Fixed study and locally filtered observations deliberately have different units.
 export const studyPeriod={from:'2021-07',to:'2025-06'};
@@ -91,7 +91,7 @@ function yearDrivers(a){
 }
 function matchingTable(a){
  const {byType,sum}=summarize(a.same.filter(x=>classify(x.r).light).map(x=>x.r));
- return panel(`<h3>발표기간 경량차 · 사고유형 11종</h3><p>2021.07~2025.06 중 상단 필터와 겹치는 기간에서 30초 작동 기준을 충족한 경량차 ${nfmt(sum.n)}건입니다. 오른쪽 발표값은 전체 기간의 경량차 1,437건 기준입니다.</p>
+ return panel(`<h3 class="sae-by-type">발표기간 경량차 · 사고유형 11종</h3><p>2021.07~2025.06 중 상단 필터와 겹치는 기간에서 30초 작동 기준을 충족한 경량차 ${nfmt(sum.n)}건입니다. 오른쪽 발표값은 전체 기간의 경량차 1,437건 기준입니다.</p>
   ${table(['사고유형','보고 수','구성비',...impactLabels,'SAE 발표 구성비'],byType.map((t,i)=>[t.label,t.n,rate(t.n,sum.n),...impactCounts(t).map(n=>rate(n,t.n)),refClassification[i][1]+'%']))}
   <p>신고 당시 경위로 재구성한 분류입니다. 발표자의 개별 사고 코드를 알 수 없어 발표값과 차이가 납니다. 주행과 접촉 비율은 해당 행 전체가 분모입니다.</p>`);
 }

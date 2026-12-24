@@ -3,6 +3,7 @@ import {gunzipSync} from 'node:zlib';
 import encoded from './data-base64.mjs';
 import {buildModel} from './analysis.mjs';
 import {classify,impactAudit,summarize,rate} from './impact.mjs';
+import {areaSummary} from './impact-areas.mjs';
 import {impactPanel,bindImpact,impactRecord} from './impact-panel.mjs';
 import {saeAnalysis,saePanel,saeAudit,studyPeriod} from './sae-performance.mjs';
 const model=await buildModel(JSON.parse(gunzipSync(Buffer.from(encoded,'base64'))));
@@ -62,5 +63,43 @@ if(control){
  assert.deepEqual(Object.keys(output[0]).filter(k=>/[률율]$/.test(k)),labels);
  click({ipMode:'1'});click({ip:'table'});assert.equal(output.at(-1)['차대차 건수'],2837);select('group',3);assert.match(root.innerHTML,/조건에 맞는 보고가 없습니다/);
  select('group',0);select('engaged',1);click({ip:'evidence'});assert.equal(output.length,rows.filter(r=>r.decision==='include').length);
+}
+// Cross-check the diagram and drill-downs against raw subject-vehicle flags.
+const vehicleRows=rows.filter(r=>classify(r).g===0);
+const rawNames=['Front Right','Right','Rear Right','Front','Rear','Front Left','Left','Rear Left','Top','Bottom','Unknown'];
+for(const batch of [rows,vehicleRows,light,period,...stats.byType.map(t=>rows.filter(r=>classify(r).type===t.i)),[]]){
+ const a=areaSummary(batch);
+ assert.equal(a.n,batch.length);
+ let total=0;
+ for(const [i,name]of rawNames.entries()){
+  const matches=batch.filter(r=>String(r.raw['SV Contact Area - '+name]??'').trim()==='Y');
+  assert.equal(a.parts[i].key,name);
+  assert.deepEqual(a.parts[i].rows.map(r=>r.id),matches.map(r=>r.id));
+  if(i<8)total+=matches.length;
+ }
+ assert.equal(a.marks,total);
+ assert.equal(a.multi.length,batch.filter(r=>rawNames.slice(0,10).filter(key=>(r.raw['SV Contact Area - '+key]||'').trim()==='Y').length>1).length);
+}
+const fixture=areaSummary([{raw:{'SV Contact Area - Right':' Y ','SV Contact Area - Rear':'Y'}},{raw:{'CP Contact Area - Front':'Y'}},{raw:{'SV Contact Area - Unknown':'Y'}}]);
+assert.deepEqual([fixture.marks,fixture.multi.length,fixture.parts[10].rows.length,fixture.parts[11].rows.length],[2,1,1,1]);
+if(control){
+ const s=areaSummary(vehicleRows);
+ assert.deepEqual(s.parts.map(t=>t.rows.length),[304,166,634,294,760,250,281,583,6,9,4,0]);
+ assert.equal(s.marks,3272);
+ const root={querySelector:()=>null};let csv,detail;
+ bindImpact(root,rows,{save:(_,list)=>csv=list,open:(_,list)=>detail=list});
+ const click=dataset=>root.onclick({target:{closest:()=>({dataset})}});
+ const select=(ipKey,value)=>root.onchange({target:{dataset:{ipKey},value}});
+ click({ip:'clear'});
+ assert.equal((root.innerHTML.match(/<dt>/g)||[]).length,11);
+ assert.match(root.innerHTML,/차대차 사고 주요 손상 부위/);
+ click({svPart:'4'});assert.equal(detail.length,760);
+ click({ip:'areas'});assert.equal(csv.length,12);assert.equal(csv[4].비율,'26.8%');
+ click({svScope:'all'});click({svPart:'4'});assert.equal(detail.length,785);
+ click({svPart:'conflicts'});assert.equal(detail.length,2);
+ select('type','1');click({ip:'areas'});assert.equal(csv[0].분모_선택보고건수,978);
+ select('type','0');select('group','2');click({ip:'areas'});assert.equal(csv[0].분모_선택보고건수,402);
+ select('group','3');assert.match(root.innerHTML,/선택한 조건에 해당하는 보고가 없습니다/);
+ click({ip:'clear'});click({ipList:'0||-1'});assert.equal(detail.length,978);
 }
 console.log(JSON.stringify({control,rows:stats.sum,period:period.length,light:light.length}));
