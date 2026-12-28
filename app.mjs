@@ -112,7 +112,7 @@ function render(){
       <header class="study-heading"><div><div class="eyebrow">07 &nbsp; / &nbsp; SAE GIM 2026</div><h1>SAE 운행 특성 분석</h1></div>${studySwitch(true)}</header>
       <div id="sae-study" aria-busy="true"><p>사고별 신고 이력을 불러오고 있습니다.</p></div></main>`;
     const root=$('#sae-study');
-    import('./sae-study.mjs?v=20261224.3').then(mod=>mod.mount(root,state.pkg.sources,{download,csvExport,showReviewModal})).catch(err=>{
+    import('./sae-study.mjs?v=20261228.1').then(mod=>mod.mount(root,state.pkg.sources,{download,csvExport,showReviewModal})).catch(err=>{
       console.error(err);root.textContent='비교 자료를 열지 못했습니다. 페이지를 새로 고쳐 주세요.';root.removeAttribute('aria-busy');
     });
     return;

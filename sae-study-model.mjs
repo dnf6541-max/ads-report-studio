@@ -1,4 +1,4 @@
-import {reference,types,groups,frozenRows} from './sae-study-data.mjs?v=20261224.3';
+import {reference,types,groups,frozenRows} from './sae-study-data.mjs?v=20261228.1';
 
 export const paper = 'https://www.nhtsa.gov/sites/nhtsa.gov/files/2026-03/16935%20SAE%20GIM%202026%20Wiacek%20Characterization%20of%20ADS%20Performance%20tag.pdf';
 export const archive = 'https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/Archive-2021-2025/SGO-2021-01_Data_Element_Definitions.pdf';
